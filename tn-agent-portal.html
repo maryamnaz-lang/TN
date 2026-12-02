@@ -160,6 +160,11 @@
    their labels so the three buttons sit closer; the brief's sub-heading line;
    the 90-day summary link is the platform blue; the summary modal's blocks. */
 .app .crow-a > .btn.iv-qbtn{min-width:0}
+/* THE STROKED SECONDARY ON A BLACK CARD (Maryam, 2 Dec 2026) — the `.on-dark
+   .btn-s` recipe from §02: no fill, the `--on-dark-border` stroke, the on-dark
+   ink §63 §6a already gives a quiet button on the card. The DS strips a quiet
+   dark-card button's border, so this one restates it. */
+.app .dark-card .crow-a > .btn.ag-rejoin.ag-rejoin{background:transparent;border-color:var(--on-dark-border)}
 .app .btn.ms-add{gap:var(--s02)}
 /* The options still to add: a checkbox list under the chips (Maryam, 13 Oct 2026). */
 .app .ms-pick{display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:var(--s04) var(--s06); margin-top:var(--s06)}
@@ -1658,7 +1663,14 @@ const PAGESUM = {
     setup:   'Approved on 12 June, and the agent role sits on the account you already had. Your public profile, your fee and payouts are all still open.',
     training:'Three of four lessons done, and calibration is Thursday 20 June with Derek Hale. Certification is the last thing before you can be booked.',
     live:    'Listed since Monday and nothing booked yet. Six slots are open over the next fortnight, and Friday at 5:00 PM is the first.',
-    working: 'Sofia Marek’s recording needs your confirmation to release payment. Your next interview with Rafael Ortiz is Thursday at 3:00 PM. You have $204 held for you.',
+    /* Reads the same next interview the black card shows (`dashNextIv`), so
+       ending Rafael's moves Tal's line with the card (Maryam, 2 Dec 2026). */
+    working: () => {
+      const n = dashNextIv();
+      return 'Sofia Marek’s recording needs your confirmation to release payment. ' + (n
+        ? `Your next interview with ${n.n} is ${n.day.split(' ')[0]} at ${n.time}. `
+        : 'You have no more interviews booked. ') + 'You have $204 held for you.';
+    },
     reviewed:'Nadia widened your range on 1 October, so you can assess E1 to B2 now. Two bookings arrived in the week since.'
   },
 
@@ -4136,22 +4148,32 @@ V.dashboard = v => {
      §71.2a re-pointing the row's own state rather than anything this file
      draws. Read off the same word the plate's `data-when` carried, so the two
      generations agree about what "inside the day" means. */
-  const due = iv('sofia'), next = iv('rafael');
+  /* THE CARD IS THE NEXT INTERVIEW NOT YET ENDED (Maryam, 2 Dec 2026), so
+     ending Rafael's moves it to Amara's, and so on down the diary. */
+  const due = iv('sofia'), next = dashNextIv();
+  /* LEFT THE CALL, NOT ENDED IT: the Join gives way to Rejoin Call and End
+     Interview, the pair `.crow-a` was drawn for (two equal 185px buttons). */
+  const left = next && S.callLeft === next.id;
   /* `owedCount` WAS HERE AND IS GONE WITH THE DESCRIPTION IT COUNTED — a derived
      `IVS.filter(x => x.st === 'report').length` feeding "One report is owed" /
      "N reports are owed" so the sentence could not claim one when there were
      two. Awaiting Decisions takes no description now, so nothing reads it, and a
      derived value with no reader is the same dead weight as a class nothing
      writes. `V.interviews`' `owed` is the surviving one. */
-  return band(callCard({
+  return (next ? band(callCard({
       title: 'Upcoming Interview',
       when: `${next.day.replace(/^\w+ /, '')} &middot; ${next.time}`,
       urgent: true,
-      av: next.i, photo: AV.lena, name: next.n,
+      av: next.i, photo: PHOTOS[next.id], name: next.n,
       role: `${next.kind.replace(/\b\w/g, c => c.toUpperCase())} &middot; ${next.band.replace(', predicted by the quiz', ' track predicted by quiz')}`,
       detail: `45 minutes &middot; Recorded &middot; ${money(v.fee)} already paid and held`,
-      actions: `<button class="btn btn-p btn-sm noic">Join Call ${I.video}</button>`
-    })) + `
+      actions: left
+        /* Rejoin is the STROKED secondary, End Interview the accent primary;
+           both marks LEAD their labels (Maryam, 2 Dec 2026). */
+        ? `<button class="btn btn-sm noic ag-rejoin" data-agcall="${next.id}">${I.video}Rejoin Call</button>
+           <button class="btn btn-p btn-sm noic" data-confirm="endiv">${I.callEnd}End Interview</button>`
+        : `<button class="btn btn-p btn-sm noic" data-agcall="${next.id}">Join Call ${I.video}</button>`
+    })) : '') + `
     ${/* THE FOUR FIGURE CELLS AND THEIR RULE ARE GONE (Maryam, 2 Sep 2026:
           "remove the 4 blocks below the black card and the line below those 4
           blocks"), and the reason it is a deletion rather than a move is that
@@ -4415,7 +4437,7 @@ V.interviews = v => {
       detail: `45 minutes &middot; Recorded` + (soon.summary
           ? ' &middot; Review the candidate’s 90-day summary before the call.'
           : ` &middot; ${money(v.fee)} already paid and held`),
-      actions: `<button class="btn btn-p btn-sm noic">Join Call ${I.video}</button>`
+      actions: `<button class="btn btn-p btn-sm noic" data-agcall="${soon.id}">Join Call ${I.video}</button>`
     }) : ''}
   <section class="sec">
     ${/* "Awaiting Decisions" — reports still owed — lives on the Past Interviews
@@ -4572,7 +4594,7 @@ V.interview = v => {
          Join stays the primary. */
       actions: `<button class="btn btn-sm noic ic-l iv-qbtn">${I.calendar}Add <span style="text-transform:none">to</span> Calendar</button>
         <button class="btn btn-sm noic danger iv-qbtn" data-sheet="cancel">Cancel Interview</button>
-        <button class="btn btn-p btn-sm noic">Join Call ${I.video}</button>`
+        <button class="btn btn-p btn-sm noic" data-agcall="${x.id}">Join Call ${I.video}</button>`
     }) + `
     ${/* THE SHEET IS ON THE BRIEF'S OWN HEADING ROW. "Add a note to the brief"
           was a `.btn-row` in a section of its own at the foot of the page — a
@@ -5118,7 +5140,7 @@ const calPop = (s, v) => {
     <div class="cal-row"><span class="l">Fee</span>
       <span class="v">${money(v.fee)} &middot; paid</span></div>
     <div class="cal-pop-a">
-      <button class="btn btn-p btn-sm noic">Join the call ${I.video}</button>
+      <button class="btn btn-p btn-sm noic" data-agcall="${x.id}">Join the call ${I.video}</button>
     </div>`
     : `
     <div class="cal-row"><span class="l">Status</span>
@@ -6564,7 +6586,10 @@ const CONFIRMS = {
      already in escrow settles at the rate it was booked at. The OK button carries
      `data-feedone` (not the generic close) so it clears both the confirm and the
      edit form; Cancel closes the prompt and keeps the edit. */
-  feechange: ['Change your fee?', 'Interviews already booked keep the old fee.', 'Change fee', null, 'warning']
+  feechange: ['Change your fee?', 'Interviews already booked keep the old fee.', 'Change fee', null, 'warning'],
+  /* END INTERVIEW (Maryam, 2 Dec 2026). Leaving the call keeps it rejoinable;
+     this is the step that closes it for good. OK carries `data-endiv`. */
+  endiv: ['End this interview?', 'The interview will be ended and you won&rsquo;t be able to rejoin the call after this.', 'End Interview', null, 'callEnd']
 };
 /* THE CONFIRM DIALOG IS THE DESIGN SYSTEM'S `.conf`, NOT A PLAIN `.sheet`
    (Maryam, 7 Sep 2026: "the ui of logout modal should be more like the inspo" —
@@ -6599,7 +6624,7 @@ function confirmSheet(){
               `S.confirm`, so the dialog and the interview page both close and the
               agent lands back on Interviews. Every other confirm keeps the generic
               close/stage/portal wiring. */''}
-        <button class="btn btn-p noic"${S.confirm === 'feechange' ? ' data-feedone="1"' : S.confirm === 'sendrec' ? ' data-go="interviews"' : (c && c[3] && c[3].includes('.html') ? ` data-portal="${c[3]}"` : ` data-close="confirm"${c && c[3] ? ` data-stage="${c[3]}"` : ''}`)}>${c ? c[2] : ''}</button>
+        <button class="btn btn-p noic"${S.confirm === 'endiv' ? ' data-endiv="1"' : S.confirm === 'feechange' ? ' data-feedone="1"' : S.confirm === 'sendrec' ? ' data-go="interviews"' : (c && c[3] && c[3].includes('.html') ? ` data-portal="${c[3]}"` : ` data-close="confirm"${c && c[3] ? ` data-stage="${c[3]}"` : ''}`)}>${c ? c[2] : ''}</button>
       </div>
     </div>
   </div>`;
@@ -6942,6 +6967,189 @@ function editSheet(){
 const device = document.getElementById('device');
 const MO = {key:'', open:{}};
 
+/* ==========================================================================
+   THE LIVE CALL — the candidate portal's call surface, reused (Maryam,
+   2 Dec 2026: "the call ui we have on the Candidate portal needs to be reused
+   here"). Join did nothing on this side either. The COMPOSITION is §60, which
+   the design system ships (`.call*`, plus `CALL_ART` and every control glyph),
+   so only the state, the copy and the clock live here — the shape `hifi/`'s
+   ai10.js has, ported with the agent on the near side: the CANDIDATE is the
+   far feed and Owen is the picture-in-picture.
+
+   THE FLOW, all of it state in `S` and none of it in the hash:
+     Join  → the call (`S.call`), drawn INSTEAD of the shell, like the candidate's.
+     End call → back to the dashboard, the interview marked `S.callLeft`: the
+           black card swaps its Join for Rejoin Call + End Interview.
+     End Interview → a `.conf` confirmation (it cannot be rejoined after) → the
+           id goes on `S.ivEnded` and the black card moves to the next upcoming
+           interview (`dashNextIv`), because an agent has several booked.
+
+   RELOAD STARTS OVER, BY DESIGN. Nothing here is written to the hash or to
+   storage, so a reload lands on the prototype's first interaction: Rafael's
+   card with a plain Join. The candidate's call keeps out of the hash for the
+   same reason — a live call is a moment with a clock, not a screen to send.
+   ========================================================================== */
+S.call = null;          /* the live call, or null */
+S.callLeft = null;      /* the interview whose call was left but not ended */
+S.ivEnded = [];         /* interviews ended this session, in order */
+
+/* THE NEXT UPCOMING INTERVIEW IS THE FIRST BOOKED ONE NOT ENDED. `IVS` holds the
+   booked (`st:'next'`) records in date order, so the first one left is next. */
+const dashNextIv = () => IVS.find(x => x.st === 'next' && !S.ivEnded.includes(x.id)) || null;
+
+const AG_CALL_MS = 42000;  /* the whole 45 minutes, compressed — ai10's budget */
+let agCallTimer = null;
+
+function agCallSpec(x){
+  const first = x.n.split(' ')[0];
+  return {
+    title: `${kindLabel(x.kind)} &middot; ${x.n}`,
+    sub:   `${x.band.replace(', predicted by the quiz', ' track predicted by quiz')} &middot; 45 minutes, recorded`,
+    mins:  45,
+    feed:  {img: CALL_ART.feed, name: x.n},
+    self:  {img: AV.owen, name: A.n},
+    details: [
+      ['Session details', [
+        ['Candidate',  x.n],
+        ['Type',       kindLabel(x.kind)],
+        ['Scheduled',  `${x.day} &middot; ${x.time}`],
+        ['Recording',  'On, both sides'],
+        ['Transcript', 'Generating live']
+      ], 'The recording and transcript are what the level is set from. Nothing here is shared with an employer.'],
+      [`What ${first} wants to talk about`, null, x.asked]
+    ],
+    phase: [
+      'Connecting&hellip;',
+      `${first} introduces what they have been leading lately`,
+      'Working through one real situation, end to end',
+      x.summary ? 'Probing what the 90 days actually changed' : 'Probing delegation, and a decision they regret',
+      'Wrapping up: what happens next and when',
+      `Session complete. The recording and transcript are on their way to Evaluations.`
+    ]
+  };
+}
+
+const agCallFrac = () => S.call ? Math.min(1, (Date.now() - S.call.t0) / AG_CALL_MS) : 0;
+const agCallClock = (sp, fr) => {
+  const s = Math.round(fr * sp.mins * 60);
+  return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+};
+const agCallPhase = (sp, fr) => {
+  const n = sp.phase.length;
+  return sp.phase[fr >= 1 ? n - 1 : Math.min(n - 2, Math.floor(fr * (n - 1)))];
+};
+/* setInterval off ELAPSED time, never rAF — trap 17. The tick writes two text
+   nodes and no render, so the controls' state survives; finding neither node is
+   how it learns the call has gone. */
+function agCallTick(){
+  if(!S.call) return agCallStop();
+  const sp = S.call.spec, fr = agCallFrac();
+  const clock = device.querySelector('.call-clock'), cap = device.querySelector('.call-cap');
+  if(!clock) return agCallStop();
+  clock.textContent = agCallClock(sp, fr);
+  if(cap) cap.innerHTML = agCallPhase(sp, fr);
+  if(fr >= 1) agCallStop();
+}
+function agCallStop(){ if(agCallTimer){ clearInterval(agCallTimer); agCallTimer = null; } }
+
+function agCallOpen(id){
+  const x = IVS.find(r => r.id === id) || dashNextIv();
+  if(!x) return;
+  S.call = {id: x.id, t0: Date.now(), spec: agCallSpec(x),
+            mic: true, cam: true, share: false, hand: false, cc: true, panel: null};
+  S.nav = false; S.notif = false; S.acct = false; S.tal = false; S.slot = null;
+  S.confirm = false; S.sheet = false; S.peek = false; S.dd = null;
+  agCallStop();
+  agCallTimer = setInterval(agCallTick, 500);
+  render();
+}
+/* ENDING THE CALL IS NOT ENDING THE INTERVIEW — Maryam's distinction. The call
+   can be rejoined; the dashboard card says so with Rejoin Call / End Interview. */
+function agCallLeave(){
+  const id = S.call && S.call.id;
+  agCallStop();
+  S.call = null;
+  S.callLeft = id;
+  S.view = 'dashboard';
+  render();
+  const m = device.querySelector('.main'); if(m) m.scrollTop = 0;
+}
+
+function agCallSelf(c, sp){
+  const marks = (c.mic ? '' : I.micOff) + (c.hand ? I.raiseHand : '');
+  const body = `${marks ? `<span class="call-selfmk">${marks}</span>` : ''}
+    <span class="call-selfn">${sp.self.name} (you)</span>`;
+  return c.cam
+    ? `<div class="call-self" style="background-image:url(${sp.self.img})">${body}</div>`
+    : `<div class="call-self"><span class="call-selfav"><img src="${sp.self.img}" alt=""></span>${body}</div>`;
+}
+const agCallCtl = (key, ic, label, state) =>
+  `<button class="call-ctl${state ? ' ' + state : ''}" data-agcallctl="${key}"
+    aria-label="${label}" title="${label}"${state ? ' aria-pressed="true"' : ''}>${ic}</button>`;
+
+function agCallScreen(){
+  const c = S.call, sp = c.spec, fr = agCallFrac();
+  const col = c.panel === 'details' ? `<aside class="call-col" aria-label="Session details">
+      ${sp.details.map(([head, rows, legal]) => `<div class="call-panel">
+        <span class="eyebrow">${head}</span>
+        ${rows ? rows.map(([k, v]) => `<div class="kv"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('') : ''}
+        ${legal ? `<p class="${rows ? 't-legal-01 call-legal' : 't-body-02'}">${legal}</p>` : ''}
+      </div>`).join('')}</aside>` : '';
+  return `<div class="call" data-callkind="iv" role="region" aria-label="Interview in progress">
+  <div class="call-bar">
+    <span class="call-rec"><i></i>Rec</span>
+    <span class="call-id">
+      <span class="call-ttl">${sp.title}</span>
+      <span class="call-sub">${sp.sub}</span>
+    </span>
+    <span class="call-clock">${agCallClock(sp, fr)}</span>
+  </div>
+  <div class="call-body">
+    <div class="call-main" style="background-image:url(${sp.feed.img})">
+      ${c.share ? `<span class="call-flag">${I.screenShare}You are sharing your screen</span>` : ''}
+      <div class="call-said">
+        ${c.cc ? `<span class="call-cap">${agCallPhase(sp, fr)}</span>` : ''}
+        <span class="call-nm">${sp.feed.name}</span>
+      </div>
+      ${agCallSelf(c, sp)}
+    </div>
+    ${col}
+    <div class="call-foot">
+      ${agCallCtl('mic', c.mic ? I.microphone : I.micOff, c.mic ? 'Mute' : 'Unmute', c.mic ? '' : 'off')}
+      ${agCallCtl('cam', c.cam ? I.video : I.videoOff, c.cam ? 'Turn the camera off' : 'Turn the camera on', c.cam ? '' : 'off')}
+      ${agCallCtl('share', I.screenShare, c.share ? 'Stop sharing your screen' : 'Share your screen', c.share ? 'on' : '')}
+      ${agCallCtl('hand', I.raiseHand, c.hand ? 'Lower your hand' : 'Raise your hand', c.hand ? 'on' : '')}
+      ${agCallCtl('cc', I.captions, c.cc ? 'Turn captions off' : 'Turn captions on', c.cc ? 'on' : '')}
+      ${agCallCtl('details', I.overflow, c.panel === 'details' ? 'Close the session details' : 'Session details', c.panel === 'details' ? 'on' : '')}
+      <button class="call-leave" data-agcallend="1">${I.callEnd}<span>End call</span></button>
+    </div>
+  </div>
+</div>`;
+}
+
+/* ITS OWN LISTENER, IN THE CAPTURE PHASE, and it stops the click when it claims
+   it: the End Interview OK sits inside the `.modal` that carries
+   `data-close="confirm"`, and the main router would read that wrapper first. */
+device.addEventListener('click', e => {
+  const hit = (sel) => e.target.closest(sel);
+  let h;
+  if((h = hit('[data-agcall]'))){ e.stopPropagation(); agCallOpen(h.dataset.agcall); return; }
+  if(hit('[data-agcallend]')){ e.stopPropagation(); agCallLeave(); return; }
+  if((h = hit('[data-agcallctl]')) && S.call){
+    e.stopPropagation();
+    const k = h.dataset.agcallctl;
+    if(k === 'details') S.call.panel = S.call.panel === 'details' ? null : 'details';
+    else S.call[k] = !S.call[k];
+    render(); return;
+  }
+  if(hit('[data-endiv]')){
+    e.stopPropagation();
+    if(S.callLeft && !S.ivEnded.includes(S.callLeft)) S.ivEnded.push(S.callLeft);
+    S.callLeft = null; S.confirm = false;
+    render(); return;
+  }
+}, true);
+
 function render(){
   /* PRESERVE THE PAGE SCROLL across an in-place render (Maryam, 22 Sep 2026:
      "clicking anything takes me to the top"). `render()` reassigns
@@ -7027,6 +7235,10 @@ function render(){
            + (entered ? ' data-enter' : '')
            + (opened.length ? ` data-open="${opened.join(' ')}"` : '')
            + (shown.length ? ` data-shown="${shown.join(' ')}"` : '');
+
+  /* THE CALL IS DRAWN INSTEAD OF THE SHELL AND THE VIEW — the candidate
+     portal's `callScreen` branch. `S.view` still names the page underneath. */
+  if(S.call){ device.innerHTML = `<div class="app"${at}>${agCallScreen()}</div>`; return; }
 
   /* THE SIGN-IN FRAME IS `.auth-card` AND NOTHING ELSE IN IT. No rail, no bell,
      no ask dock, no notification panel and no sheets — every one of them is a
