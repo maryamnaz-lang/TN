@@ -6,6 +6,9 @@ import { QuickActions } from "../ui/QuickActions";
 import { ProgressWing } from "../ui/ProgressWing";
 import { Stats, Stat } from "../ui/Figures";
 import { Button } from "../ui/Button";
+import { Confirm } from "../ui/Confirm";
+import { AgentCall, useAgentCall } from "./Call";
+import { useState } from "react";
 import { AGENT as A, IVS, PHOTO, dayDate, kindLabel, levelLine, ivFee } from "@/data/agent";
 
 /* ============================================================
@@ -14,7 +17,10 @@ import { AGENT as A, IVS, PHOTO, dayDate, kindLabel, levelLine, ivFee } from "@/
    black card → Quick Actions.
    ============================================================ */
 export function AgentDashboard() {
-  const next = IVS.find((x) => x.st === "next")!;
+  /* The card is the next interview not yet ENDED (Maryam 2 Dec 2026): ending one moves it on. */
+  const call = useAgentCall();
+  const next = call.next;
+  const [ending, setEnding] = useState(false);
   return (
     <Page>
       {/* The greeting and "Your earnings" are ONE head band, as on the candidate dashboard
@@ -40,9 +46,25 @@ export function AgentDashboard() {
         </Stats>
       </Section>
       </HeadBand>
-      <DarkCard title="Upcoming Interview" slot={<When>{dayDate(next.day)} · {next.time}</When>}>
-        <NextCall id={next.id} />
-      </DarkCard>
+      {next && (
+        <DarkCard title="Upcoming Interview" slot={<When>{dayDate(next.day)} · {next.time}</When>}>
+          {/* Left the call, not ended it: Rejoin Call (stroked secondary) + End Interview
+              (accent), each mark on the LEFT of its label (Maryam 2 Dec 2026). */}
+          <NextCall id={next.id} actions={call.left === next.id ? (
+            <>
+              <Button key="rejoin" kind="onDarkStroke" icon="video" onClick={() => call.join(next.id)}>Rejoin Call</Button>
+              <Button key="end" kind="accent" icon="callEnd" onClick={() => setEnding(true)}>End Interview</Button>
+            </>
+          ) : <Button key="join" kind="accent" iconEnd="video" onClick={() => call.join(next.id)}>Join Call</Button>} />
+        </DarkCard>
+      )}
+      {ending && (
+        <Confirm icon="callEnd" title="End this interview?"
+          desc="The interview will be ended and you won’t be able to rejoin the call after this."
+          ok="End Interview" onCancel={() => setEnding(false)}
+          onOk={() => { call.end(); setEnding(false); }} />
+      )}
+      <AgentCall />
       <Section kind="block">
         <SectionHeader title="Quick Actions" />
         <QuickActions items={[

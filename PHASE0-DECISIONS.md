@@ -264,7 +264,10 @@ interview dates sit on Phase 1's fixed "today", Wednesday 19 August 2026, 2:20 P
 ### 4.1 Dashboard
 - The greeting heading, **Your earnings** ($612 earned this month, $204 awaiting release, the
   segmented bar, 9 interviews · $68 fee · $255 gross held), the upcoming interview card with
-  **Join Call** (gated), and quick actions (Recordings to Confirm, Upcoming Interviews).
+  **Join Call**, and quick actions (Recordings to Confirm, Upcoming Interviews).
+- **Join Call opens the live interview call** (also from the interview page). Ending the call returns
+  to the dashboard with **Rejoin Call** / **End Interview**; ending the interview (confirmed) moves the
+  card to the next upcoming interview. A reload resets the flow (Maryam, 2 Dec 2026).
 - "Your earnings" is the same component as the candidate's "Your Course Progress".
 
 ### 4.2 Interviews

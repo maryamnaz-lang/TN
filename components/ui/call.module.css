@@ -1,0 +1,157 @@
+/* The live call — Phase 1 §60 (hifi/build/60-call.css), every value a token.
+   Mobile: the feed holds 16:9 and the bar is pinned under it. From 900 the feed
+   fills its cell, the details column sits beside it and the bar sits under the
+   feed only. */
+.call {
+  position: absolute; inset: 0;
+  display: grid; grid-template-rows: auto minmax(0, 1fr);
+  background: var(--background);
+  animation: callIn var(--mo-base) var(--mo-standard) both;
+}
+@keyframes callIn { from { opacity: 0; transform: translateY(var(--s02)); } to { opacity: 1; transform: none; } }
+
+.bar {
+  display: flex; align-items: center; gap: var(--s04);
+  padding: var(--s03) var(--pad-x); min-height: var(--call-bar-min);
+  background: var(--surface-dark); color: var(--on-dark);
+}
+.id { min-width: 0; display: flex; flex-direction: column; gap: var(--s01); }
+.ttl {
+  font-size: var(--t-h4-size); line-height: var(--t-h4-lh); font-weight: var(--t-w-strong);
+  color: var(--on-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sub { font-size: var(--t-caption-size); line-height: var(--t-caption-lh); color: var(--on-dark-2); }
+@container app (min-width: 600px) {
+  .id { flex-direction: row; align-items: baseline; gap: var(--s04); flex-wrap: wrap; }
+}
+.rec {
+  flex: none; display: inline-flex; align-items: center; gap: var(--s02);
+  padding: var(--call-rec-py) var(--s03);
+  background: var(--on-dark); color: var(--surface-dark);
+  font-size: var(--t-micro-size); font-weight: var(--t-w-strong);
+}
+.rec i {
+  display: block; width: var(--call-rec-dot); height: var(--call-rec-dot); border-radius: var(--radius-pill);
+  background: var(--surface-dark); animation: recBlink 2s var(--mo-standard) infinite;
+}
+@keyframes recBlink { 0%, 100% { opacity: 1; } 50% { opacity: .24; } }
+.clock {
+  flex: none; margin-left: auto;
+  font-size: var(--t-h4-size); line-height: var(--t-h4-lh); font-weight: var(--t-w-strong);
+  font-variant-numeric: tabular-nums; color: var(--on-dark);
+}
+
+.body { min-height: 0; display: flex; flex-direction: column; }
+@container app (min-width: 900px) {
+  .body {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: "main col" "foot col";
+  }
+  .main { grid-area: main; }
+  .foot { grid-area: foot; }
+  .col { grid-area: col; }
+}
+
+/* The feed: the far side's photograph, set by the component as --call-img. */
+.main {
+  position: relative; flex: none; width: 100%; aspect-ratio: 16 / 9;
+  min-height: var(--call-feed-min); overflow: hidden;
+  background-color: var(--surface-dark); background-image: var(--call-img);
+  background-size: cover; background-position: center 28%;
+}
+@container app (min-width: 900px) { .main { aspect-ratio: auto; min-height: 0; } }
+.main::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--call-scrim); }
+
+.said {
+  position: absolute; left: var(--s05); right: var(--s05); bottom: var(--s05); z-index: 2;
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--s03); pointer-events: none;
+}
+.main:has(.self) .said { right: calc(min(var(--call-self-pct), var(--call-self-w)) + var(--s06)); }
+.nm {
+  max-width: 100%; font-size: var(--t-h2-size); line-height: var(--t-h2-lh); font-weight: var(--t-w-strong);
+  color: var(--on-dark); text-shadow: var(--call-name-shadow);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+@container app (min-width: 900px) { .nm { font-size: var(--t-h1-size); line-height: var(--t-h1-lh); } }
+.cap {
+  max-width: min(100%, 52ch); padding: var(--call-chip-py) var(--s04);
+  background: var(--call-chip-bg); color: var(--on-dark);
+  font-size: var(--t-label-size); line-height: var(--t-label-lh);
+}
+.flag {
+  position: absolute; top: var(--s04); left: var(--s04); right: var(--s04); z-index: 2;
+  margin: 0 auto; width: max-content; max-width: calc(100% - var(--s05));
+  display: inline-flex; align-items: center; gap: var(--s03);
+  padding: var(--call-chip-py) var(--s04);
+  background: var(--call-flag-bg); color: var(--on-dark);
+  font-size: var(--t-label-size); line-height: var(--t-label-lh); font-weight: var(--t-w-strong);
+}
+.flag svg { width: var(--icon-sm); height: var(--icon-sm); flex: none; color: var(--accent); }
+
+/* You, in the corner. Camera on: your photograph fills it. Off: your disc on the dark. */
+.self {
+  position: absolute; right: var(--s05); bottom: var(--s05); z-index: 3;
+  width: var(--call-self-pct); max-width: var(--call-self-w); min-width: var(--call-self-min); aspect-ratio: 16 / 9;
+  overflow: hidden; display: grid; place-items: center;
+  background-color: var(--surface-dark-2); background-size: cover; background-position: center 26%;
+  box-shadow: var(--call-self-edge);
+}
+.selfOn { background-image: var(--call-img); }
+.selfN {
+  position: absolute; left: var(--call-tag-off); bottom: var(--call-tag-off); max-width: calc(100% - var(--s04));
+  padding: var(--call-tag-py) var(--call-tag-px);
+  background: var(--call-chip-bg); color: var(--on-dark);
+  font-size: var(--t-micro-size); font-weight: var(--t-w-strong);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.selfAv {
+  width: var(--call-selfav); height: var(--call-selfav); border-radius: var(--radius-pill); overflow: hidden;
+  background: var(--surface-dark); box-shadow: var(--call-av-edge);
+}
+.selfAv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.selfMk { position: absolute; right: var(--call-tag-off); top: var(--call-tag-off); z-index: 2; display: flex; gap: var(--s02); }
+.selfMk svg { width: var(--call-mk); height: var(--call-mk); display: block; color: var(--accent); filter: var(--call-mk-shadow); }
+
+/* The session details column. */
+.col { min-width: 0; min-height: 0; overflow-y: auto; background: var(--layer-01); border-top: var(--hairline) solid var(--rule); }
+@container app (min-width: 900px) { .col { width: calc(var(--s12) * 3 + var(--s05)); border-top: 0; border-left: var(--hairline) solid var(--rule); } }
+.panel { padding: var(--s05); display: flex; flex-direction: column; gap: var(--s03); }
+.panel + .panel { border-top: var(--hairline) solid var(--rule); }
+.eyebrow { font-size: var(--t-eyebrow-size); line-height: var(--t-eyebrow-lh); color: var(--text-secondary); }
+.kv { display: flex; justify-content: space-between; gap: var(--s04); font-size: var(--t-compact-size); line-height: var(--t-compact-lh); }
+.k { color: var(--text-secondary); }
+.v { color: var(--text-primary); text-align: right; }
+.legal { margin: var(--s02) 0 0; font-size: var(--t-caption-size); line-height: var(--t-caption-lh); color: var(--text-helper); }
+.note { margin: 0; font-size: var(--t-compact-size); line-height: var(--t-compact-lh); color: var(--text-primary); }
+
+/* The control bar. Off = filled black; On = the accent tint; the way out is the one with a word. */
+.foot {
+  display: flex; align-items: center; justify-content: center; gap: var(--s03); flex-wrap: wrap;
+  padding: var(--s04) var(--pad-x); background: var(--layer-01); border-top: var(--hairline) solid var(--rule);
+}
+.ctl {
+  display: inline-grid; place-items: center; width: var(--call-ctl); height: var(--call-ctl); padding: 0;
+  border: var(--hairline) solid transparent; border-radius: var(--radius);
+  background: var(--layer-02); color: var(--text-primary); cursor: pointer;
+}
+.ctl svg { width: var(--call-ic); height: var(--call-ic); display: block; }
+.ctl:hover { background: var(--overlay-hover); }
+.off { background: var(--brand-primary); border-color: var(--brand-primary); color: var(--on-brand); }
+.off:hover { background: var(--brand-primary-hover); }
+.on { background: var(--accent-tint); border-color: var(--accent-tint); color: var(--text-primary); }
+.leave {
+  margin-left: var(--s04); display: inline-flex; align-items: center; gap: var(--s03);
+  height: var(--call-ctl); padding: 0 var(--s05);
+  border: var(--hairline) solid transparent; border-radius: var(--radius);
+  background: var(--support-error-bg); color: var(--danger-ink);
+  font-family: var(--font-sans); font-size: var(--t-compact-size); font-weight: var(--t-w-strong); cursor: pointer;
+}
+.leave svg { width: var(--call-ic); height: var(--call-ic); flex: none; }
+.leave:hover { background: var(--call-leave-hover); }
+@container app (max-width: 599.98px) {
+  .foot { gap: var(--s02); padding: var(--s03) var(--s04); }
+  .ctl { width: var(--call-ctl-sm); height: var(--call-ctl-sm); }
+  .leave { height: var(--call-ctl-sm); padding: 0 var(--s04); margin-left: var(--s03); }
+  .leave span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .call { animation: none; } .rec i { animation: none; } }

@@ -68,6 +68,10 @@
 
 /* A quiet button on the black card: transparent, white ink. */
 .onDark { background: transparent; color: var(--on-dark); padding: 0; height: auto; }
+/* The STROKED secondary on the black card (Phase 1 .on-dark .btn-s; Maryam 2 Dec 2026, the
+   agent's Rejoin Call): no fill, white ink, the on-dark stroke. */
+.onDarkStroke { background: transparent; color: var(--on-dark); border-color: var(--on-dark-border); }
+.onDarkStroke:hover { background: var(--on-dark-rule); }
 
 /* Disabled accent (a gated Join) keeps the accent look, cannot be pressed. */
 .accent[disabled] { background: var(--accent); color: var(--on-accent); }

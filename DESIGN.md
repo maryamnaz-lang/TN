@@ -306,6 +306,11 @@ and a 4px icon-side padding Phase 1 gives some black-card buttons.
 - **A table shows one page at a time** (5 rows by default).
 - **A disabled Join keeps the accent look** and cannot be pressed. It goes live inside the final
   minute.
+- **The agent's Join opens the live call** (`components/ui/Call.tsx`, Phase 1 §60 ported; Maryam
+  2 Dec 2026). End call returns to the dashboard, where the black card offers **Rejoin Call**
+  (`onDarkStroke`: no fill, white ink, the `--on-dark-border` stroke) and **End Interview** (accent),
+  each mark on the left. End Interview confirms ("can't be rejoined"), then the card moves to the next
+  upcoming interview. The flow is demo `ui` state only, so a reload starts it over.
 - **A dialog sizes to its content.** Header, body and footer all have a 24px inset, and the footer
   has no top divider.
 - **A modal overlay covers the whole frame,** app bar included.

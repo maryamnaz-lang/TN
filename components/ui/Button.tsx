@@ -4,7 +4,7 @@ import s from "./ui.module.css";
 import { Icon } from "../Icon";
 import type { IconName } from "@/lib/icons";
 
-type Kind = "primary" | "accent" | "secondary" | "ghost" | "text" | "link" | "danger" | "dangerInk" | "dangerText" | "onDark";
+type Kind = "primary" | "accent" | "secondary" | "ghost" | "text" | "link" | "danger" | "dangerInk" | "dangerText" | "onDark" | "onDarkStroke";
 
 /* One button. A leading `icon` sits before the words; `go` adds the trailing arrow
    (a quiet button that takes you to a page). `href` renders a link. */

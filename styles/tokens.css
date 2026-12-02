@@ -87,6 +87,20 @@
   --overlay-selected: rgba(17, 17, 17, .08);
   --on-dark-rule: rgba(255, 255, 255, .16);
   --on-dark-track: rgba(255, 255, 255, .24);
+  --on-dark-border: rgba(255, 255, 255, .42); /* a STROKED quiet button on the black card (Phase 1 .on-dark .btn-s, Maryam 2 Dec 2026) */
+  /* ---- The live call (Phase 1 §60, ported 2 Dec 2026) ------------ */
+  --call-scrim: linear-gradient(180deg, rgba(17, 17, 17, .34) 0%, rgba(17, 17, 17, .10) 30%, rgba(17, 17, 17, .16) 58%, rgba(17, 17, 17, .66) 100%);
+  --call-chip-bg: rgba(17, 17, 17, .76);   /* caption + your name tag over the feed */
+  --call-flag-bg: rgba(17, 17, 17, .82);   /* "You are sharing your screen" */
+  --call-self-edge: 0 0 0 1px rgba(255, 255, 255, .32);
+  --call-av-edge: 0 0 0 1px rgba(255, 255, 255, .24);
+  --call-name-shadow: 0 1px 12px rgba(17, 17, 17, .55);
+  --call-mk-shadow: drop-shadow(0 1px 3px rgba(17, 17, 17, .6));
+  --call-leave-hover: #ffc9cc;
+  --call-ctl: 44px; --call-ctl-sm: 40px; --call-bar-min: 44px;
+  --call-self-w: 180px; --call-self-min: 104px; --call-self-pct: 34%;
+  --call-feed-min: 170px; --call-selfav: 38px; --call-mk: 17px; --call-ic: 20px;
+  --call-chip-py: 5px; --call-rec-py: 3px; --call-rec-dot: 6px; --call-tag-off: 6px; --call-tag-py: 2px; --call-tag-px: 6px;
   --shadow-menu: 0 8px 24px rgba(17, 17, 17, .12);
   --shadow-menu-soft: 0 4px 12px rgba(17, 17, 17, .06); /* the row action menu: Phase 0's lift, toned down (Maryam 19 Oct 2026) */
   --icon-secondary: #525250;  /* a menu row's mark (Phase 1 .rowmenu-ic) */

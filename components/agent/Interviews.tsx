@@ -1,4 +1,5 @@
 "use client";
+import { AgentCall, useAgentCall } from "./Call";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -121,17 +122,19 @@ const STEPS = [
 
 function Upcoming({ x }: { x: Iv }) {
   const [cancel, setCancel] = useState(false);
+  const call = useAgentCall();
   const f = first(x.n);
   const level = x.kind === "First interview" ? levelLine(x) : (x.band ?? "").replace(", set ", " · Set ");
   return (
     <Page>
       <PageHeader back={`${BASE}/`} title={x.n} desc={`${x.kind} · ${x.day} · ${x.time}`} />
+      <AgentCall />
       <DarkCard title={`Upcoming ${x.kind === "First interview" ? "First Interview" : "Re-Interview"}`} slot={<When>{dayDate(x.day)} · {x.time}</When>}>
         <NextCall id={x.id} actions={
           <>
             <Button kind="onDark" icon="calendar" asIs>Add to Calendar</Button>
             <Button kind="onDark" onClick={() => setCancel(true)}>Cancel Interview</Button>
-            <Button kind="accent" iconEnd="video" disabled>Join Call</Button>
+            <Button kind="accent" iconEnd="video" onClick={() => call.join(x.id)}>Join Call</Button>
           </>
         } />
       </DarkCard>
