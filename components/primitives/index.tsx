@@ -11,8 +11,10 @@ export { Text } from "./Text";
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
 /* <Page> — every screen's root. Owns the ground, the page wash and the bottom air. */
-export function Page({ children }: { children: ReactNode }) {
-  return <div className={s.page}>{children}</div>;
+export function Page({ children, roomy }: { children: ReactNode; roomy?: boolean }) {
+  /* roomy: every section pads 24 top and bottom, so any two sections sit 48 apart
+     (the Super Admin dashboard, Maryam 15 Dec 2026). */
+  return <div className={roomy ? `${s.page} ${s.roomy}` : s.page}>{children}</div>;
 }
 
 /* <HeadBand> — a dashboard's head as ONE section: the greeting and the journey stepper

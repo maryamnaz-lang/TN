@@ -52,3 +52,10 @@
    it reads as unavailable and does not open. */
 .miOff .miT { cursor: not-allowed; color: var(--text-placeholder); }
 .miOff .diBtn { color: var(--text-placeholder); }
+
+/* <DateRangeFilter> (14 Dec 2026): one field, one calendar. The two ends are the accent disc; the
+   days between read as red numbers with no background (Maryam 15 Dec 2026); a one-line hint says which end is being picked. */
+.d.mid { background: transparent; color: var(--accent-text); }
+.d.mid:hover { background: var(--overlay-hover); }
+.hint { margin-bottom: var(--s03); color: var(--text-helper); }
+.ph { color: var(--text-secondary); }

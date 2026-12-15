@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../Icon";
+import { Text } from "../primitives/Text";
 import s from "./datefilter.module.css";
 
 /* Dates are shown in the US format, MM/DD/YYYY with slashes, everywhere (Maryam 11 Nov 2026).
@@ -20,7 +21,9 @@ const isoFromUs = (t: string) => {
 /* The month grid both controls open (Phase 1 .dcal): Sunday first, today ringed, the pick in accent. */
 /* `min` (ISO) greys out and disables every day before it, and stops the month arrow going back
    past it, so a date that is not allowed cannot be picked (Maryam 11 Nov 2026). */
-function Calendar({ value, label, onPick, align = "right", min }: { value: string; label: string; onPick: (iso: string) => void; align?: "left" | "right"; min?: string }) {
+/* `max` (ISO) does the same from the other end (TN-22 D-19 / D-29e, 14 Dec 2026): a From date
+   cannot be picked past its To date, so a backwards range can never be made. */
+function Calendar({ value, label, onPick, align = "right", min, max }: { value: string; label: string; onPick: (iso: string) => void; align?: "left" | "right"; min?: string; max?: string }) {
   const base = value ? new Date(value + "T00:00:00") : min ? new Date(min + "T00:00:00") : new Date();
   const [ym, setYm] = useState({ y: base.getFullYear(), m: base.getMonth() });
   const first = new Date(ym.y, ym.m, 1).getDay(), days = new Date(ym.y, ym.m + 1, 0).getDate();
@@ -34,14 +37,14 @@ function Calendar({ value, label, onPick, align = "right", min }: { value: strin
       <div className={s.h}>
         <button type="button" className={s.nav} aria-label="Previous month" disabled={!!min && `${ym.y}-${pad(ym.m + 1)}` <= min.slice(0, 7)} onClick={() => step(-1)}><Icon name="chevLeft" /></button>
         <span className={`${s.m} t-compact w-strong`}>{MONTHS[ym.m]} {ym.y}</span>
-        <button type="button" className={s.nav} aria-label="Next month" onClick={() => step(1)}><Icon name="chevRight" /></button>
+        <button type="button" className={s.nav} aria-label="Next month" disabled={!!max && `${ym.y}-${pad(ym.m + 1)}` >= max.slice(0, 7)} onClick={() => step(1)}><Icon name="chevRight" /></button>
       </div>
       <div className={`${s.wd} t-caption`}>{["S", "M", "T", "W", "T", "F", "S"].map((d, i) => <span key={i}>{d}</span>)}</div>
       <div className={s.grid}>
         {Array.from({ length: first }, (_, i) => <span key={`x${i}`} />)}
         {Array.from({ length: days }, (_, i) => {
           const iso = `${ym.y}-${pad(ym.m + 1)}-${pad(i + 1)}`;
-          const off = !!min && iso < min;
+          const off = (!!min && iso < min) || (!!max && iso > max);
           return (
             <button key={iso} type="button" disabled={off} aria-disabled={off} className={`${s.d} ${iso === value ? s.on : ""} ${iso === today ? s.today : ""} ${off ? s.off : ""} t-compact`}
               onClick={() => onPick(iso)}>{i + 1}</button>
@@ -52,20 +55,26 @@ function Calendar({ value, label, onPick, align = "right", min }: { value: strin
   );
 }
 
+/* A click away and Escape both close an open picker (TN-22 D-29c, 14 Dec 2026). Escape is
+   stopped here so it does not also close the modal or slider the picker sits in. */
 function useOutside(open: boolean, close: () => void) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
     const h = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) close(); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopImmediatePropagation(); close(); } };
     document.addEventListener("mousedown", h);
-    return () => document.removeEventListener("mousedown", h);
+    window.addEventListener("keydown", esc, true);
+    return () => { document.removeEventListener("mousedown", h); window.removeEventListener("keydown", esc, true); };
   }, [open, close]);
   return ref;
 }
 
 /* <DateFilter> — Phase 1's toolbar date filter (admin): a bordered pill "From: 10/01/2026"
    with a clear ×, opening the month grid. For list toolbars only; a FORM uses <DateInput>. */
-export function DateFilter({ label: l, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+/* `min` / `max` keep a From/To pair in order: pass the To value as the From's `max` and the From
+   value as the To's `min` (TN-22 D-19). */
+export function DateFilter({ label: l, value, onChange, min, max }: { label: string; value: string; onChange: (v: string) => void; min?: string; max?: string }) {
   const [open, setOpen] = useState(false);
   const ref = useOutside(open, () => setOpen(false));
   return (
@@ -74,7 +83,70 @@ export function DateFilter({ label: l, value, onChange }: { label: string; value
         <Icon name="calendar" /><span>{l}: {value ? usOf(value) : "Any"}</span>
       </button>
       {value && <button type="button" className={s.x} aria-label={`Clear ${l}`} onClick={() => onChange("")}><Icon name="close" /></button>}
-      {open && <Calendar value={value} label={l} onPick={(iso) => { onChange(iso); setOpen(false); }} />}
+      {open && <Calendar value={value} label={l} min={min} max={max} onPick={(iso) => { onChange(iso); setOpen(false); }} />}
+    </div>
+  );
+}
+
+/* <DateRangeFilter> — ONE toolbar field for a date range (Maryam 14 Dec 2026: "click that field,
+   both From and To are picked once, in the same field"). It replaces the From / To pair on every
+   list toolbar and the dashboard. One calendar: the first click sets the start, the second the
+   end (a second click before the start makes that the new start, so a range can never run
+   backwards); hovering previews the range; Escape or a click away closes without changing it.
+   `onClear` (optional) decides what × does: lists clear to "All dates", the dashboard returns
+   to its selected period. Values are ISO, [] for none. */
+export function DateRangeFilter({ value, onChange, onClear, placeholder = "All dates", label = "Date range" }: {
+  value: [string, string]; onChange: (v: [string, string]) => void; onClear?: () => void; placeholder?: string; label?: string;
+}) {
+  const [from, to] = value;
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState<string>("");
+  const [hover, setHover] = useState("");
+  const close = () => { setOpen(false); setDraft(""); setHover(""); };
+  const ref = useOutside(open, close);
+  const base = from ? new Date(from + "T00:00:00") : new Date();
+  const [ym, setYm] = useState({ y: base.getFullYear(), m: base.getMonth() });
+  useEffect(() => { if (open) { const b = from ? new Date(from + "T00:00:00") : new Date(); setYm({ y: b.getFullYear(), m: b.getMonth() }); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  const first = new Date(ym.y, ym.m, 1).getDay(), days = new Date(ym.y, ym.m + 1, 0).getDate();
+  const today = isoOf(new Date());
+  const step = (d: number) => setYm(({ y, m }) => { const n = new Date(y, m + d, 1); return { y: n.getFullYear(), m: n.getMonth() }; });
+  /* What the grid shows: while picking, the draft start and the hovered end; else the value. */
+  const a = draft || from, b = draft ? (hover && hover >= draft ? hover : "") : to;
+  const pick = (iso: string) => {
+    if (!draft) { setDraft(iso); return; }
+    if (iso < draft) { setDraft(iso); return; }
+    onChange([draft, iso]); close();
+  };
+  const text = from && to ? `${usOf(from)} – ${usOf(to)}` : placeholder;
+  return (
+    <div ref={ref} className={s.f}>
+      <button type="button" className={`${s.t} t-compact`} aria-haspopup="dialog" aria-expanded={open} aria-label={`${label}: ${text}`} onClick={() => (open ? close() : setOpen(true))}>
+        <Icon name="calendar" /><span className={from && to ? "" : s.ph}>{text}</span>
+      </button>
+      {from && to && <button type="button" className={s.x} aria-label={`Clear ${label.toLowerCase()}`} onClick={() => (onClear ? onClear() : onChange(["", ""]))}><Icon name="close" /></button>}
+      {open && (
+        <div className={s.pop} role="dialog" aria-label={label}>
+          <Text role="caption" as="p" className={s.hint}>{draft ? "Now choose the end date" : "Choose the start date"}</Text>
+          <div className={s.h}>
+            <button type="button" className={s.nav} aria-label="Previous month" onClick={() => step(-1)}><Icon name="chevLeft" /></button>
+            <span className={`${s.m} t-compact w-strong`}>{MONTHS[ym.m]} {ym.y}</span>
+            <button type="button" className={s.nav} aria-label="Next month" onClick={() => step(1)}><Icon name="chevRight" /></button>
+          </div>
+          <div className={`${s.wd} t-caption`}>{["S", "M", "T", "W", "T", "F", "S"].map((d, i) => <span key={i}>{d}</span>)}</div>
+          <div className={s.grid} onMouseLeave={() => setHover("")}>
+            {Array.from({ length: first }, (_, i) => <span key={`x${i}`} />)}
+            {Array.from({ length: days }, (_, i) => {
+              const iso = `${ym.y}-${pad(ym.m + 1)}-${pad(i + 1)}`;
+              const edge = iso === a || iso === b, inside = !!a && !!b && iso > a && iso < b;
+              return (
+                <button key={iso} type="button" aria-pressed={edge || inside}
+                  className={`${s.d} ${edge ? s.on : ""} ${inside ? s.mid : ""} ${iso === today ? s.today : ""} t-compact`}
+                  onMouseEnter={() => draft && setHover(iso)} onClick={() => pick(iso)}>{i + 1}</button>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

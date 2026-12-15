@@ -143,3 +143,6 @@
   .grid.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .grid.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* <Page roomy>: sections 48 apart (24 + 24), a divider sits 24 each side (Maryam 15 Dec 2026, was 56). */
+.roomy { --sec-gap: var(--s06); --sec-pad-y: var(--s06); }

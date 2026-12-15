@@ -46,7 +46,13 @@ export function AdminUsers() {
      toolbar and page around it are live from the start. This is the one table that does it. */
   const [loading, setLoading] = useState(true);
   useEffect(() => { const t = setTimeout(() => setLoading(false), 3000); return () => clearTimeout(t); }, []);
-  useEffect(() => { const r = new URLSearchParams(location.search).get("role"); if (r) setF((x) => ({ ...x, role: r })); }, []);
+  /* A link may pre-filter the directory: ?role=, ?status=, ?agstate= (the dashboard's
+     "Needs your attention" rows open All Users this way, TN-22 D-15 / D-39). */
+  useEffect(() => {
+    const q = new URLSearchParams(location.search), pre: Record<string, string> = {};
+    for (const k of ["role", "status", "agstate"]) { const v = q.get(k); if (v) pre[k] = v; }
+    if (Object.keys(pre).length) setF((x) => ({ ...x, ...pre }));
+  }, []);
   const g = roleGroup(f.role);
   const fv = (k: string) => f[k] ?? "all";
   const setRole = (v: string) => setF({ role: v, status: "all" });

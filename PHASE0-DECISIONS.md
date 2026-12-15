@@ -363,22 +363,38 @@ in the Phase 0 prototype yet: Log out goes to the candidate Log In screen. Phase
 reference.)*
 
 ### 5.1 Dashboard
-- The greeting heading, the period dropdown and the From/To dates.
-- Kept:
-  - Needs your attention: overdue reports, held payouts
-  - Platform at a glance
-  - Platform Users chart
-  - Users by status
-  - Money at a glance
-  - Earnings & Payouts
-  - Candidates by Track
-  - Interviews
-  - Agent standing table
+*Revised 14 Dec 2026 against the TN-22 gap analysis; the decision per gap is in
+`specs/TN-22-TN-77-design-response.md`.*
+- The greeting heading ("Good morning / afternoon / evening, {first name}", by the browser's
+  clock), the page description (no "last updated" time, Maryam 15 Dec 2026), one **date range
+  field**: removed (Maryam 15 Dec 2026). The dashboard has no page-level date filter or period dropdown; figures read the current month and each chart keeps its own Weekly / Monthly / Yearly.
+- **Date range (Maryam 14 Dec 2026): ONE field, one calendar.** Click the field, pick the start,
+  then the end. A second click before the start becomes the new start, so a range can't run
+  backwards. × returns to this month.
+  The same single field replaces every From / To pair on the Super Admin list pages ("All dates"
+  when empty). "This week" is Monday to Sunday in the admin's time zone.
+- **Panels, top to bottom:** Needs your attention (three cards: overdue recommendations, pending
+  invitations, agents not yet bookable; only rows with something in them) · Platform at a
+  glance (total users, candidates, talent agents, internal users, live courses, draft courses) ·
+  Platform Users (new candidate and talent agent accounts) · Users by status (Active, Invited,
+  Deactivated) · **Platform earnings** · Candidates by Track · Interviews · **Level changes**.
+- **Platform earnings (Maryam 14 Dec 2026):** only what TalentNext earns from talent agents: the
+  monthly **platform fee** each agent pays and the **commission** on each interview fee. No
+  course payments, funds held, payouts or refunds in Phase 0.
+- **Chart filter (Maryam 14 Dec 2026, as agreed with the developer):** each chart has its own
+  Weekly / Monthly / Yearly filter, independent of the page's date range. Weekly = the 7 days of
+  the current week; Monthly = Jan to Dec of the current year; Yearly = the last 10 years. The
+  platform went live in 2026, so only 2026 has data and earlier years are blank (not zero).
+- **Every panel carries its permission** and is not drawn without it; what remains reflows. A
+  role with no panels sees the empty state. Each panel has its own loading skeleton and its own
+  "These figures are unavailable right now." with Retry. No data draws zeros, never hidden.
 - **Removed:**
-  - "Cohorts without a leader" and "Leaders ready to allot"
-  - the Cohort Leaders and Running Cohorts figures
-  - the cohort-leader series in Platform Users
-  - the Cohort health table
+  - the cohort panels and figures (G8)
+  - Money at a glance, the Payouts rings, the Earnings tile (14 Dec 2026)
+  - **Agent standing, hidden** until the Agent Score is defined (14 Dec 2026)
+- **Prototype only:** the ⋮ menu on the Super Admin portal previews another permission set,
+  switches every panel between figures / loading / unavailable / zeros, and arms a concurrent
+  Settings edit.
 
 ### 5.2 Users & Roles
 - **All Users:**
@@ -500,9 +516,22 @@ All five pages are as in Phase 1:
 - **Removed:** the Email / CRM (lead attribution) integration.
 
 ### 5.9 Settings
-- **Four tabs:** Platform · Notification Templates · Notifications · Login & Security.
-- **Platform** keeps Departments, Sessions, Exports, Interviews (report deadline), Money (with a
-  reason and the security code) and Working days. Each group reads as a record with its own Edit.
+- **Two tabs:** Platform · Login & Security. (Notification Templates and Notifications are not in
+  Phase 0.)
+- **Platform** has Departments, Sessions, Interviews (recommendation deadline) and Finance
+  Settings (Maryam 15 Dec 2026: Exports and Working days hidden). Each group reads as a record with its own Edit.
+- **Finance Settings** (was Money) holds the platform fee ONLY (Maryam 15 Dec 2026); earlier it held the platform fee, payout release delay, payout run day and **minimum payout**
+  (whole dollars, at least $1, default $200; added 14 Dec 2026). Saving asks for a reason, then
+  the security code.
+- **The security code (step-up), everywhere it is asked:** six digits by email, valid 10 minutes,
+  resend after 30 seconds; a wrong code says how many attempts are left; the third wrong code
+  signs the person out and nothing is saved.
+- Departments and Working days apply each add / rename / delete at once from their own dialog,
+  each with a success message. Deleting a department or a holiday asks first.
+- **Read-only:** without Settings: Edit every value shows with no Edit, Add or row menu; without
+  Change fee, Money alone reads that way. A line under the tabs says which.
+- **Someone else saved first:** the second Save is refused, a message says so, and the group shows
+  the current values.
 - **Removed:**
   - the cohort creation mode and the Cohorts group (attendance, leader reconnection)
   - the rebooking credit window (the credit is cut)

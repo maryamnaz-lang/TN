@@ -1,76 +1,136 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Page, PageHeader, Section, SectionHeader, Text } from "../primitives";
 import { Stats, Stat } from "../ui/Figures";
 import { Table, PersonCell } from "../ui/Table";
 import { Button } from "../ui/Button";
-import { Dropdown } from "../ui/Dropdown";
-import { DateFilter, isoOf } from "../ui/DateFilter";
 import { Icon } from "../Icon";
-import { BarChart, LineChart, Rings, Spark, EarnSpark } from "./Charts";
+import { BarChart, LineChart } from "./Charts";
+import { PanelLoading, PanelUnavailable, DashboardEmpty, type PanelMode } from "./PanelState";
 import {
-  USERS, CANDS, COURSES, BOOKINGS, TXNS, PAYOUTS, ME, AGENTS, people, money, face, agScore, bkStage,
-  heldPayouts, grossProcessed, inProgress, platTake,
+  RAW, USERS, CANDS, COURSES, BOOKINGS, PAYOUTS, LEVEL_LOG, ME, AGENTS, PLATFORM, people, money, face, agScore, agState, bkStage,
 } from "@/data/admin";
+import { useDemo } from "@/lib/demo";
+import { can, type Perm } from "@/lib/preview-role";
 import s from "./admin.module.css";
 
 /* ============================================================
-   SUPER ADMIN DASHBOARD — Phase 1 homeOverview (30 Sep 2026 shape),
-   figures read off the same seed. CUT (G8): "Cohorts without a leader",
-   "Cohort leaders ready to allot", the Cohort Leaders and Running Cohorts
-   figures, the cohort-leader series in Platform Users, Cohort health.
-   ============================================================ */
-const periodRange = (p: string): [string, string] => {
-  const d = new Date();
-  if (p === "week") { const m = new Date(d); m.setDate(d.getDate() - ((d.getDay() + 6) % 7)); const e = new Date(m); e.setDate(m.getDate() + 6); return [isoOf(m), isoOf(e)]; }
-  if (p === "quarter") { const q = Math.floor(d.getMonth() / 3) * 3; return [isoOf(new Date(d.getFullYear(), q, 1)), isoOf(new Date(d.getFullYear(), q + 3, 0))]; }
-  return [isoOf(new Date(d.getFullYear(), d.getMonth(), 1)), isoOf(new Date(d.getFullYear(), d.getMonth() + 1, 0))];
-};
+   SUPER ADMIN DASHBOARD — Phase 1 homeOverview (30 Sep 2026 shape), figures read off the
+   same seed. CUT (G8): every cohort figure and panel.
 
-const ATTN_ON = false;
+   TN-22 GAP ANALYSIS, DESIGN RESPONSE (Maryam, 14 Dec 2026):
+   - Money: Phase 0 shows ONLY what TalentNext earns from talent agents, the monthly
+     PLATFORM FEE each agent pays and the COMMISSION on each interview fee. Money at a
+     glance, the Payouts rings, course payments and the Earnings tile are gone (there is no
+     course purchase or payout record to show yet: D-31 to D-36).
+   - Agent standing is HIDDEN until the Agent Score is defined (D-37): STANDING_ON.
+   - Needs your attention is back (D-15), Level changes this period is new (D-14).
+   - Every panel is gated on its permission (D-26) and draws its own loading / unavailable
+     state (D-23, D-24); a role with no panels gets the page empty state (D-25).
+   ============================================================ */
+const ATTN_ON = true;
+const STANDING_ON = false;
+/* Platform earnings is hidden (Maryam 15 Dec 2026); flip to bring it back. */
+const EARNINGS_ON = false;
+
+const TRACK_IC: Record<string, "location" | "work" | "flag"> = { Explorer: "location", Builder: "work", Trailblazer: "flag" };
+const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
+/* One dashboard panel: heading always live, body swapped for its loading or unavailable
+   state. Retry is per panel, so one failed panel never reloads the others. */
+function Panel({ title, desc, actions, block, mode, rows, children }: {
+  title: string; desc?: string; actions?: ReactNode; block?: boolean; mode: PanelMode; rows?: number; children: ReactNode;
+}) {
+  const [retried, setRetried] = useState(false);
+  const m = mode === "error" && retried ? "ready" : mode;
+  useEffect(() => setRetried(false), [mode]);
+  return (
+    <Section kind={block ? "block" : "text"}>
+      <SectionHeader title={title} desc={desc} actions={actions} />
+      {m === "loading" ? <PanelLoading rows={rows} /> : m === "error" ? <PanelUnavailable onRetry={() => setRetried(true)} /> : children}
+    </Section>
+  );
+}
 
 export function AdminDashboard() {
-  const [period, setPeriod] = useState("month");
-  const [[from, to], setRange] = useState(periodRange("month"));
+  const { role, ui } = useDemo();
+  const has = (p: Perm) => can(role, p);
+  const mode = (ui.panels as PanelMode) ?? "ready";
+  const zero = mode === "zero";
+  const z = (n: number) => (zero ? 0 : n);
+
+  /* No page-level date filter (Maryam 15 Dec 2026). Period figures read the current month;
+     each chart keeps its own Weekly / Monthly / Yearly. */
+  const word = "this month";
+
+  /* ---- people ---- */
   const ppl = people();
-  const uActive = ppl.filter((u) => u.status === "active").length;
-  const uInvited = ppl.filter((u) => u.status === "invited").length;
-  const uInactive = ppl.filter((u) => u.status === "inactive").length;
-  const activeCands = CANDS.filter((c) => c.status === "active").length;
-  const agentListed = USERS.filter((u) => u.roles.includes("agent") && u.onboarded !== false).length;
-  const staff = USERS.filter((u) => u.internal).length;
-  const live = COURSES.filter((c) => c.status === "live").length, draft = COURSES.filter((c) => c.status === "draft").length;
-  const ivOverdue = BOOKINGS.filter((b) => bkStage(b) === "held" && b.overdue).length;
-  const attn = [
-    ivOverdue > 0 && { icon: "video" as const, t: "Recommendations overdue", d: `${ivOverdue} held interview${ivOverdue === 1 ? "" : "s"} past 24h`, href: "/admin/interviews/all/" },
-    /* No "Payouts to release": payouts are released through QuickBooks / FAS, not here (19 Oct 2026). */
-  ].filter(Boolean) as { icon: "video" | "wallet"; t: string; d: string; href: string }[];
-  const courseRev = TXNS.filter((t) => t.cat === "course" && t.dir === "in").reduce((n, t) => n + t.amt, 0);
-  const ivRev = TXNS.filter((t) => t.cat === "interview" && t.dir === "in").reduce((n, t) => n + t.amt, 0);
-  const courseN = TXNS.filter((t) => t.cat === "course" && t.dir === "in").length;
-  const paid = PAYOUTS.filter((p) => p.status === "settled").reduce((n, p) => n + p.net, 0);
-  const escrow = PAYOUTS.filter((p) => p.status === "held").reduce((n, p) => n + p.net, 0);
-  const returned = PAYOUTS.filter((p) => p.status === "returned").reduce((n, p) => n + p.net, 0);
-  const byTrack = ["Explorer", "Builder", "Trailblazer"].map((b) => [b, CANDS.filter((c) => c.bucket === b).length] as const);
+  const uActive = z(ppl.filter((u) => u.status === "active").length);
+  const uInvited = z(ppl.filter((u) => u.status === "invited").length);
+  const uDeact = z(ppl.filter((u) => u.status === "inactive").length);
+  const candAll = z(CANDS.length), candActive = z(CANDS.filter((c) => c.status === "active").length);
+  const agents = AGENTS();
+  const agListed = z(agents.filter((a) => agState(a) === "listed").length);
+  const agNotListed = z(agents.filter((a) => agState(a) === "notlisted").length);
+  const staff = z(USERS.filter((u) => u.internal).length);
+  const live = z(COURSES.filter((c) => c.status === "live").length), draft = z(COURSES.filter((c) => c.status === "draft").length);
+
+  /* ---- interviews ---- */
+  const ivBooked = z(BOOKINGS.filter((b) => bkStage(b) === "booked").length);
+  const ivHeld = z(BOOKINGS.filter((b) => bkStage(b) === "held").length);
+  const ivOnTime = z(BOOKINGS.filter((b) => bkStage(b) === "reported").length);
+  const ivOverdue = z(BOOKINGS.filter((b) => bkStage(b) === "held" && b.overdue).length);
+  const deadline = RAW.SETTINGS.reportDeadline as number;
+
+  /* ---- what TalentNext earns from talent agents ---- */
+  const billed = z(agents.filter((a) => a.status === "active").length);
+  const feeTotal = PLATFORM.fee * billed;
+  const earning = PAYOUTS.filter((p) => p.funder !== "Platform" && p.gross > p.agentShare);
+  const commission = zero ? 0 : earning.reduce((n, p) => n + (p.gross - p.agentShare), 0);
+  const ivBilled = z(earning.length);
+
+  /* ---- level changes (D-14) ---- */
+  const lv = LEVEL_LOG.filter((r) => r.direction || r.decidedOn);
+  const up = z(lv.filter((r) => r.direction === "Up").length), down = z(lv.filter((r) => r.direction === "Down").length);
+  const admOver = z(lv.filter((r) => /admin override/i.test(r.decidedOn) || (r.direction && !r.source)).length);
+
+  const byTrack = ["Explorer", "Builder", "Trailblazer"].map((b) => [b, z(CANDS.filter((c) => c.bucket === b).length)] as const);
   const top = AGENTS().filter((a) => a.status !== "invited").sort((a, b) => (agScore(b) ?? 0) - (agScore(a) ?? 0) || b.interviewed - a.interviewed).slice(0, 3);
   const link = (label: string, href: string) => <Button kind="link" go href={href}>{label}</Button>;
 
-  return (
-    <Page>
-      <PageHeader greeting={ME.name.split(" ")[0]}
-        desc="Monitor platform activity, users, transactions, and overall operations from one place."
-        actions={
-          <span className={s.dates}>
-            <DateFilter label="From" value={from} onChange={(v) => setRange([v, to])} />
-            <DateFilter label="To" value={to} onChange={(v) => setRange([from, v])} />
-            <Dropdown value={period} onChange={(v) => { setPeriod(v); setRange(periodRange(v)); }}
-              options={[{ value: "week", label: "This week" }, { value: "month", label: "This month" }, { value: "quarter", label: "This quarter" }]} />
-          </span>
-        } />
+  /* Needs your attention (D-15): only rows with something in them, each opening the filtered list. */
+  const attn = [
+    has("interviews.view") && ivOverdue > 0 && { icon: "video" as const, t: "Overdue recommendations", d: `${plural(ivOverdue, "interview")} past the ${deadline}-hour deadline`, href: "/admin/interviews/all/" },
+    has("users.view") && uInvited > 0 && { icon: "email" as const, t: "Pending invitations", d: `${uInvited} ${uInvited === 1 ? "person hasn’t" : "people haven’t"} accepted yet`, href: "/admin/users/all/?status=invpending" },
+    has("users.view") && agNotListed > 0 && { icon: "verified" as const, t: "Agents not yet bookable", d: `${plural(agNotListed, "talent agent")} with an incomplete listing`, href: "/admin/users/all/?role=agent&agstate=notlisted" },
+  ].filter(Boolean) as { icon: "video" | "email" | "verified"; t: string; d: string; href: string }[];
 
-      {/* Hidden (Maryam 16 Oct 2026). Flip ATTN_ON to bring it back. */}
-      {ATTN_ON && attn.length > 0 && (
+  /* Platform at a glance: each cell carries its own permission; the grid reflows to what is left. */
+  const glance = [
+    has("users.view") && <Stat key="u" icon="group" label="Total users" value={String(z(ppl.length))} desc={`${uActive} active`} />,
+    has("users.view") && <Stat key="c" icon="user" label="Candidates" value={String(candAll)} desc={`${candActive} active`} />,
+    has("users.view") && <Stat key="a" icon="verified" label="Talent agents" value={String(z(agents.length))} desc={`${agListed} bookable`} />,
+    has("users.view") && <Stat key="i" icon="shield" label="Internal users" value={String(staff)} desc="All admins in the platform" />,
+    has("courses.view") && <Stat key="l" icon="book" label="Live courses" value={String(live)} desc="Open for enrolment" />,
+    has("courses.view") && <Stat key="d" icon="document" label="Draft courses" value={String(draft)} desc="Not yet published" />,
+  ].filter(Boolean) as ReactNode[];
+
+  const panels = [
+    ATTN_ON && attn.length > 0,
+    glance.length > 0,
+    has("users.view"), EARNINGS_ON && has("finance.view"), has("interviews.view"), has("levelling.view"),
+  ];
+  const nothing = !panels.some(Boolean);
+
+  return (
+    <Page roomy>
+      <PageHeader greeting={ME.name.split(" ")[0]}
+        desc="Monitor platform activity, users, interviews and earnings from one place." />
+
+      {nothing && <Section><DashboardEmpty /></Section>}
+
+      {ATTN_ON && attn.length > 0 && mode !== "loading" && mode !== "error" && (
         <Section kind="block">
           <SectionHeader title="Needs your attention" />
           <div className={s.attn}>
@@ -85,119 +145,123 @@ export function AdminDashboard() {
         </Section>
       )}
 
-      <Section kind="block">
-        <SectionHeader title="Platform at a glance" />
-        <Stats cols={3}>
-          <Stat icon="group" label="Total Users" value={String(ppl.length)} desc={`${uActive} active`} />
-          <Stat icon="user" label="Candidates" value={String(activeCands)} desc={`of ${CANDS.length} accounts`} />
-          <Stat icon="verified" label="Talent Agents" value={String(agentListed)} desc="listed & bookable" />
-          <Stat icon="shield" label="Internal Users" value={String(staff)} desc="reviewers, managers & admins" />
-          <Stat icon="book" label="Courses" value={String(COURSES.length)} desc={`${live} live · ${draft} draft`} />
-          <Stat icon="wallet" label="Earnings" value={money(platTake())} desc="platform take" />
-        </Stats>
-      </Section>
+      {glance.length > 0 && (
+        <Panel title="Platform at a glance" block mode={mode} rows={2}>
+          <Stats cols={glance.length % 3 === 0 ? 3 : 4}>{glance}</Stats>
+        </Panel>
+      )}
 
-      <Section>
-        <SectionHeader title="Platform Users" actions={link("View Users", "/admin/users/all/")} />
-        <BarChart vmax={25} step={5} aria="Candidates and talent agents by period" base={[
-          { name: "Candidates", color: "var(--text-primary)", pts: [10, 12, 11, 14, 13, 15, 14, 16, 15, 17, 16, 18] },
-          { name: "Talent agents", color: "var(--accent)", pts: [7, 9, 8, 11, 10, 12, 11, 13, 12, 14, 13, 15] },
-        ]} />
-      </Section>
+      {has("users.view") && (
+        <Panel title="Platform Users" desc="New candidate and talent agent sign-ups." actions={link("View Users", "/admin/users/all/")} mode={mode} rows={4}>
+          <BarChart vmax={25} step={5} aria="New candidate and talent agent sign-ups" base={[
+            { name: "Candidates", color: "var(--text-primary)", pts: zero ? [0] : [10, 12, 11, 14, 13, 15, 14, 16, 15, 17, 16, 18] },
+            { name: "Talent agents", color: "var(--accent)", pts: zero ? [0] : [7, 9, 8, 11, 10, 12, 11, 13, 12, 14, 13, 15] },
+          ]} />
+        </Panel>
+      )}
 
-      <Section>
-        <SectionHeader title="Users by status" actions={link("View Users", "/admin/users/all/")} />
-        <div className={s.sbar}>
-          {[[uActive, "var(--accent)"], [uInvited, "var(--text-primary)"], [uInactive, "var(--chart-grey)"]].map(([n, c], i) => (
-            <span key={i} style={{ "--n": n, "--c": c } as React.CSSProperties} />
-          ))}
-        </div>
-        <div className={s.sleg}>
-          {([["Active", uActive, "var(--accent)"], ["Inactive", uInvited, "var(--text-primary)"], ["Deactivated", uInactive, "var(--chart-grey)"]] as const).map(([l, n, c], i) => (
-            <span key={l} className={s.slegI}>
-              {i > 0 && <span className={s.sep}>|</span>}
-              <i style={{ "--c": c } as React.CSSProperties} /><Text role="body" as="span" ink="secondary">{l}</Text><b>{n}</b>
-            </span>
-          ))}
-        </div>
-      </Section>
-
-      <Section kind="block">
-        <SectionHeader title="Money at a glance" actions={link("View Finance", "/admin/finance/transactions/")} />
-        <Stats>
-          <Stat icon="wallet" label="Gross taken" value={money(grossProcessed())} desc="this window" />
-          <Stat icon="locked" label="Funds held" value={money(inProgress())} desc="not yet settled" />
-          <Stat icon="verified" label="Released to agents" value={money(paid)} desc="paid out" />
-          <Stat icon="wallet" label="Moved to TalentNext" value={money(platTake())} desc="platform take" />
-        </Stats>
-      </Section>
-
-      <Section kind="block">
-        <SectionHeader title="Earnings & Payouts" />
-        <div className={s.payRow}>
-          <div className={s.card}>
-            <SectionHeader title="Platform earnings" actions={link("View Transactions", "/admin/finance/transactions/")} />
-            <div className={s.figRow}><span className={s.total}>{money(platTake())}</span><span className={`${s.up} t-caption`}>↗ 12%</span></div>
-            <div className={s.earn}>
-              {([["book", "Course Payments", `${courseN} Purchased Courses`, "course", courseRev], ["video", "Interview Payments", "22 Re-Interviews", "iv", ivRev]] as const).map(([ic, t, d, k, v]) => (
-                <div key={t} className={s.earnRow}>
-                  <Icon name={ic} className={s.earnIc} />
-                  <span className={s.earnTxt}><Text role="h4" as="span">{t}</Text><Text role="label" as="span" ink="secondary">{d}</Text></span>
-                  <EarnSpark k={k} />
-                  <span className={s.earnV}>{money(v)}</span>
+      {has("users.view") && (
+        <Panel title="Candidates by Track" desc="Candidates grouped by their current track." block actions={link("View Candidates", "/admin/users/all/?role=candidate")} mode={mode} rows={1}>
+          <div className={s.bcards}>
+            {byTrack.map(([name, n]) => {
+              const all = byTrack.reduce((a, [, x]) => a + x, 0);
+              return (
+                /* Reference structure (Maryam 15 Dec 2026): icon + track name over the share, the
+                   figure on the right, centred on both lines. The sparkline is hidden (same day). */
+                <div key={name} className={s.bcard}>
+                  <span className={s.bcardT}><Icon name={TRACK_IC[name] ?? "group"} className={s.bcardIc} /><Text role="h4" as="span">{name}</Text></span>
+                  <span className={s.bcardV}>{n}</span>
+                  <Text role="desc" as="span" className={s.nowrap}>{all ? Math.round((n / all) * 100) : 0}% of candidates</Text>
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </div>
-          <div className={s.card}>
-            <SectionHeader title="Payouts" actions={link("View Payouts", "/admin/finance/payouts/")} />
-            <Rings fmt={money} total={paid + escrow + returned} rings={[
-              { l: "Funds held", v: escrow, c: "var(--accent)" },
-              { l: "Paid", v: paid, c: "var(--text-primary)" },
-              { l: "Refunded", v: returned, c: "var(--chart-grey)" },
-            ]} />
-          </div>
-        </div>
-      </Section>
+        </Panel>
+      )}
 
-      <Section kind="block">
-        <SectionHeader title="Candidates by Track" actions={link("View Candidates", "/admin/users/all/?role=candidate")} />
-        <div className={s.bcards}>
-          {byTrack.map(([name, n]) => (
-            <div key={name} className={s.bcard}>
-              <span className={s.bcardL}>
-                <Text role="caption" as="span">Candidates</Text>
-                <span className={s.figRow}><Text role="h4" as="span">{name}</Text><span className={`${s.up} t-caption`}>↗ {Math.round((n / CANDS.length) * 100)}%</span></span>
-                <span className={s.total}>{n}</span>
+      {EARNINGS_ON && has("finance.view") && (
+        <Panel title="Platform earnings" desc={`Revenue from talent agents ${word}.`} actions={link("View Transactions", "/admin/finance/transactions/")} mode={mode} rows={2}>
+          <div className={s.figRow}><span className={s.total}>{money(feeTotal + commission)}</span></div>
+          <div className={s.earn}>
+            <div className={s.earnRow}>
+              <Icon name="wallet" className={s.earnIc} />
+              <span className={s.earnTxt}>
+                <Text role="h4" as="span">Platform fees</Text>
+                <Text role="label" as="span" ink="secondary">
+                  {PLATFORM.fee > 0 ? `${plural(billed, "talent agent")} × ${money(PLATFORM.fee)} a month` : <>Not set. <Link href="/admin/settings/platform/" className="ink-accent">Set a fee in Settings</Link></>}
+                </Text>
               </span>
-              <Spark k={name} className={s.spark} />
+              <span className={s.earnV}>{money(feeTotal)}</span>
             </div>
-          ))}
-        </div>
-      </Section>
+            <div className={s.earnRow}>
+              <Icon name="video" className={s.earnIc} />
+              <span className={s.earnTxt}>
+                <Text role="h4" as="span">Commission</Text>
+                <Text role="label" as="span" ink="secondary">Earned on {plural(ivBilled, "paid interview")}</Text>
+              </span>
+              <span className={s.earnV}>{money(commission)}</span>
+            </div>
+          </div>
+        </Panel>
+      )}
 
-      <Section>
-        <SectionHeader title="Interviews" actions={link("View Interviews", "/admin/interviews/all/")} />
-        <Stats cols={3}>
-            <Stat icon="calendar" label="Interviews booked" value={String(BOOKINGS.filter((b) => bkStage(b) === "booked").length)} desc="Scheduled this month" />
-            <Stat icon="video" label="Interviews held" value={String(BOOKINGS.filter((b) => bkStage(b) === "held").length)} desc="Conducted so far" />
-            <Stat icon="document" label="Recommendations sent within 24h" value={String(BOOKINGS.filter((b) => bkStage(b) === "reported").length)} desc="Submitted on time" />
-        </Stats>
-        <LineChart vmax={12} step={2} aria="First interviews and re-interviews by period" base={[
-          { name: "First interview", color: "var(--accent)", pts: [4, 5, 6, 5, 7, 8, 7, 9, 8, 10, 9, 11] },
-          { name: "Re-interview", color: "var(--text-primary)", fillOpacity: 0.04, pts: [2, 2, 3, 3, 4, 4, 5, 4, 6, 5, 7, 6] },
-        ]} />
-      </Section>
+      {has("users.view") && (
+        <Panel title="Users by status" actions={link("View Users", "/admin/users/all/")} mode={mode} rows={1}>
+          {/* D-06: the three account statuses are Active, Invited, Deactivated. */}
+          <div className={s.sbar} data-empty={uActive + uInvited + uDeact === 0 || undefined}>
+            {[[uActive, "var(--accent)"], [uInvited, "var(--text-primary)"], [uDeact, "var(--chart-grey)"]].map(([n, c], i) => (
+              <span key={i} style={{ "--n": n, "--c": c } as React.CSSProperties} />
+            ))}
+          </div>
+          <div className={s.sleg}>
+            {([["Active", uActive, "var(--accent)"], ["Invited", uInvited, "var(--text-primary)"], ["Deactivated", uDeact, "var(--chart-grey)"]] as const).map(([l, n, c], i) => (
+              <span key={l} className={s.slegI}>
+                {i > 0 && <span className={s.sep}>|</span>}
+                <i style={{ "--c": c } as React.CSSProperties} /><Text role="body" as="span" ink="secondary">{l}</Text><b>{n}</b>
+              </span>
+            ))}
+          </div>
+        </Panel>
+      )}
 
-      <Section kind="block">
-        <SectionHeader title="Agent standing" />
-        <Table rows={top} rowKey={(a) => a.id} href={(a) => `/admin/users/all/${a.id}/`} pageSize={10} cols={[
-          { key: "a", label: "Agent", cell: (a) => <PersonCell name={a.name} img={face(a.name)} /> },
-          { key: "r", label: "Rank", cell: (a) => `#${top.indexOf(a) + 1}` },
-          { key: "s", label: "Agent Score", cell: (a) => <span className={s.score}><Icon name="star" />{agScore(a)?.toFixed(1) ?? "—"}{a.scoreApproved === false && <Text role="caption" as="span"> · Starting</Text>}</span> },
-          { key: "i", label: "Interviews conducted", cell: (a) => <>{a.interviewed} <Text role="caption" as="span">interviews</Text></> },
-        ]} />
-      </Section>
+      {has("interviews.view") && (
+        <Panel title="Interviews" actions={link("View Interviews", "/admin/interviews/all/")} mode={mode} rows={3}>
+          <Stats cols={3}>
+            <Stat icon="calendar" label="Upcoming interviews" value={String(ivBooked)} desc="Booked and scheduled" />
+            <Stat icon="video" label="Awaiting recommendation" value={String(ivHeld)} desc="Held, agent yet to submit" />
+            {/* D-12: the three tiles are the PIPELINE right now (a booking's current stage); the chart
+                below is the period's VOLUME. D-11: "Recommendation" is the one word; the deadline follows Settings → Interviews. */}
+            <Stat icon="document" label="Submitted on time" value={String(ivOnTime)} desc={`Recommendations within ${deadline} hours`} />
+          </Stats>
+          <LineChart vmax={12} step={2} aria="First interviews and re-interviews" base={[
+            { name: "First interview", color: "var(--accent)", pts: zero ? [0] : [4, 5, 6, 5, 7, 8, 7, 9, 8, 10, 9, 11] },
+            { name: "Re-interview", color: "var(--text-primary)", fillOpacity: 0.04, pts: zero ? [0] : [2, 2, 3, 3, 4, 4, 5, 4, 6, 5, 7, 6] },
+          ]} />
+        </Panel>
+      )}
+
+      {has("levelling.view") && (
+        <Panel title="Level changes" block actions={link("View Levelling Log", "/admin/levelling/log/")} mode={mode} rows={1}>
+          <Stats cols={3}>
+            <Stat icon="growth" label="Promoted" value={String(up)} desc="Moved to a higher level" />
+            <Stat icon="decline" label="Moved down" value={String(down)} desc="Moved to a lower level" />
+            <Stat icon="shield" label="Admin overrides" value={String(admOver)} desc="Changed directly by an admin" />
+          </Stats>
+        </Panel>
+      )}
+
+      {/* Hidden until the Agent Score is defined (D-37, Maryam 14 Dec 2026). Flip STANDING_ON. */}
+      {STANDING_ON && (
+        <Section kind="block">
+          <SectionHeader title="Agent standing" />
+          <Table rows={top} rowKey={(a) => a.id} href={(a) => `/admin/users/all/${a.id}/`} pageSize={10} cols={[
+            { key: "a", label: "Agent", cell: (a) => <Link href={`/admin/users/all/${a.id}/`}><PersonCell name={a.name} img={face(a.name)} /></Link> },
+            { key: "r", label: "Rank", cell: (a) => `#${top.indexOf(a) + 1}` },
+            { key: "s", label: "Agent Score", cell: (a) => <span className={s.score}><Icon name="star" />{agScore(a)?.toFixed(1) ?? "—"}{a.scoreApproved === false && <Text role="caption" as="span"> Starting score</Text>}</span> },
+            { key: "i", label: "Interviews conducted", cell: (a) => <>{a.interviewed} <Text role="caption" as="span">interviews</Text></> },
+          ]} />
+        </Section>
+      )}
     </Page>
   );
 }

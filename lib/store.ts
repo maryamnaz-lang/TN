@@ -25,8 +25,10 @@ let tid = 0;
 /* No toasts anywhere in the system (Maryam 16 Oct 2026). Callers keep their message
    so the wording survives, but nothing is queued or drawn. Delete the early return to restore. */
 const TOASTS_ON = false;
-export function toast(msg: string, kind: "ok" | "warn" = "ok") {
-  if (!TOASTS_ON) return;
+/* `force` lets ONE message through while toasts stay off elsewhere: the password reset
+   confirmation (Maryam 15 Dec 2026: "this will be managed in a toast message"). */
+export function toast(msg: string, kind: "ok" | "warn" = "ok", force = false) {
+  if (!TOASTS_ON && !force) return;
   const id = ++tid;
   toasts.push({ id, msg, kind });
   notify();

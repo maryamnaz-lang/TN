@@ -321,6 +321,16 @@ and a 4px icon-side padding Phase 1 gives some black-card buttons.
 - **Courses are self-paced** (Maryam 16 Oct 2026): no "90 days", no weeks, no weekly cadence anywhere. Every chapter is open from the start (no padlock, no "Opens <date>"); progress is chapters done ("Your Course Progress", "N of 13 chapters"); the fourth journey step is "Course Journey" ("13 chapters, at your own pace"); a course is defined by its chapter count (no Length in the admin catalogue); the third dashboard insight is Assessment Average (Session Attendance counted cohort calls). Demo stage names: Course started / Course in progress / Course completed (keys `week1` / `day34` / `day90` unchanged).
 - **No scrollbars** (the platform is scrollbar-less), except deliberate carousels.
 
+### TN-22 / TN-77 rules (14 Dec 2026)
+- **A date range is ONE field** (`<DateRangeFilter>`, Maryam 14 Dec 2026): one calendar, start then end, can't run backwards. Never two From / To fields on a toolbar. Every picker closes on Escape.
+- **Chart filter = Weekly / Monthly / Yearly**, the chart's own view (7 days / Jan–Dec / last 10 years). A year or month with no data is blank (`null`), not zero.
+- **Write the copy, don't copy the ticket** (Maryam 14 Dec 2026): a ticket's wording is the requirement, not the UI text. Write short, plain, professional labels ("Last updated at 3:42 PM", not "Figures as of").
+- **Every dialog is named by its title and takes focus.** `<Overlay>` moves focus to the first field (else the first button) and gives it back on close; `Confirm` / `Dialog` set `aria-labelledby` on their title.
+- **The step-up code has one set of rules** (`STEPUP` in `components/ui/Confirm.tsx`): 10-minute code, resend after 30 s, three attempts then signed out. Prototype: 000000 plays the wrong code.
+- **A control the role cannot use is not drawn, never greyed** (Settings read-only, dashboard panels). The permission preview is `lib/preview-role.ts`, prototype chrome only.
+- **A dashboard panel owns its states:** `components/admin/PanelState.tsx` (loading skeleton, unavailable + Retry, page empty state). No data is zeros, never a hidden panel.
+- **One word for the agent's write-up: Recommendation** (not "report"), and a deadline in copy reads the setting, never a literal "24h".
+
 ## 7. The guard: why drift cannot ship
 
 `npm run build` runs three checks before Next.js builds. Any finding stops the build.

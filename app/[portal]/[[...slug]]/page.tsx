@@ -71,7 +71,7 @@ export default async function Route({ params }: { params: Promise<{ portal: stri
   if (p === "admin" && slug[0] === "onboarding") return <AdminOnboarding />;
   if (p === "admin" && slug[0] === "integrations") return <AdminIntegrations />;
   if (p === "admin" && slug[0] === "settings") return <AdminSettings tab={slug[1]} />;
-  if (p === "admin" && slug[0] === "my-profile") return <AdminProfile />;
+  if (p === "admin" && slug[0] === "my-profile") return <AdminProfile tab={slug[1]} />;
   if (p === "admin" && slug[0] === "general") return <AdminGeneral />;
   if (p === "admin" && slug[0] === "finance") {
     const id = slug[2];

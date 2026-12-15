@@ -9,7 +9,7 @@ import { KV } from "../ui/KV";
 import { Button } from "../ui/Button";
 import { Dropdown } from "../ui/Dropdown";
 import { Search, Toolbar, Field, TextArea } from "../ui/Field";
-import { DateFilter } from "../ui/DateFilter";
+import { DateRangeFilter } from "../ui/DateFilter";
 import { Sheet } from "../ui/Sheet";
 import { Confirm } from "../ui/Confirm";
 import { Icon } from "../Icon";
@@ -64,8 +64,7 @@ export function AdminInterviews() {
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by candidate or agent" />}
           filters={<>
             <Dropdown label="Type" value={kind} onChange={setKind} options={[{ value: "all", label: "All" }, { value: "first", label: "First interview" }, { value: "re", label: "Re-interview" }]} />
-            <DateFilter label="From" value={from} onChange={setFrom} />
-            <DateFilter label="To" value={to} onChange={setTo} />
+            <DateRangeFilter value={[from, to]} onChange={([a, b]) => { setFrom(a); setTo(b); }} />
           </>} />
         {rows.length ? (
           <Table rows={rows} rowKey={(b) => b.id} href={(b) => `/admin/interviews/all/${b.id}/`} cols={[
@@ -196,8 +195,7 @@ export function AdminRecordings() {
             {dd("scenes", "SCENES consent", ["Given", "Withdrawn", "Not asked"])}
             {dd("status", "Status", ["Available", "Deleted"])}
             {dd("tr", "Transcript", ["Generating", "Ready", "Failed"])}
-            <DateFilter label="From" value={from} onChange={setFrom} />
-            <DateFilter label="To" value={to} onChange={setTo} />
+            <DateRangeFilter value={[from, to]} onChange={([a, b]) => { setFrom(a); setTo(b); }} />
           </>} />
         {rows.length ? (
           <Table rows={rows} rowKey={(b) => b.id} href={(b) => (b.recDeleted ? undefined : `/admin/interviews/recordings/${b.id}/`)} cols={[

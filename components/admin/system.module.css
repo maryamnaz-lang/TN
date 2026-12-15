@@ -46,3 +46,8 @@
 /* The last row draws no line of its own: the section's divider or air closes the list, so two lines never stack. */
 .row:last-child { border-bottom: 0; }
 .tg:last-child { border-bottom: 0; }
+
+/* TN-77 S-26 (14 Dec 2026): an empty Departments list is a bordered block with its one way forward. */
+.emptyBlock { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s04); padding: var(--s06); border: var(--hairline) solid var(--rule); }
+/* TN-77 S-22: a long holiday name wraps inside its cell instead of pushing Year and Actions out. */
+.wrapCell { white-space: normal; overflow-wrap: anywhere; }

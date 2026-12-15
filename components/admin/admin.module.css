@@ -1,10 +1,9 @@
 /* ============================================================
    SUPER ADMIN PIECES — Phase 1 tn-admin-portal.html (measured 15 Oct 2026).
    ============================================================ */
-.dates { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--s03); }
 
 /* Needs your attention (Phase 1 .attn-grid): two up, hairline grid */
-.attn { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: var(--hairline) solid var(--rule); border-left: var(--hairline) solid var(--rule); }
+.attn { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: var(--hairline) solid var(--rule); border-left: var(--hairline) solid var(--rule); }
 .attnC { display: flex; align-items: center; gap: var(--s04); padding: var(--s05); background: transparent; border-right: var(--hairline) solid var(--rule); border-bottom: var(--hairline) solid var(--rule); }
 .attnC:hover .go { color: var(--accent); }
 .attnIc { width: var(--attn-ic); height: var(--attn-ic); flex: none; display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--accent-tint); color: var(--accent); }
@@ -39,9 +38,11 @@
 /* Candidates by Track: three stat cards with a sparkline */
 .bcards { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s05); }
 @container page (min-width: 700px) { .bcards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.bcard { display: flex; align-items: center; justify-content: space-between; gap: var(--s04); padding: var(--s05) var(--s06); border: var(--hairline) solid var(--rule); background: transparent; }
-.bcardL { display: flex; flex-direction: column; gap: var(--s02); }
-.spark { width: calc(var(--s10) + var(--s06)); height: auto; flex: none; }
+.bcard { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--s04); row-gap: var(--s02); padding: var(--s05) var(--s06); border: var(--hairline) solid var(--rule); background: transparent; }
+.bcardT { display: flex; align-items: center; gap: var(--s03); min-width: 0; }
+.bcardIc { width: 18px; height: 18px; flex: none; color: var(--icon-primary); }
+.bcardV { grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: end; font-size: var(--t-fig-sm); line-height: 1; font-weight: var(--t-w-strong); color: var(--text-primary); }
+.spark { justify-self: end; width: var(--s09); height: auto; flex: none; }
 
 .score { display: inline-flex; align-items: center; gap: var(--s01); }
 .score svg { width: var(--s04); height: var(--s04); color: var(--star); }
@@ -105,3 +106,27 @@
 .roleBlockX { display: grid; place-items: center; flex: none; padding: var(--s02); color: var(--danger-ink); }
 .roleBlockX svg { width: var(--icon-page); height: var(--icon-page); }
 .roleBlockX:hover { background: var(--overlay-hover); }
+
+/* ============================================================
+   TN-22 GAP ANALYSIS (14 Dec 2026): dashboard states.
+   ============================================================ */
+/* D-22: when the figures were taken, inline after the page description, the floor grey. */
+/* D-28: Users by status with no accounts at all draws one empty track, not three slivers. */
+.sbar[data-empty] span { flex: 1 1 0; background: var(--rule); }
+.sbar[data-empty] span + span { display: none; }
+/* D-28: a track card with no data draws a flat baseline where the sparkline was. */
+.sparkFlat { width: calc(var(--s10) + var(--s06)); height: var(--hairline); flex: none; background: var(--rule); }
+/* D-24: a panel's loading skeleton, one bar per row of content, the heading stays live. */
+.skel { display: flex; flex-direction: column; gap: var(--s04); padding: var(--s02) 0; }
+.skelRow { height: var(--s08); background: var(--surface-3); border: var(--hairline) solid var(--rule); animation: p0-skel 1.2s ease-in-out infinite alternate; }
+.skelRow:nth-child(even) { width: 70%; }
+@keyframes p0-skel { from { opacity: 1; } to { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .skelRow { animation: none; } }
+/* D-23: a panel that failed: one line and a Retry in place of its figures. */
+.unavail { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s03); padding: var(--s05); border: var(--hairline) solid var(--rule); }
+.unavailIc { width: var(--icon-page); height: var(--icon-page); color: var(--support-attention); flex: none; }
+/* D-25: the whole page when a role opens the dashboard but none of its panels. */
+.dashEmpty { display: flex; flex-direction: column; align-items: center; gap: var(--s04); max-width: 460px; margin: var(--s09) auto; text-align: center; }
+.dashEmptyMk { width: var(--s10); height: var(--s10); display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); }
+.dashEmptyMk svg { width: var(--icon-row); height: var(--icon-row); }
+.nowrap { white-space: nowrap; }

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Text } from "../primitives";
 import s from "./charts.module.css";
 
@@ -12,9 +12,20 @@ import s from "./charts.module.css";
 export type Series = { name: string; color: string; pts: number[]; fillOpacity?: number };
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const WEEK7 = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+/* THE CHART FILTER (Maryam 14 Dec 2026, as agreed with the developer). Each chart has its own
+   Weekly / Monthly / Yearly filter, independent of the page's date range:
+   - Weekly  : the seven days of the current week, Mon to Sun;
+   - Monthly : the twelve months of the current year, Jan to Dec (a month still ahead is blank);
+   - Yearly  : the last ten years. TalentNext went live in 2026, so only 2026 carries data and
+               the earlier years are BLANK (no bar, no line), never a zero.
+   Blank is `null` in a series; zero is a real 0. */
 type Per = "weekly" | "monthly" | "yearly";
+const PERS: Per[] = ["weekly", "monthly", "yearly"];
+const LAUNCH_YEAR = 2026;
+type Pts = (number | null)[];
 
 function reshape(pts: number[], count: number) {
+  if (pts.every((v) => !v)) return Array(count).fill(0); // no data: a flat zero line (D-28)
   const mean = pts.reduce((a, b) => a + b, 0) / pts.length, out: number[] = [];
   for (let i = 0; i < count; i++) {
     const t = count > 1 ? i / (count - 1) : 0;
@@ -22,26 +33,35 @@ function reshape(pts: number[], count: number) {
   }
   return out;
 }
-function perData(base: Series[], per: Per) {
-  if (per === "weekly") return { labels: WEEK7, series: base.map((x) => ({ ...x, pts: reshape(x.pts, 7) })) };
-  if (per === "monthly") {
-    const d = new Date(), dn = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-    return { labels: Array.from({ length: dn }, (_, i) => String(i + 1)), series: base.map((x) => ({ ...x, pts: reshape(x.pts, dn) })) };
+/* The authored base series is one value per month of the current year (12 points). */
+function perData(base: Series[], per: Per): { labels: string[]; series: (Omit<Series, "pts"> & { pts: Pts })[] } {
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth();
+  if (per === "weekly") {
+    return { labels: WEEK7, series: base.map((x) => ({ ...x, pts: reshape(x.pts, 7).map((v) => (v ? Math.max(1, Math.round(v * 0.3)) : 0)) })) };
   }
-  return { labels: MONTHS, series: base };
+  if (per === "monthly") {
+    return { labels: MONTHS, series: base.map((x) => ({ ...x, pts: MONTHS.map((_, i) => (i > m ? null : (x.pts[i] ?? 0))) })) };
+  }
+  const years = Array.from({ length: 10 }, (_, i) => y - 9 + i);
+  return {
+    labels: years.map(String),
+    series: base.map((x) => ({ ...x, pts: years.map((yr) => (yr < LAUNCH_YEAR ? null : yr === y ? x.pts.slice(0, m + 1).reduce((a, b) => a + b, 0) : 0)) })),
+  };
 }
 
-function Head({ series, per, setPer }: { series: Series[]; per: Per; setPer: (p: Per) => void }) {
+function Head({ series, per, setPer, counts }: { series: { name: string; color: string; pts: (number | null)[] }[]; per: Per; setPer: (p: Per) => void; counts?: boolean }) {
   return (
     <div className={s.leg}>
       <span className={s.chips}>
-        {series.map((x) => <span key={x.name} className={`${s.chip} t-compact`}><i style={{ "--c": x.color } as React.CSSProperties} />{x.name}</span>)}
+        {series.map((x) => {
+          /* counts: the legend carries each series' total for the view ("12 First interviews"). */
+          const n = x.pts.reduce<number>((b, c) => b + (c ?? 0), 0);
+          return <span key={x.name} className={`${s.chip} t-compact`}><i style={{ "--c": x.color } as React.CSSProperties} />{counts ? `${n} ${x.name}${n === 1 ? "" : "s"}` : x.name}</span>;
+        })}
       </span>
-      <div className={s.gfilt} role="group" aria-label="Period">
-        {(["weekly", "monthly", "yearly"] as Per[]).map((p) => (
-          <button key={p} type="button" aria-pressed={per === p} className={per === p ? s.on : ""} onClick={() => setPer(p)}>
-            {p[0].toUpperCase() + p.slice(1)}
-          </button>
+      <div className={s.gfilt} role="group" aria-label="Chart period">
+        {PERS.map((p) => (
+          <button key={p} type="button" aria-pressed={per === p} className={per === p ? s.on : ""} onClick={() => setPer(p)}>{p[0].toUpperCase() + p.slice(1)}</button>
         ))}
       </div>
     </div>
@@ -49,29 +69,51 @@ function Head({ series, per, setPer }: { series: Series[]; per: Per; setPer: (p:
 }
 
 const ROW = 32, W = 1000;
+
+/* Axis text is set in viewBox units, so a 6-unit label on a 1000-wide canvas shrank to ~4px on
+   screen (Maryam 15 Dec 2026: "too small"). This measures the rendered width and returns the
+   viewBox size that lands at the caption size (11.5px) whatever the chart's width. */
+const AX_PX = 11.5;
+function useAxisSize() {
+  const ref = useRef<SVGSVGElement>(null);
+  const [fs, setFs] = useState(AX_PX * 1.4);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const fit = () => { const w = el.getBoundingClientRect().width; if (w > 0) setFs(AX_PX * (W / w)); };
+    fit(); const ro = new ResizeObserver(fit); ro.observe(el); return () => ro.disconnect();
+  }, []);
+  return [ref, fs] as const;
+}
+/* A wider bucket can outgrow the authored axis: scale the axis (and its step) up by a whole factor. */
+function fit(series: { pts: Pts }[], vmax: number, step: number) {
+  const top = Math.max(0, ...series.flatMap((x) => x.pts.map((v) => v ?? 0))), f = top > vmax ? Math.ceil(top / vmax) : 1;
+  return { vmax: vmax * f, step: step * f };
+}
 function axis(vmax: number, step: number) { const t: number[] = []; for (let v = 0; v <= vmax + 1e-6; v += step) t.push(v); return t; }
 
 /* Grouped bars, one group per period label (Platform Users). */
 export function BarChart({ base, vmax, step, aria }: { base: Series[]; vmax: number; step: number; aria: string }) {
   const [per, setPer] = useState<Per>("monthly");
+  const [axRef, fs] = useAxisSize();
   const { labels, series } = perData(base, per);
-  const n = labels.length, padL = 40, padR = 14, padT = 16, padB = 28, x0 = padL, x1 = W - padR, plotW = x1 - x0;
+  ({ vmax, step } = fit(series, vmax, step));
+  const n = labels.length, padL = Math.ceil(fs * 2.6) + 10, padR = 14, padT = 16, padB = Math.ceil(fs) + 16, x0 = padL, x1 = W - padR, plotW = x1 - x0;
   const ticks = axis(vmax, step), plotH = (ticks.length - 1) * ROW, y1 = padT + plotH, H = y1 + padB;
   const Y = (v: number) => y1 - (Math.min(v, vmax) / vmax) * plotH;
-  const bandW = plotW / n, gw = Math.min(bandW * 0.8, 140), gap = per === "monthly" ? 2 : 6;
+  const bandW = plotW / n, gw = Math.min(bandW * 0.8, 140), gap = n > 14 ? 2 : 6;
   const bw = (gw - gap * (series.length - 1)) / series.length / 2;
-  const rx = Math.min(per === "weekly" ? 4 : 999, bw / 2), gwEff = series.length * bw + gap * (series.length - 1);
+  const rx = Math.min(n <= 7 ? 4 : 999, bw / 2), gwEff = series.length * bw + gap * (series.length - 1);
   return (
     <div className={s.chart}>
       <Head series={base} per={per} setPer={setPer} />
-      <svg className={s.svg} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria}>
-        {ticks.map((t) => <g key={t}><line x1={x0} x2={x1} y1={Y(t)} y2={Y(t)} className={s.grid} /><text x={x0 - 8} y={Y(t) + 3} textAnchor="end" className={s.ax}>{t}</text></g>)}
+      <svg ref={axRef} key={per} className={`${s.svg} ${s.grow}`} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria} style={{ "--ax-fs": `${fs.toFixed(2)}px` } as React.CSSProperties}>
+        {ticks.map((t) => <g key={t}><line x1={x0} x2={x1} y1={Y(t)} y2={Y(t)} className={s.grid} /><text x={x0 - 8} y={Y(t) + fs * 0.35} textAnchor="end" className={s.ax}>{t}</text></g>)}
         {labels.map((l, i) => {
           const gl = x0 + i * bandW + (bandW - gwEff) / 2;
           return (
             <g key={l}>
-              {series.map((x, j) => { const v = x.pts[i] || 0, h = (Math.min(v, vmax) / vmax) * plotH; return h > 0 && <rect key={j} x={gl + j * (bw + gap)} y={Y(v)} width={bw} height={h} rx={rx} ry={rx} fill={x.color} />; })}
-              <text x={x0 + i * bandW + bandW / 2} y={H - 9} textAnchor="middle" className={s.ax}>{l.toUpperCase()}</text>
+              {series.map((x, j) => { const v = x.pts[i] ?? 0, h = (Math.min(v, vmax) / vmax) * plotH; return h > 0 && <rect key={j} x={gl + j * (bw + gap)} y={Y(v)} width={bw} height={h} rx={rx} ry={rx} fill={x.color} className={s.bar} />; })}
+              <text x={x0 + i * bandW + bandW / 2} y={H - 6} textAnchor="middle" className={s.ax}>{l.toUpperCase()}</text>
             </g>
           );
         })}
@@ -93,25 +135,30 @@ function smooth(p: { x: number; y: number }[]) {
 /* Smooth area lines with a marker pill (Interviews). */
 export function LineChart({ base, vmax, step, aria }: { base: Series[]; vmax: number; step: number; aria: string }) {
   const [per, setPer] = useState<Per>("monthly");
+  const [axRef, fs] = useAxisSize();
   const { labels, series } = perData(base, per);
-  const n = labels.length, padL = 40, padR = 14, padT = 14, padB = 28, x0 = padL, x1 = W - padR, plotW = x1 - x0;
+  ({ vmax, step } = fit(series, vmax, step));
+  const n = labels.length, padL = Math.ceil(fs * 2.6) + 10, padR = 14, padT = 14, padB = Math.ceil(fs) + 16, x0 = padL, x1 = W - padR, plotW = x1 - x0;
   const ticks = axis(vmax, step), plotH = (ticks.length - 1) * ROW, y1 = padT + plotH, H = y1 + padB;
   const X = (i: number) => x0 + (n === 1 ? 0 : (i / (n - 1)) * plotW);
   const Y = (v: number) => y1 - (Math.min(v, vmax) / vmax) * plotH;
-  const total = series.reduce((a, x) => a + x.pts.reduce((b, c) => b + c, 0), 0);
-  const mi = Math.round((series[0].pts.length - 1) * 0.7), mv = series[0].pts[mi], mx = X(mi), my = Y(mv), pw = String(mv).length * 4 + 14;
+  /* The marker sits on a point that has data, 70% of the way along the filled points. */
+  const has = series[0].pts.map((v, i) => (v == null ? -1 : i)).filter((i) => i >= 0);
+  const mi = has[Math.round((has.length - 1) * 0.7)] ?? 0, mv = series[0].pts[mi] ?? 0, mx = X(mi), my = Y(mv), pw = String(mv).length * 4 + 14;
   return (
     <>
-      <div className={s.fig}><span className={s.total}>{total}</span><Text role="desc" as="span">Interviews this month</Text></div>
-      <div className={s.chart}>
-        <Head series={base} per={per} setPer={setPer} />
-        <svg className={s.svg} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria}>
-          {ticks.map((t) => <g key={t}><line x1={x0} x2={x1} y1={Y(t)} y2={Y(t)} className={s.grid} /><text x={x0 - 8} y={Y(t) + 3} textAnchor="end" className={s.ax}>{t}</text></g>)}
+      <div className={`${s.chart} ${s.chartBelow}`}>
+        <Head series={series} per={per} setPer={setPer} counts />
+        <svg ref={axRef} key={per} className={`${s.svg} ${s.grow}`} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria} style={{ "--ax-fs": `${fs.toFixed(2)}px` } as React.CSSProperties}>
+          {ticks.map((t) => <g key={t}><line x1={x0} x2={x1} y1={Y(t)} y2={Y(t)} className={s.grid} /><text x={x0 - 8} y={Y(t) + fs * 0.35} textAnchor="end" className={s.ax}>{t}</text></g>)}
           {series.map((x) => {
-            const pt = x.pts.map((v, i) => ({ x: X(i), y: Y(v) }));
+            /* Blank points (no data that year or month) are skipped, not drawn at zero. */
+            const pt = x.pts.map((v, i) => (v == null ? null : { x: X(i), y: Y(v) })).filter(Boolean) as { x: number; y: number }[];
+            if (!pt.length) return null;
+            if (pt.length === 1) return <circle key={x.name} cx={pt[0].x} cy={pt[0].y} r={3} fill={x.color} />;
             return (
               <g key={x.name}>
-                <path d={`${smooth(pt)} L${X(n - 1).toFixed(1)},${y1} L${X(0).toFixed(1)},${y1} Z`} fill={x.color} opacity={x.fillOpacity ?? 0.08} />
+                <path d={`${smooth(pt)} L${pt[pt.length - 1].x.toFixed(1)},${y1} L${pt[0].x.toFixed(1)},${y1} Z`} fill={x.color} opacity={x.fillOpacity ?? 0.08} />
                 <path d={smooth(pt)} fill="none" stroke={x.color} strokeWidth={1} strokeLinecap="round" />
               </g>
             );
@@ -120,7 +167,7 @@ export function LineChart({ base, vmax, step, aria }: { base: Series[]; vmax: nu
           <circle cx={mx} cy={my} r={3} fill={series[0].color} className={s.knob} />
           <rect x={mx - pw / 2} y={my - 22} width={pw} height={14} rx={3} className={s.pill} />
           <text x={mx} y={my - 12.6} textAnchor="middle" className={s.pillT}>{mv}</text>
-          {labels.map((l, i) => <text key={l} x={X(i)} y={H - 9} textAnchor="middle" className={s.ax}>{l.toUpperCase()}</text>)}
+          {labels.map((l, i) => <text key={l} x={X(i)} y={H - 6} textAnchor={i === 0 ? "start" : i === labels.length - 1 ? "end" : "middle"} className={s.ax}>{l.toUpperCase()}</text>)}
         </svg>
       </div>
     </>

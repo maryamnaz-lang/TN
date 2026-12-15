@@ -11,7 +11,7 @@
 .gfilt button.on { background: var(--accent); color: var(--on-accent); }
 .svg { display: block; width: 100%; height: auto; }
 .grid { stroke: var(--rule); stroke-width: 1; }
-.ax { font-size: var(--svg-axis-size); letter-spacing: var(--svg-axis-ls); fill: var(--text-helper); }
+.ax { font-size: var(--ax-fs, var(--svg-axis-size)); letter-spacing: var(--svg-axis-ls); fill: var(--text-helper); }
 .knob { stroke: var(--background); stroke-width: 1; }
 .pill { fill: var(--text-primary); }
 .pillT { font-size: var(--svg-axis-size); fill: var(--on-dark); }
@@ -29,6 +29,19 @@
 .ringRow i { border-radius: var(--radius-dot); }
 .ringRow b { margin-left: var(--s02); font-weight: var(--t-w-strong); color: var(--text-primary); }
 
-.spark { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.spark { stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
 .earnSpark { width: auto; height: var(--earn-spark-h); flex: none; }
 .earnSpark path { stroke: var(--chart-up); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Grow-in, ported from Phase 1 (§ "lc-anim", Maryam 22/30 Sep 2026): on first load and on every
+   Weekly / Monthly / Yearly switch the chart fades in and each bar rises from the baseline, slowly
+   enough to read as a build. The svg is keyed on the filter, so a switch remounts it and replays. */
+.grow { animation: p0-chart-fade 0.8s ease both; }
+.grow .bar { transform-box: fill-box; transform-origin: center bottom; animation: p0-bar-grow 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes p0-chart-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes p0-bar-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .grow, .grow .bar { animation: none; } }
+
+/* The Interviews chart is part of the Interviews section, under its three figures, with no
+   heading of its own (Maryam 15 Dec 2026). */
+.chartBelow { margin-top: var(--s07); }

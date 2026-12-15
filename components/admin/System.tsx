@@ -18,6 +18,8 @@ import { Confirm } from "../ui/Confirm";
 import { ToggleRow } from "../ui/Toggle";
 import { Icon } from "../Icon";
 import { commit, toast, useStore } from "@/lib/store";
+import { useDemo } from "@/lib/demo";
+import { can } from "@/lib/preview-role";
 import { RAW, INTEGRATIONS, USERS, ME, FEE_LOG, PLATFORM, face, dpFmt, staffRoleName } from "@/data/admin";
 import s from "./admin.module.css";
 import p from "../candidate/profile.module.css";
@@ -215,15 +217,13 @@ function ConnectSheet({ close }: { close: () => void }) {
 /* ---------------- Settings (two tabs) ----------------
    No notifications in Phase 0 (Maryam 16 Oct 2026): the Notification Templates and
    Notifications tabs are gone. <Templates /> and <Prefs /> stay defined, unrouted. */
-const TABS = [["platform", "Platform"], ["security", "Login & Security"]];
-export function AdminSettings({ tab }: { tab?: string }) {
-  const router = useRouter();
-  const cur = TABS.some(([k]) => k === tab) ? tab! : "platform";
+/* Login & Security moved to My Profile (Maryam 15 Dec 2026): Settings keeps Platform alone,
+   so it draws no tab strip. */
+export function AdminSettings({ tab: _tab }: { tab?: string }) {
   return (
     <Page>
-      <PageHeader title="Settings" desc="How the platform runs — its standing values and your sign-in." />
-      <Section kind="tabs"><Tabs value={cur} onChange={(k) => router.push(`/admin/settings/${k}/`)} items={TABS.map(([key, label]) => ({ key, label }))} /></Section>
-      {cur === "platform" ? <Platform /> : <Security />}
+      <PageHeader title="Settings" desc="How the platform runs: its standing values." />
+      <Platform />
     </Page>
   );
 }
@@ -233,22 +233,50 @@ export function AdminSettings({ tab }: { tab?: string }) {
    account closure stays hidden as in Phase 1. */
 const SET = RAW.SETTINGS;
 const GROUPS: Record<string, any> = RAW.SET_GROUPS;
+/* Phase 0 has no rebooking credit, so the Interviews group speaks only of the recommendation clock (TN-77 S-07, 14 Dec 2026). */
+GROUPS.interviews = { ...GROUPS.interviews, desc: "The recommendation clock. A change applies to interviews held after it; one already running does not move." };
 const REVIEW_WINDOW_HRS = 24;
 const hintOf = (f: any) => (String(f.hint).startsWith("FN:") ? `How long an agent has to send a recommendation after an interview is held. The candidate's report-ready promise is this plus the fixed ${REVIEW_WINDOW_HRS}-hour review window — currently ${SET.reportDeadline + REVIEW_WINDOW_HRS} hours.` : f.hint);
-const SHOWN: [string, string[]][] = [["sessions", ["autoSignout"]], ["exports", ["exportLimit"]], ["interviews", ["reportDeadline"]]];
+/* Exports is hidden (Maryam 15 Dec 2026); the row limit keeps its default. */
+const SHOWN: [string, string[]][] = [["sessions", ["autoSignout"]], ["interviews", ["reportDeadline"]]];
+/* READ-ONLY SETTINGS (TN-77 S-24 / S-25, 14 Dec 2026). Without Settings: Edit a person sees every
+   value as the record it already is, with no Edit, Add, row menu or bulk bar: the controls are
+   NOT DRAWN, never greyed (§60). Without Change fee, Money alone reads that way, whatever else
+   they can edit. One line under the tabs says why, so a missing button is not a mystery. */
+const useSettingsPerms = () => { const { role } = useDemo(); return { edit: can(role, "settings.edit"), fee: can(role, "settings.edit") && can(role, "fee.change") }; };
+/* CONCURRENT EDIT (TN-77 S-27). Two people editing the same group: the second Save is refused,
+   the group leaves edit mode and shows the current value. The ⋮ prototype menu arms it. */
+function useConcurrent() {
+  const { ui, setUi } = useDemo();
+  return (title: string) => {
+    if (!ui.concurrent) return false;
+    setUi({ concurrent: false });
+    toast(`${title} was updated by someone else while you were editing. Review the latest values and try again.`, "warn");
+    return true;
+  };
+}
 function Platform() {
   useStore();
+  const { edit, fee } = useSettingsPerms();
   return (
     <>
+      {(!edit || !fee) && (
+        <Section noline>
+          <Text role="desc" as="p">{!edit ? "You have view-only access to these settings." : "Finance settings need the Change fee permission. You can edit everything else."}</Text>
+        </Section>
+      )}
       <Departments />
       {SHOWN.map(([g, keys]) => <NumGroup key={g} g={g} fields={GROUPS[g].fields.filter((f: any) => keys.includes(f.k))} />)}
       <Money />
-      <WorkingDays />
+      {/* Working days is hidden (Maryam 15 Dec 2026); the component stays for a later return. */}
+      {false && <WorkingDays />}
     </>
   );
 }
 function NumGroup({ g, fields }: { g: string; fields: any[] }) {
   const G = GROUPS[g];
+  const perms = useSettingsPerms();
+  const clash = useConcurrent();
   const [edit, setEdit] = useState(false);
   const [v, setV] = useState<Record<string, string>>({});
   const [ask, setAsk] = useState(false);
@@ -258,7 +286,7 @@ function NumGroup({ g, fields }: { g: string; fields: any[] }) {
     <Section>
       <SectionHeader title={G.title} desc={G.desc} actions={edit
         ? <Stack row gap={3}><Button kind="secondary" size="sm" onClick={() => { setEdit(false); setV({}); }}>Cancel</Button><Button kind="primary" size="sm" disabled={!!bad || !changes.length} onClick={() => setAsk(true)}>Save</Button></Stack>
-        : <Button kind="ghost" size="sm" icon="edit" onClick={() => setEdit(true)}>Edit</Button>} />
+        : perms.edit ? <Button kind="ghost" size="sm" icon="edit" onClick={() => setEdit(true)}>Edit</Button> : undefined} />
       {edit ? (
         <Stack gap={5}>
           {fields.map((f) => {
@@ -273,60 +301,52 @@ function NumGroup({ g, fields }: { g: string; fields: any[] }) {
       ) : <KV ends rows={fields.map((f) => [f.l, `${SET[f.k]} ${f.unit}`] as [string, string])} />}
       {ask && <Confirm icon="check" title={`Save ${G.title.toLowerCase()} changes?`} ok="Save Changes"
         desc={changes.map((f) => `Change the ${f.l.toLowerCase()} from ${SET[f.k]} ${f.unit} to ${v[f.k]} ${f.unit}?`).join(" ")}
-        onCancel={() => setAsk(false)} onOk={() => { commit(() => changes.forEach((f) => { SET[f.k] = +v[f.k]; }), "Settings saved"); setAsk(false); setEdit(false); setV({}); }} />}
+        onCancel={() => setAsk(false)} onOk={() => { if (!clash(G.title)) commit(() => changes.forEach((f) => { SET[f.k] = +v[f.k]; }), `${G.title} settings updated`); setAsk(false); setEdit(false); setV({}); }} />}
     </Section>
   );
 }
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+/* MINIMUM PAYOUT (TN-77 S-05, 14 Dec 2026): whole dollars, at least $1, no upper limit, ships at
+   $200. Held funds below it roll into the next run. Kept with the other Money values. */
+if (SET.minPayout == null) SET.minPayout = 200;
 function Money() {
+  const perms = useSettingsPerms();
+  const clash = useConcurrent();
   const [edit, setEdit] = useState(false);
-  const [delay, setDelay] = useState(String(SET.payoutDelay)), [day, setDay] = useState(SET.payoutRunDay);
-  /* THE PLATFORM FEE lives here (Maryam 11 Nov 2026); it was a field on each talent agent form.
-     It is a flat MONTHLY $ amount each TALENT AGENT pays (Maryam 11 Nov 2026), not a per-interview
-     charge, so no interview price includes it. */
+  /* FINANCE SETTINGS (Maryam 15 Dec 2026: "we have only platform fee, nothing else"). The group
+     holds ONE value: the flat MONTHLY $ fee each TALENT AGENT pays (Maryam 11 Nov 2026), not a
+     per-interview charge, so no interview price includes it. The payout delay, run day and
+     minimum payout are no longer shown; their stored defaults are untouched. */
   const [pf, setPf] = useState(String(PLATFORM.fee));
   const [step, setStep] = useState<null | "reason" | "stepup">(null);
   const [why, setWhy] = useState("");
-  const delayOk = /^\d+$/.test(delay) && +delay >= 0 && +delay <= 30;
   const pfOk = /^\d+$/.test(pf) && +pf >= 0 && +pf <= 500;
-  const ok = delayOk && pfOk;
-  const changes: [string, string, string, string][] = [];
-  if (pfOk && +pf !== PLATFORM.fee) changes.push(["Platform fee", `$${PLATFORM.fee}`, `$${+pf}`, "per month"]);
-  if (delayOk && +delay !== SET.payoutDelay) changes.push(["Payout release delay", String(SET.payoutDelay), delay, "working days"]);
-  if (day !== SET.payoutRunDay) changes.push(["Payout run day", SET.payoutRunDay, day, ""]);
-  const reset = () => { setEdit(false); setStep(null); setWhy(""); setDelay(String(SET.payoutDelay)); setDay(SET.payoutRunDay); setPf(String(PLATFORM.fee)); };
+  const changed = pfOk && +pf !== PLATFORM.fee;
+  const reset = () => { setEdit(false); setStep(null); setWhy(""); setPf(String(PLATFORM.fee)); };
   return (
     <Section>
-      <SectionHeader title="Money" desc="The monthly platform fee talent agents pay, when held funds are released and the weekly payout run. These carry the Change fee permission — a reason and a re-authentication step. A fee change applies from the next monthly charge; a payout change applies to recommendations made after it, and held funds already releasable are unaffected."
+      <SectionHeader title="Finance Settings" desc="The monthly platform fee every talent agent pays. A change applies from the next monthly charge and needs a reason and a security code."
         actions={edit
-          ? <Stack row gap={3}><Button kind="secondary" size="sm" onClick={reset}>Cancel</Button><Button kind="primary" size="sm" disabled={!ok || !changes.length} onClick={() => setStep("reason")}>Save</Button></Stack>
-          : <Button kind="ghost" size="sm" icon="edit" onClick={() => setEdit(true)}>Edit</Button>} />
+          ? <Stack row gap={3}><Button kind="secondary" size="sm" onClick={reset}>Cancel</Button><Button kind="primary" size="sm" disabled={!changed} onClick={() => setStep("reason")}>Save</Button></Stack>
+          : perms.fee ? <Button kind="ghost" size="sm" icon="edit" onClick={() => setEdit(true)}>Edit</Button> : undefined} />
       {edit ? (
-        <Stack gap={5}>
-          <Field label="Platform fee ($ per month)" help="A flat fee every talent agent pays each month. It is not added to any interview price." error={pfOk ? undefined : "Enter a whole number between 0 and 500 dollars."}>
-            <Input inputMode="numeric" value={pf} onChange={(e) => setPf(e.target.value.replace(/[^\d]/g, ""))} placeholder="e.g. 25" />
-          </Field>
-          <Field label="Payout release delay (working days)" help="How long after a recommendation is sent before held funds become releasable. Counted against the working-days calendar below." error={delayOk ? undefined : "Enter a whole number between 0 and 30 working days."}>
-            <Input inputMode="numeric" value={delay} onChange={(e) => setDelay(e.target.value.replace(/[^\d]/g, ""))} />
-          </Field>
-          <Field label="Payout run day" help="The payout run executes at 12:00 AM on this day, in your time zone.">
-            <Dropdown variant="form" value={day} onChange={setDay} options={DAYS.map((d) => ({ value: d, label: d }))} />
-          </Field>
-        </Stack>
-      ) : <KV ends rows={[["Platform fee", `$${PLATFORM.fee} per month`], ["Payout release delay", `${SET.payoutDelay} working days`], ["Payout run day", `${SET.payoutRunDay}, 12:00 AM`]]} />}
+        <Field label="Platform fee ($ per month)" help="A flat fee every talent agent pays each month. It is not added to any interview price." error={pfOk ? undefined : "Enter a whole number between 0 and 500 dollars."}>
+          <Input inputMode="numeric" value={pf} onChange={(e) => setPf(e.target.value.replace(/[^\d]/g, ""))} placeholder="e.g. 25" />
+        </Field>
+      ) : <KV ends rows={[["Platform fee", `$${PLATFORM.fee} per month`]]} />}
       {step === "reason" && (
-        <Sheet title="Confirm the money change" onClose={() => setStep(null)} footer={<><Button kind="secondary" onClick={() => setStep(null)}>Cancel</Button><Button kind="primary" disabled={!why.trim()} onClick={() => setStep("stepup")}>Continue</Button></>}>
+        <Sheet title="Confirm the fee change" onClose={() => setStep(null)} footer={<><Button kind="secondary" onClick={() => setStep(null)}>Cancel</Button><Button kind="primary" disabled={!why.trim()} onClick={() => setStep("stepup")}>Continue</Button></>}>
           <Stack gap={5}>
-            <Text role="desc" as="p">{changes.map(([l, a, b, u]) => `${l}: ${a}${u ? " " + u : ""} → ${b}${u ? " " + u : ""}`).join(" · ")}</Text>
+            <Text role="desc" as="p">{`Platform fee: $${PLATFORM.fee} per month → $${+pf} per month`}</Text>
             <Field label="Reason" required><TextArea rows={3} maxLength={500} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Why this change. Recorded on the audit line (1–500 characters)." /></Field>
           </Stack>
         </Sheet>
       )}
-      {step === "stepup" && <Confirm icon="check" stepup title="Confirm your identity" desc="Enter the security code to save this money change." ok="Save Changes" onCancel={() => setStep(null)}
-        onOk={() => { commit(() => {
-          changes.forEach(([l, a, b, u]) => FEE_LOG.unshift({ id: `fl${Date.now()}${l}`, valueType: /platform/i.test(l) ? "platform" : /delay/i.test(l) ? "delay" : "runday", agent: "", agentEmail: "", from: `${a}${u ? " " + u : ""}`, to: `${b}${u ? " " + u : ""}`, changedBy: ME.name, role: "Super Admin", on: `${new Date().toISOString().slice(0, 10)}, just now`, reason: why.trim() }));
-          SET.payoutDelay = +delay; SET.payoutRunDay = day; PLATFORM.fee = +pf;
-        }, "Money settings saved"); reset(); }} />}
+      {step === "stepup" && <Confirm icon="check" stepup title="Confirm your identity" desc="Enter the security code to save this fee change." ok="Save Changes" onCancel={() => setStep(null)}
+        onOk={() => { if (clash("Finance Settings")) { reset(); return; } commit(() => {
+          FEE_LOG.unshift({ id: `fl${Date.now()}platform`, valueType: "platform", agent: "", agentEmail: "", from: `$${PLATFORM.fee} per month`, to: `$${+pf} per month`, changedBy: ME.name, role: "Super Admin", on: `${new Date().toISOString().slice(0, 10)}, just now`, reason: why.trim() });
+          PLATFORM.fee = +pf;
+        }, "Finance settings updated"); reset(); }} />}
     </Section>
   );
 }
@@ -334,11 +354,12 @@ function Money() {
    Delete — no retired state, no Restore. Delete is refused while any user is
    assigned. No staged Discard / Save (Maryam 16 Oct 2026): Add and Rename apply
    from their own sheet, and a delete asks for confirmation in a modal first. */
-const NO_DEPTS = "No departments have been added yet. Users cannot be invited until at least one exists.";
+const NO_DEPTS = "No departments yet. Add one before inviting internal users.";
 type Dept = { name: string; status: string };
 function Departments() {
   useStore();
   const D: Dept[] = RAW.DEPARTMENTS;
+  const { edit } = useSettingsPerms();
   const [sheet, setSheet] = useState<null | { i: number | null }>(null);
   const [blocked, setBlocked] = useState<null | { name: string; n: number }>(null);
   const [del, setDel] = useState<Dept[] | null>(null);
@@ -353,18 +374,24 @@ function Departments() {
   return (
     <Section kind="block">
       <SectionHeader title="Departments" desc="The list that fills the Department dropdown on every internal user invite and every internal user record."
-        actions={<Button kind="link" size="sm" icon="add" onClick={() => setSheet({ i: null })}>Add Department</Button>} />
+        actions={edit ? <Button kind="link" size="sm" icon="add" onClick={() => setSheet({ i: null })}>Add Department</Button> : undefined} />
       {D.length ? (
-        <Table rows={D} rowKey={(d) => d.name} pageSize={50} selected={sel} onSelect={setSel} cols={[
+        <Table rows={D} rowKey={(d) => d.name} pageSize={50} selected={edit ? sel : undefined} onSelect={edit ? setSel : undefined} cols={[
           { key: "n", label: "Department", cell: (d) => d.name },
           { key: "u", label: "Users assigned", cell: (d) => { const n = users(d.name); return n ? `${n} user${n === 1 ? "" : "s"}` : "—"; } },
-        ]} actions={(d) => [
+        ]} actions={edit ? (d) => [
           { icon: "edit", label: "Rename", onClick: () => setSheet({ i: D.indexOf(d) }) },
           { icon: "delete", label: "Delete", danger: true, onClick: () => askDelete([d]) },
-        ]} />
-      ) : <Text role="desc" as="p">{NO_DEPTS}</Text>}
+        ] : undefined} />
+      ) : (
+        /* S-26: the empty list is a block of its own, with the way to fill it. */
+        <div className={y.emptyBlock}>
+          <Text role="body" as="p" ink="secondary">{NO_DEPTS}</Text>
+          {edit && <Button kind="link" size="sm" icon="add" onClick={() => setSheet({ i: null })}>Add Department</Button>}
+        </div>
+      )}
       {/* Group actions: one row = Rename + Delete; several = Delete All. */}
-      <BulkBar count={sel.length} onClear={() => setSel([])} actions={(() => {
+      <BulkBar count={edit ? sel.length : 0} onClear={() => setSel([])} actions={(() => {
         const picked = D.filter((d) => sel.includes(d.name));
         return picked.length === 1
           ? [{ icon: "edit" as const, label: "Rename", onClick: () => { setSheet({ i: D.indexOf(picked[0]) }); setSel([]); } }, { icon: "delete" as const, label: "Delete", onClick: () => askDelete(picked) }]
@@ -373,16 +400,16 @@ function Departments() {
       {sheet && <NameSheet title={sheet.i == null ? "Add department" : `Rename ${D[sheet.i].name}`} label="Department name" ph="e.g. Talent Success" ok={sheet.i == null ? "Add Department" : "Save Changes"}
         init={sheet.i == null ? "" : D[sheet.i].name} taken={(n) => D.some((d, j) => d.name.toLowerCase() === n.toLowerCase() && j !== sheet.i)}
         invalid={(n) => (/^[A-Za-z0-9 &]+$/.test(n) ? null : "Use letters, numbers and spaces only.")} close={() => setSheet(null)}
-        onSave={(n) => commit(() => {
+        onSave={(n) => { const was = sheet.i == null ? "" : D[sheet.i].name; commit(() => {
           if (sheet.i == null) D.push({ name: n, status: "active" });
-          else { const was = D[sheet.i].name; USERS.forEach((u) => { if (u.dept === was) u.dept = n; }); D[sheet.i].name = n; }
-        })} />}
+          else { USERS.forEach((u) => { if (u.dept === was) u.dept = n; }); D[sheet.i!].name = n; }
+        }, sheet.i == null ? "Department added" : "Department renamed"); }} />}
       {blocked && <Confirm icon="warning" title={`${blocked.name} can’t be deleted`} desc={`${blocked.n} ${blocked.n === 1 ? "user is" : "users are"} assigned. Move them to another department first.`}
         ok="Got It" onOk={() => setBlocked(null)} onCancel={() => setBlocked(null)} />}
       {del && <Confirm icon="delete" danger title={del.length === 1 ? `Delete ${del[0].name}?` : `Delete ${del.length} departments?`}
         desc={`${del.map((d) => d.name).join(", ")} ${del.length === 1 ? "is" : "are"} removed from the list and from the Department dropdown. This cannot be undone.`}
         ok={del.length === 1 ? "Delete Department" : "Delete All"} onCancel={() => setDel(null)}
-        onOk={() => { commit(() => { del.forEach((x) => D.splice(D.indexOf(x), 1)); }); setDel(null); setSel([]); }} />}
+        onOk={() => { commit(() => { del.forEach((x) => D.splice(D.indexOf(x), 1)); }, del.length === 1 ? "Department deleted" : `${del.length} departments deleted`); setDel(null); setSel([]); }} />}
     </Section>
   );
 }
@@ -398,19 +425,24 @@ function NameSheet({ title, label, ph, ok, init, taken, invalid, close, onSave }
 }
 function WorkingDays() {
   const H: { date: string; name: string }[] = RAW.HOLIDAYS;
+  const { edit } = useSettingsPerms();
   const [sheet, setSheet] = useState<null | { date: string | null }>(null);
+  /* S-11: a holiday delete asks first, like a department delete. */
+  const [del, setDel] = useState<{ date: string; name: string } | null>(null);
   const rows = [...H].sort((a, b) => a.date.localeCompare(b.date));
   return (
     <Section kind="block">
       <SectionHeader title="Working days" desc="The holiday calendar the payout release delay counts against. Weekends are excluded as a standing rule and cannot be added here."
-        actions={<Button kind="link" size="sm" icon="add" onClick={() => setSheet({ date: null })}>Add Holiday</Button>} />
+        actions={edit ? <Button kind="link" size="sm" icon="add" onClick={() => setSheet({ date: null })}>Add Holiday</Button> : undefined} />
       <Table rows={rows} rowKey={(h) => h.date} pageSize={50} cols={[
-        { key: "d", label: "Date", cell: (h) => dpFmt(h.date) }, { key: "n", label: "Name", cell: (h) => h.name }, { key: "y", label: "Year", cell: (h) => h.date.split("-")[0] },
-      ]} actions={(h) => [
+        { key: "d", label: "Date", cell: (h) => dpFmt(h.date) }, { key: "n", label: "Name", cell: (h) => <span className={y.wrapCell}>{h.name}</span> }, { key: "y", label: "Year", cell: (h) => h.date.split("-")[0] },
+      ]} actions={edit ? (h) => [
         { icon: "edit", label: "Edit", onClick: () => setSheet({ date: h.date }) },
-        { icon: "delete", label: "Delete", onClick: () => commit(() => { H.splice(H.indexOf(h), 1); }, `Removed ${h.name}, ${dpFmt(h.date)}`) },
-      ]} />
+        { icon: "delete", label: "Delete", danger: true, onClick: () => setDel(h) },
+      ] : undefined} />
       {sheet && <HolidaySheet H={H} date={sheet.date} close={() => setSheet(null)} />}
+      {del && <Confirm icon="delete" danger title={`Delete ${del.name}?`} desc={`${dpFmt(del.date)} will count as a working day again. Payout dates already scheduled won’t change.`}
+        ok="Delete Holiday" onCancel={() => setDel(null)} onOk={() => { commit(() => { H.splice(H.indexOf(del), 1); }, "Holiday deleted"); setDel(null); }} />}
     </Section>
   );
 }
@@ -426,7 +458,8 @@ function HolidaySheet({ H, date, close }: { H: { date: string; name: string }[];
       }}>{cur ? "Save Changes" : "Add Holiday"}</Button></>}>
       <Stack gap={6}>
         <Field label="Date" required error={err || undefined}><DateInput label="Date" value={d} onChange={setD} /></Field>
-        <Field label="Name" required><Input value={n} maxLength={100} onChange={(e) => setN(e.target.value)} placeholder="e.g. Spring Bank Holiday" /></Field>
+        {/* S-22: 1–100 characters, enforced by the field; the count shows near the limit. */}
+        <Field label="Name" required help={n.length >= 80 ? `${n.length} of 100 characters` : undefined}><Input value={n} maxLength={100} onChange={(e) => setN(e.target.value.slice(0, 100))} placeholder="e.g. Spring Bank Holiday" /></Field>
       </Stack>
     </Sheet>
   );
@@ -526,20 +559,22 @@ function Prefs() {
 }
 
 /* Login & Security: read-only first, one button per item (Maryam 8 Oct 2026). */
+const SESSIONS_ON = false;
 function Security() {
   useStore();
-  const [pw, setPw] = useState(false), [ph, setPh] = useState(false);
   const [out, setOut] = useState<string | null>(null);
   const SESS: any[] = RAW.SESSIONS;
   return (
     <>
       <Section>
-        <SectionHeader title="Password" desc="Changing it signs out every other session and keeps this one." actions={<Button kind="ghost" size="sm" icon="edit" onClick={() => setPw(true)}>Change Password</Button>} />
+        {/* Reset, not change (Maryam 15 Dec 2026): the button emails a reset link and a toast says so.
+            PasswordSheet stays defined, unreached. */}
+        <SectionHeader title="Password" desc="We'll email you a link to set a new password. Every other session signs out once it's changed."
+          actions={<Button kind="ghost" size="sm" icon="restart" onClick={() => toast(`We've sent a password reset link to ${ME.email}. Check your inbox to set a new password.`, "ok", true)}>Reset Password</Button>} />
       </Section>
-      <Section>
-        <SectionHeader title="Phone number" desc="Where a one-time code is sent when you choose SMS at sign-in." actions={<Button kind="ghost" size="sm" icon="edit" onClick={() => setPh(true)}>Change Phone Number</Button>} />
-        <Text role="body" as="p">{ME.phone || "—"}</Text>
-      </Section>
+      <PhoneRow />
+      {/* Signed-in sessions and Two-factor are hidden (Maryam 15 Dec 2026); kept for a later return. */}
+      {SESSIONS_ON && (<>
       <Section kind="block">
         <SectionHeader title="Signed-in sessions" desc="Where your account is signed in. End any you do not recognise." />
         <div className={y.list}>
@@ -560,8 +595,7 @@ function Security() {
         <div className={y.tg}><Text role="h4" as="span">Two-factor at sign-in</Text><Status tone="green">Always on</Status></div>
         <ToggleRow title="Step-up password on the highest-severity actions" desc="A fresh code before a fee change, a role delete or an early release." on={RAW.SEC.stepup !== false} />
       </Section>
-      {pw && <PasswordSheet close={() => setPw(false)} />}
-      {ph && <PhoneSheet close={() => setPh(false)} />}
+      </>)}
       {out && <Confirm icon="logout" title="Sign this session out?" desc="That device will need to sign in again." ok="Sign Out" onCancel={() => setOut(null)}
         onOk={() => { commit(() => { const x = SESS.find((z) => z.id === out); if (x) x.gone = true; }, "Session signed out"); setOut(null); }} />}
     </>
@@ -581,6 +615,39 @@ function PasswordSheet({ close }: { close: () => void }) {
         <Text role="desc" as="p">{PW_RULES.map(([, l]) => l).join(", ")}. It must differ from your current password. Changing it signs out every other session.</Text>
       </Stack>
     </Sheet>
+  );
+}
+/* PHONE EDITS IN PLACE, like every other Settings group (Maryam 15 Dec 2026): Edit turns the
+   row into the field, with Cancel + Send Code in the heading row; the code step then replaces
+   the field, with Cancel + Verify & Save. PhoneSheet (the old modal) stays defined, unreached. */
+/* "+1 2015550199" -> "+1 (201) 555-0199", the shape the stored number already reads in. */
+const fmtPhone = (v: string) => {
+  const m = v.trim().match(/^(\+\d{1,3})\s*(\d{3})(\d{3})(\d{4})$/);
+  return m ? `${m[1]} (${m[2]}) ${m[3]}-${m[4]}` : v.trim();
+};
+function PhoneRow() {
+  const [step, setStep] = useState<null | "num" | "code">(null);
+  const [num, setNum] = useState(""), [code, setCode] = useState("");
+  const reset = () => { setStep(null); setNum(""); setCode(""); };
+  const numOk = num.replace(/\D/g, "").length >= 7;
+  const actions = step === "num"
+    ? <Stack row gap={3}><Button kind="secondary" size="sm" onClick={reset}>Cancel</Button><Button kind="primary" size="sm" disabled={!numOk} onClick={() => setStep("code")}>Send Code</Button></Stack>
+    : step === "code"
+      ? <Stack row gap={3}><Button kind="secondary" size="sm" onClick={reset}>Cancel</Button><Button kind="primary" size="sm" disabled={code.length < 6} onClick={() => { commit(() => { ME.phone = fmtPhone(num); }, "Phone number updated"); reset(); }}>Verify & Save</Button></Stack>
+      : <Button kind="ghost" size="sm" icon="edit" onClick={() => setStep("num")}>Edit</Button>;
+  return (
+    <Section>
+      <SectionHeader title="Phone number" desc="Where a one-time code is sent when you choose SMS at sign-in." actions={actions} />
+      {step === "num" ? (
+        <Stack gap={5}>
+          <Field label="New number" required group help="We'll send a code to this number. It replaces the current one once the code is entered."><PhoneInput value={num} onChange={(e) => setNum(e.target.value)} label="New number" /></Field>
+        </Stack>
+      ) : step === "code" ? (
+        <Field label={`Code sent to ${fmtPhone(num)}`} required help="Your current number stays active until the new one is verified.">
+          <Input inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" />
+        </Field>
+      ) : <Text role="body" as="p">{ME.phone || "—"}</Text>}
+    </Section>
   );
 }
 function PhoneSheet({ close }: { close: () => void }) {
@@ -606,15 +673,21 @@ function PhoneSheet({ close }: { close: () => void }) {
 }
 
 /* ---------------- My Profile (account menu) ---------------- */
-export function AdminProfile() {
+const PROFILE_TABS = [["general", "General Settings"], ["security", "Login & Security"]];
+export function AdminProfile({ tab }: { tab?: string }) {
   useStore();
+  const router = useRouter();
+  const cur = PROFILE_TABS.some(([k]) => k === tab) ? tab! : "general";
   const [edit, setEdit] = useState(false);
   const parts = String(ME.name).trim().split(/\s+/);
   const [first, setFirst] = useState(parts[0] || ""), [last, setLast] = useState(parts.slice(1).join(" "));
   const PERMS = (RAW.PERM_ROWS as [string, string, string[]][]).map(([, l]) => l);
   return (
     <Page>
-      <PageHeader title="My Profile" desc="Your account details, role and permissions." />
+      <PageHeader title="My Profile" desc="Your account details, permissions and sign-in." />
+      {/* Two tabs (Maryam 15 Dec 2026): the profile, and Login & Security moved here from Settings. */}
+      <Section kind="tabs"><Tabs value={cur} onChange={(k) => router.push(`/admin/my-profile/${k}/`)} items={PROFILE_TABS.map(([key, label]) => ({ key, label }))} /></Section>
+      {cur === "security" ? <Security /> : <>
       <Section kind="block">
         <div className={`${p.idhead} ${p.fit}`}>
           <span className={p.photo}>
@@ -659,6 +732,7 @@ export function AdminProfile() {
           <Chips>{PERMS.map((l) => <Chip key={l}>{l}</Chip>)}</Chips>
         </Section>
       )}
+      </>}
     </Page>
   );
 }

@@ -11,7 +11,7 @@ import { KV } from "../ui/KV";
 import { Button } from "../ui/Button";
 import { Dropdown } from "../ui/Dropdown";
 import { Search, Toolbar, Field, TextArea } from "../ui/Field";
-import { DateFilter } from "../ui/DateFilter";
+import { DateRangeFilter } from "../ui/DateFilter";
 import { Sheet } from "../ui/Sheet";
 import { Confirm } from "../ui/Confirm";
 import { Icon } from "../Icon";
@@ -81,8 +81,7 @@ export function AdminLevellingLog() {
           filters={<>
             <Dropdown label="Source" value={src} onChange={setSrc} options={["all", "Preliminary quiz", "First interview", "Re-interview"].map((v) => ({ value: v, label: v === "all" ? "All" : v }))} />
             <Dropdown label="Direction" value={dir} onChange={setDir} options={["all", "Up", "Down", "Held"].map((v) => ({ value: v, label: v === "all" ? "All" : v }))} />
-            <DateFilter label="From" value={from} onChange={setFrom} />
-            <DateFilter label="To" value={to} onChange={setTo} />
+            <DateRangeFilter value={[from, to]} onChange={([a, b]) => { setFrom(a); setTo(b); }} />
           </>} />
         {rows.length ? (
           <Table rows={rows} rowKey={(r) => r.id} href={(r) => `/admin/levelling/log/${r.id}/`} actions={acts} cols={[

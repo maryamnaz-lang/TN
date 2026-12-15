@@ -12,7 +12,7 @@ const TAG: Partial<Record<Role, ElementType>> = {
 };
 
 export function Text({
-  role, as, strong, ink, children, className = "",
+  role, as, strong, ink, children, className = "", id,
 }: {
   role: Role;
   as?: ElementType;
@@ -20,8 +20,10 @@ export function Text({
   ink?: "primary" | "secondary" | "accent";
   children: ReactNode;
   className?: string;
+  /* lets a dialog name itself by its title (aria-labelledby) */
+  id?: string;
 }) {
   const Tag = as ?? TAG[role] ?? "p";
   const cls = [`t-${role}`, strong && "w-strong", ink && `ink-${ink}`, className].filter(Boolean).join(" ");
-  return <Tag className={cls}>{children}</Tag>;
+  return <Tag id={id} className={cls}>{children}</Tag>;
 }

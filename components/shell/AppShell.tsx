@@ -7,8 +7,10 @@ import c from "./chrome.module.css";
 import { Icon } from "../Icon";
 import { Text } from "../primitives/Text";
 import { Confirm } from "../ui/Confirm";
+import { Toasts } from "../ui/Toasts";
 import { PORTALS, STAGES, ACCOUNT_PAGES, href, resolve, type PortalKey, type NavItem } from "@/lib/portals";
 import { useDemo, type Frame } from "@/lib/demo";
+import { PREVIEW_ROLES, type PreviewRole } from "@/lib/preview-role";
 import { useCrumb } from "@/lib/crumb";
 import { LOGO_SVG, TN_MARK } from "@/lib/icons";
 
@@ -68,7 +70,7 @@ export function AppShell({ portal, children }: { portal: PortalKey; children: Re
     // An admin parent answers hover with its sub-module flyout, so it carries no tooltip (Phase 1).
     const flyout = portal === "admin" && !!n.subs;
     const link = (
-      <Link href={href(portal, n.key, n.subs?.[0].key ?? "")} onClick={n.subs ? (e) => { e.currentTarget.blur(); setShut(n.key); } : undefined} className={`${s.item} ${on ? s.on : ""}`} title={flyout ? undefined : n.title}>
+      <Link href={href(portal, n.key, n.subs?.[0].key ?? "")} onClick={n.subs ? (e) => { e.currentTarget.blur(); setShut(n.key); } : undefined} className={`${s.item} ${on ? s.on : ""}`} title={flyout ? undefined : n.title} aria-label={n.title}>
         <Icon name={n.icon} />
         <span className={`${s.label} t-compact w-strong`}>{n.title}</span>
         {n.subs && <span className={`${s.chev} ${on ? s.up : ""}`}><Icon name="chevDown" /></span>}
@@ -172,7 +174,7 @@ export function AppShell({ portal, children }: { portal: PortalKey; children: Re
               <ul className={s.railFoot}>
                 {foot.map(railItem)}
                 <li>
-                  <button className={s.item} onClick={() => setLogout(true)} title="Log out">
+                  <button className={s.item} onClick={() => setLogout(true)} title="Log out" aria-label="Log out">
                     <Icon name="logout" />
                     <span className={`${s.label} t-compact w-strong`}>Log out</span>
                   </button>
@@ -189,6 +191,7 @@ export function AppShell({ portal, children }: { portal: PortalKey; children: Re
           </div>
 
           <div id="p0-modal" className={s.modalLayer} />
+          <Toasts />
           {logout && (
             <Confirm
               icon="logout"
@@ -207,7 +210,7 @@ export function AppShell({ portal, children }: { portal: PortalKey; children: Re
 }
 
 export function DemoMenu({ portal }: { portal: PortalKey }) {
-  const { stage, setStage, frame, setFrame } = useDemo();
+  const { stage, setStage, frame, setFrame, role, setRole, ui, setUi } = useDemo();
   const router = useRouter();
   const pickStage = (st: string) => {
     setStage(st);
@@ -256,6 +259,30 @@ export function DemoMenu({ portal }: { portal: PortalKey }) {
                 {STAGES.map((x) => <option key={x.key} value={x.key}>{x.title}</option>)}
               </select>
             </label>
+          )}
+          {/* Super Admin review controls (TN-22 / TN-77 gap analysis, 14 Dec 2026): the permission
+              set the pages draw with, the dashboard's panel state, and a concurrent-edit trigger. */}
+          {portal === "admin" && (
+            <>
+              <label>
+                <Text role="label" ink="secondary">Preview permissions as</Text>
+                <select className={c.select} value={role} onChange={(e) => setRole(e.target.value as PreviewRole)}>
+                  {(Object.keys(PREVIEW_ROLES) as PreviewRole[]).map((k) => <option key={k} value={k}>{PREVIEW_ROLES[k].label}</option>)}
+                </select>
+              </label>
+              <label>
+                <Text role="label" ink="secondary">Dashboard panels</Text>
+                <select className={c.select} value={String(ui.panels ?? "ready")} onChange={(e) => setUi({ panels: e.target.value })}>
+                  <option value="ready">With figures</option>
+                  <option value="loading">Loading</option>
+                  <option value="error">Unavailable</option>
+                  <option value="zero">No data yet (zeros)</option>
+                </select>
+              </label>
+              <button type="button" className={`${c.select} t-label`} onClick={() => { setUi({ concurrent: true }); setShow(false); }}>
+                {ui.concurrent ? "Concurrent edit armed: save a Settings group" : "Simulate a concurrent Settings edit"}
+              </button>
+            </>
           )}
           <div className={c.links}>
             {(Object.keys(PORTALS) as PortalKey[]).map((k) => (

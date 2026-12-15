@@ -28,7 +28,10 @@
 .sm svg { width: var(--icon-page); height: var(--icon-page); }
 /* Super Admin: its small buttons are heading actions, 40 tall at 13px; a quiet one has no sides (Phase 1 §120). */
 :global([data-portal="admin"]) .sm { height: var(--s08); font-size: var(--t-adm-btn-size); }
-:global([data-portal="admin"]) .sm.ghost { padding-left: 0; padding-right: 0; }
+/* Its LABEL still sits flush (the rows and the 24 heading gap are spaced off the words), but the
+   hover wash needs room (Maryam 15 Dec 2026: "button hovers ... do not have paddings"): the
+   padding returns and an equal negative margin cancels it, so nothing moves at rest. */
+:global([data-portal="admin"]) .sm.ghost { padding-left: var(--s04); padding-right: var(--s04); margin-left: calc(-1 * var(--s04)); margin-right: calc(-1 * var(--s04)); }
 .full { width: 100%; }
 /* An icon-only button is a square at its own height (Phase 1 .pfe-ic: 32, an 18px mark). */
 .iconOnly { padding: 0; aspect-ratio: 1; }
@@ -122,3 +125,9 @@
 .confCode { display: flex; flex-direction: column; gap: var(--label-gap); width: 100%; text-align: left; margin-top: var(--s03); }
 .confCodeIn { height: var(--ctrl-h); padding: 0; border: 0; border-bottom: var(--hairline) solid var(--border-subtle-02); background: transparent; font: inherit; letter-spacing: var(--s01); color: var(--text-primary); }
 .confCodeIn:focus { outline: none; border-bottom: var(--rule-strong-w) solid var(--accent); }
+/* Step-up failure states (TN-77 S-28, 14 Dec 2026): a wrong code turns the line and the caption red;
+   "Resend code" is a quiet accent-ink link once its countdown ends. */
+.confCodeIn.confCodeBad { border-bottom-color: var(--support-error); }
+.confCodeErr { color: var(--support-error); }
+.confResend { display: flex; justify-content: flex-start; }
+.confResendB { padding: 0; border: 0; background: none; color: var(--accent-text); text-decoration: underline; cursor: pointer; }

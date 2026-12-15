@@ -10,7 +10,7 @@ import { KV } from "../ui/KV";
 import { Button } from "../ui/Button";
 import { Dropdown, MultiDropdown } from "../ui/Dropdown";
 import { Search, Toolbar, Field, Input, TextArea } from "../ui/Field";
-import { DateFilter, DateInput, isoOf } from "../ui/DateFilter";
+import { DateRangeFilter, DateInput, isoOf } from "../ui/DateFilter";
 import { Sheet } from "../ui/Sheet";
 import { Slider } from "../ui/Slider";
 import { Confirm } from "../ui/Confirm";
@@ -79,8 +79,7 @@ export function AdminTransactions() {
           filters={<>
             <Dropdown label="Status" value={st} onChange={setSt} options={[["all", "All"], ["succeeded", "Succeeded"], ["pending", "Pending"], ["failed", "Failed"]].map(([value, label]) => ({ value, label }))} />
             <Dropdown label="Party type" value={party} onChange={setParty} options={[["all", "All"], ["candidate", "Candidate"], ["agent", "Talent Agent"], ["platform", "Platform"]].map(([value, label]) => ({ value, label }))} />
-            <DateFilter label="From" value={from} onChange={setFrom} />
-            <DateFilter label="To" value={to} onChange={setTo} />
+            <DateRangeFilter value={[from, to]} onChange={([a, b]) => { setFrom(a); setTo(b); }} />
           </>} />
         {rows.length ? (
           <Table rows={rows} rowKey={(t) => t.id} href={(t) => `/admin/finance/transactions/${t.id}/`} cols={[
@@ -186,8 +185,7 @@ export function AdminPayouts() {
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by agent name, email or candidate" />}
           filters={<>
             <Dropdown label="Funded by" value={fund} onChange={setFund} options={[["all", "All"], ["candidate", "Candidate"], ["platform", "Platform"]].map(([value, label]) => ({ value, label }))} />
-            <DateFilter label="From" value={from} onChange={setFrom} />
-            <DateFilter label="To" value={to} onChange={setTo} />
+            <DateRangeFilter value={[from, to]} onChange={([a, b]) => { setFrom(a); setTo(b); }} />
           </>} />
         {rows.length ? (
           <Table rows={rows} rowKey={(p) => p.id} cols={[
@@ -223,7 +221,7 @@ export function AdminFeeSettings() {
       </Section>
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by agent, email or who changed it" />}
-          filters={<><DateFilter label="From" value={from} onChange={setFrom} /><DateFilter label="To" value={to} onChange={setTo} /></>} />
+          filters={<><DateRangeFilter value={[from, to]} onChange={([a, b]) => { setFrom(a); setTo(b); }} /></>} />
         {rows.length ? (
           <Table rows={rows} rowKey={(e) => e.id} cols={[
             { key: "v", label: "Value", cell: (e) => LBL[e.valueType] || e.valueType },
@@ -466,7 +464,7 @@ export function AdminReconciliation() {
       </Section>
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by batch or provider reference" />}
-          filters={<><DateFilter label="From" value={from} onChange={setFrom} /><DateFilter label="To" value={to} onChange={setTo} /></>} />
+          filters={<><DateRangeFilter value={[from, to]} onChange={([a, b]) => { setFrom(a); setTo(b); }} /></>} />
         {rows.length ? (
           <Table rows={rows} rowKey={(b) => b.id} href={(b) => `/admin/finance/reconciliation/${b.id}/`} cols={[
             { key: "b", label: "Batch", cell: (b) => twoLine(b.ref, b.providerRef) },
