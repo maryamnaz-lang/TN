@@ -67,7 +67,8 @@ export function AppShell({ portal, children }: { portal: PortalKey; children: Re
   const others = (Object.keys(PORTALS) as PortalKey[]).filter((k) => k !== portal);
   /* A TALENT AGENT INVITED AS A CANDIDATE (Maryam 16 Dec 2026). The invite puts the candidate
      role on their account, so the switcher offers it; the role only starts once they take the
-     TalentNext quiz, so the switch opens the quiz gate (a blank frame + one dialog) instead of
+     TalentNext quiz, so the switch opens the quiz gate (the standard dialog over the agent's
+     current page, Maryam 16 Dec 2026) instead of
      the candidate portal. Driven by the agent's prototype menu toggle `ui.candInvite`. */
   const candGate = portal === "agent" && !!ui.candInvite;
   const [gate, setGate] = useState(false);
@@ -205,7 +206,6 @@ export function AppShell({ portal, children }: { portal: PortalKey; children: Re
             <div id="p0-slider" className={s.sliderSlot} />
           </div>
 
-          {gate && <div className={s.blankFrame} aria-hidden="true" />}
           <div id="p0-modal" className={s.modalLayer} />
           {gate && (
             <Dialog icon="document" title="Let's Get to Know You Better"

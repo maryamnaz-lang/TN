@@ -291,8 +291,6 @@
 
 /* The modal layer: covers the whole frame (app bar included) when it holds a
    dialog, and lets clicks through when it is empty. */
-/* The quiz gate's blank frame: the portal is hidden behind the dialog (Maryam 16 Dec 2026). */
-.blankFrame { position: absolute; inset: 0; z-index: 69; background: var(--background); }
 .modalLayer { position: absolute; inset: 0; z-index: 70; pointer-events: none; }
 .modalLayer:empty { display: none; }
 .modalLayer > * { pointer-events: auto; }
