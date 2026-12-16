@@ -209,7 +209,7 @@ export function AppShell({ portal, children }: { portal: PortalKey; children: Re
           <div id="p0-modal" className={s.modalLayer} />
           {gate && (
             <Dialog icon="document" title="Let's Get to Know You Better"
-              desc="Your TALENTnext journey starts with a short quiz. Share your strengths and capabilities to help us better understand about you."
+              desc="Complete a short diagnostic quiz to help us uncover your skills, recognize your strengths, and understand your potential."
               onClose={() => setGate(false)}
               actions={<>
                 <Button kind="secondary" onClick={() => setGate(false)}>Back to Talent Agent</Button>
