@@ -7,8 +7,10 @@ import c from "./chrome.module.css";
 import { Icon } from "../Icon";
 import { Text } from "../primitives/Text";
 import { Confirm } from "../ui/Confirm";
+import { Dialog } from "../ui/Dialog";
+import { Button } from "../ui/Button";
 import { Toasts } from "../ui/Toasts";
-import { PORTALS, STAGES, ACCOUNT_PAGES, href, resolve, type PortalKey, type NavItem } from "@/lib/portals";
+import { PORTALS, STAGES, ACCOUNT_PAGES, TN_QUIZ_URL, href, resolve, type PortalKey, type NavItem } from "@/lib/portals";
 import { useDemo, type Frame } from "@/lib/demo";
 import { PREVIEW_ROLES, type PreviewRole } from "@/lib/preview-role";
 import { useCrumb } from "@/lib/crumb";
@@ -63,6 +65,13 @@ export function AppShell({ portal, children }: { portal: PortalKey; children: Re
   }, [acct]);
 
   const others = (Object.keys(PORTALS) as PortalKey[]).filter((k) => k !== portal);
+  /* A TALENT AGENT INVITED AS A CANDIDATE (Maryam 16 Dec 2026). The invite puts the candidate
+     role on their account, so the switcher offers it; the role only starts once they take the
+     TalentNext quiz, so the switch opens the quiz gate (a blank frame + one dialog) instead of
+     the candidate portal. Driven by the agent's prototype menu toggle `ui.candInvite`. */
+  const candGate = portal === "agent" && !!ui.candInvite;
+  const [gate, setGate] = useState(false);
+  const takeQuiz = () => { if (TN_QUIZ_URL) window.location.href = TN_QUIZ_URL; else router.push("/nil/quiz/"); };
   const effFrame: Frame = P.desktopOnly ? "desktop" : frame;
 
   const railItem = (n: NavItem) => {
@@ -150,7 +159,13 @@ export function AppShell({ portal, children }: { portal: PortalKey; children: Re
                         </Link>
                       )}
                     <div className={s.menuSep} />
-                    {others.map((k) => (
+                    {others.map((k) => candGate && k === "candidate" ? (
+                      <button key={k} className={`${s.menuI} t-body`} role="menuitem" onClick={() => { setAcct(false); setGate(true); }}>
+                        {/* The same person, so their own photo. */}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={P.person.img} alt="" />Switch to Candidate
+                      </button>
+                    ) : (
                       <Link key={k} href={href(k)} className={`${s.menuI} t-body`} role="menuitem">
                         {/* The portal's own person, as in Phase 1's account menu (Maryam 16 Oct 2026). */}
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -190,7 +205,17 @@ export function AppShell({ portal, children }: { portal: PortalKey; children: Re
             <div id="p0-slider" className={s.sliderSlot} />
           </div>
 
+          {gate && <div className={s.blankFrame} aria-hidden="true" />}
           <div id="p0-modal" className={s.modalLayer} />
+          {gate && (
+            <Dialog icon="document" title="Let's Get to Know You Better"
+              desc="Your TALENTnext journey starts with a short quiz. Share your strengths and capabilities to help us better understand about you."
+              onClose={() => setGate(false)}
+              actions={<>
+                <Button kind="secondary" onClick={() => setGate(false)}>Back to Talent Agent</Button>
+                <Button kind="primary" onClick={takeQuiz}>Take the TALENTnext Quiz</Button>
+              </>} />
+          )}
           <Toasts />
           {logout && (
             <Confirm
@@ -252,6 +277,18 @@ export function DemoMenu({ portal }: { portal: PortalKey }) {
               </button>
             ))}
           </div>
+          {portal === "agent" && (
+            <label>
+              <Text role="label" ink="secondary">Candidate role</Text>
+              <select className={c.select} value={ui.candInvite ? "invited" : "none"} onChange={(e) => setUi({ candInvite: e.target.value === "invited" })}>
+                <option value="none">Not a candidate</option>
+                <option value="invited">Invited as candidate, quiz not taken</option>
+              </select>
+              {/* The setting changes nothing on the page itself, only what the account menu's
+                  switch does, so it says where to look (Maryam 16 Dec 2026). */}
+              {!!ui.candInvite && <Text role="caption" ink="secondary">Now open the account menu at the top right and choose Switch to Candidate.</Text>}
+            </label>
+          )}
           {portal === "candidate" && (
             <label>
               <Text role="label" ink="secondary">Journey stage</Text>

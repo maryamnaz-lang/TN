@@ -49,6 +49,11 @@ export const STAGES: { key: string; title: string }[] = [
   { key: "promoted", title: "Promoted to E4" },
 ];
 export const DEFAULT_STAGE = "day34";
+/* The TalentNext website's quiz page (Maryam 16 Dec 2026). A talent agent invited as a
+   candidate is sent here from the quiz gate.
+   Link supplied by Maryam 16 Dec 2026 (she typed "vaercel.app"; the vercel.app spelling is the
+   live page, the same get-started page the Log In screen's Sign up opens). */
+export const TN_QUIZ_URL = "https://web-puce-six-27.vercel.app/new/get-started";
 
 /* Course Enrollment is in the rail only while there is a course to choose: levelled
    and not yet enrolled, or the course finished and the next one open (Phase 1

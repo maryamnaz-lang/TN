@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { Page, PageHeader, Section, Stack, Text } from "../primitives";
 import { Table, PersonCell, Status, BulkBar, type RowAction } from "../ui/Table";
 import { Button } from "../ui/Button";
+import { Confirm } from "../ui/Confirm";
 import { Dropdown, MultiDropdown } from "../ui/Dropdown";
 import { Field, Input, PhoneInput, TextArea, Search, Toolbar } from "../ui/Field";
 import { TALENT } from "@/data/agent";
@@ -165,7 +166,13 @@ export function rowActs(u: U, open: (s: SheetKey) => void, go?: (href: string) =
       ...(both ? agentActs("Edit Agent Details") : [{ icon: "verified", label: "Mark as Talent Agent", onClick: () => open({ k: "markagent", id: u.id }) } as RowAction]),
       ...(prot ? [] : [off])];
   }
-  if (u.roles.includes("agent") && !u.roles.includes("candidate")) return [...view, ...agentActs("Edit"), off];
+  /* INVITE AS CANDIDATE (Maryam 16 Dec 2026): an existing talent agent can be invited to the
+     candidate journey. The role is added at once (so their switcher offers it) and starts when
+     they take the TalentNext quiz. Once sent, the item re-sends instead. */
+  const candInv: RowAction[] = active ? [u.candInvited
+    ? { icon: "renew", label: "Resend Candidate Invite", onClick: () => commit(() => { u.candInvited = mdy(new Date()); }, `Candidate invite re-sent to ${u.email}`) }
+    : { icon: "user", label: "Invite as Candidate", onClick: () => open({ k: "candinvite", id: u.id }) }] : [];
+  if (u.roles.includes("agent") && !u.roles.includes("candidate")) return [...view, ...agentActs("Edit"), ...candInv, off];
   return [...view, ...(userCand(u) ? [{ icon: "edit", label: "Edit", onClick: () => open({ k: "editcand", id: u.id }) } as RowAction] : []), off];
 }
 const mdy = (d: Date) => `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}/${d.getFullYear()}`;
@@ -176,6 +183,10 @@ export function UserSheets({ sheet, close, sel = [], clearSel }: { sheet: SheetK
   const u: U | undefined = sheet.id ? USER_BY_ID[sheet.id] : undefined;
   switch (sheet.k) {
     case "adduser": return <AddUser close={close} />;
+    case "candinvite":
+      return u ? <Confirm icon="user" title={`Invite ${u.name} as a candidate?`} ok="Send Invite" onCancel={close}
+        desc={`An invitation goes to ${u.email}. Their talent agent account stays as it is. They start as a candidate once they take the TalentNext quiz.`}
+        onOk={() => { commit(() => { u.candInvited = mdy(new Date()); }, `Candidate invite sent to ${u.email}`); close(); }} /> : null;
     case "editagent": return u ? <EditAgent u={u} close={close} /> : null;
     case "editcand": return u ? <EditCand u={u} close={close} /> : null;
     case "editstaff": return u ? <EditStaff u={u} close={close} /> : null;
