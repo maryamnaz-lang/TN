@@ -2,6 +2,8 @@
 
 # TalentNext prototypes
 
+**Who decides (Maryam, 17 Dec 2026).** Sarah is the project's **delivery lead**: what she says about scope, requirements, flows and priorities is the final call. Sarah is **not a designer**: when an instruction from her changes the design (look, layout, icon, colour, spacing), make the change if Maryam relays it, but say so plainly and leave the design call to Maryam to confirm.
+
 **Before any UI change on any of the four portals, read `DESIGN.md`** (imported above): the
 tokens, the standing rules as a checklist, and the component recipe index. The reasoning behind
 every rule is in `docs/HISTORY.md`, keyed by the same § numbers; the CSS layer's own comment is
