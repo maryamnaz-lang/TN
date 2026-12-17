@@ -4,7 +4,7 @@ import s from "./ui.module.css";
 import { Icon } from "../Icon";
 import type { IconName } from "@/lib/icons";
 
-type Kind = "primary" | "accent" | "secondary" | "ghost" | "text" | "link" | "danger" | "dangerInk" | "dangerText" | "onDark" | "onDarkStroke";
+type Kind = "primary" | "accent" | "secondary" | "ghost" | "text" | "link" | "danger" | "dangerSoft" | "dangerInk" | "dangerText" | "onDark" | "onDarkStroke";
 
 /* One button. A leading `icon` sits before the words; `go` adds the trailing arrow
    (a quiet button that takes you to a page). `href` renders a link. */
@@ -25,10 +25,10 @@ export function Button({
       {go && <Icon name="arrowRight" />}
     </>
   );
-  if (href && external) return <a href={href} className={cls} target="_blank" rel="noopener noreferrer">{inner}</a>;
+  if (href && external) return <a href={href} className={cls} data-kind={kind} target="_blank" rel="noopener noreferrer">{inner}</a>;
   return href ? (
-    <Link href={href} className={cls}>{inner}</Link>
+    <Link href={href} className={cls} data-kind={kind}>{inner}</Link>
   ) : (
-    <button type={type} className={cls} onClick={onClick} disabled={disabled} aria-label={label}>{inner}</button>
+    <button type={type} className={cls} data-kind={kind} onClick={onClick} disabled={disabled} aria-label={label}>{inner}</button>
   );
 }

@@ -115,10 +115,10 @@ export function AdminCourse({ id }: { id: string }) {
           <span className={s.headAct}><Status tone={STATUS[x.status][0]}>{STATUS[x.status][1]}</Status><RowMenu items={courseActs(x, setSheet, router.push, false)} /></span>
         </div>
         <Facts>
-          <Fact icon="flag" label="Track" value={x.track} />
+          <Fact icon="stairs" label="Track" value={x.track} />
           <Fact icon="growth" label="Levels" value={(x.levels || []).join(", ")} />
           <Fact icon="idea" label="Intent" value={intentName(x.intent)} />
-          <Fact icon="book" label="Chapters" value={x.chapters ? `${x.chapters} · from LightSpeedVT` : "From LightSpeedVT"} />
+          <Fact icon="book" label="Chapters" value={x.chapters ? `${x.chapters} · From LightSpeedVT` : "From LightSpeedVT"} />
           <Fact icon="launch" label="Learning platform" value={x.lsvt || "—"} />
           <Fact icon="wallet" label="Price" value={money(x.price)} />
           <Fact icon="checkOutline" label="Status" value={<Status tone={STATUS[x.status][0]}>{STATUS[x.status][1]}</Status>} />
@@ -129,7 +129,7 @@ export function AdminCourse({ id }: { id: string }) {
         <Text role="desc" as="p">{x.desc}</Text>
       </Section>
       <Section>
-        <SectionHeader title="Course Outline" />
+        <SectionHeader title="Course outline" />
         <Accordion items={CH.map(([title, min], i) => ({
           title, sub: `Chapter ${i + 1} · ${min} min`,
           body: <>
@@ -192,7 +192,7 @@ function CourseForm({ id, close }: { id?: string; close: () => void }) {
       footer={<><Button kind="secondary" onClick={close}>Cancel</Button><Button kind="primary" disabled={!ok} onClick={save}>{x ? "Save Changes" : "Add Course"}</Button></>}>
       <Stack gap={6}>
         {/* First, and the only source of the course's name, description and chapter count (Maryam 29 Oct 2026). */}
-        <Field label="LightSpeedVT Courses" required>
+        <Field label="LightSpeedVT courses" required>
           <Dropdown variant="form" placeholder="Choose a LightSpeedVT course" value={f.lsvt || undefined} onChange={(v) => set("lsvt", v)} options={(RAW.LS_COURSES as string[]).map((n) => ({ value: `${n} (LSVT)`, label: n }))} />
         </Field>
         <Field label="Track" required>

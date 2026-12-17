@@ -24,6 +24,7 @@ import {
 import p from "../candidate/profile.module.css";
 import iv from "../candidate/interviews.module.css";
 import a from "../agent/agent.module.css";
+import { RecCard } from "../ui/RecCard";
 import s from "./admin.module.css";
 
 /* ============================================================
@@ -90,13 +91,13 @@ function Candidate({ u, menu }: { u: U; menu: React.ReactNode }) {
       </Section>
       <Section kind="block">
         <Facts>
-          <Fact icon="flag" label="Track" value={`${userTrack(u)} track`} />
-          <Fact icon="growth" label="Current Level" value={c?.level ? `${LEVEL_NAME(c.level)}${letters ? ` (${letters})` : ""}` : "Not yet levelled"} />
+          <Fact icon="stairs" label="Track" value={`${userTrack(u)} track`} />
+          <Fact icon="growth" label="Current level" value={c?.level ? `${LEVEL_NAME(c.level)}${letters ? ` (${letters})` : ""}` : "Not yet levelled"} />
           <Fact icon="book" label="Total courses taken" value={String(pr.courses ?? 0)} />
           <Fact icon="user" label="Current role" value={pr.role} />
-          <Fact icon="skill" label="Industry" value={pr.industry} />
-          <Fact icon="time" label="Years of experience" value={pr.years} />
-          <Fact icon="flag" label="Aspiration" value={pr.aspiration} />
+          <Fact icon="factory" label="Industry" value={pr.industry} />
+          <Fact icon="calendar03" label="Years of experience" value={pr.years} />
+          <Fact icon="target" label="Aspiration" value={pr.aspiration} />
         </Facts>
       </Section>
       <Section>
@@ -179,7 +180,7 @@ function Candidate({ u, menu }: { u: U; menu: React.ReactNode }) {
       </Section>
       <Section>
         <SectionHeader title="Licenses & certifications" />
-        {cv.certs.map((e: Record<string, string>) => <CvRow key={e.name} art={`/images/logos/pf-art-${e.art}.webp`} t={e.name} d={`${e.org} · issued ${e.issued}`} x={e.cred} />)}
+        {cv.certs.map((e: Record<string, string>) => <CvRow key={e.name} art={`/images/logos/pf-art-${e.art}.webp`} t={e.name} d={`${e.org} · Issued ${e.issued}`} x={e.cred} />)}
       </Section>
       <Section>
         <SectionHeader title="Skills" />
@@ -242,7 +243,7 @@ function Agent({ u, menu }: { u: U; menu: React.ReactNode }) {
   /* The agent is paid for every interview, first included: the first is free to the
      candidate only, so this page always shows the agent's fee, never "Free". */
   const fee = (f: number) => money(f || u.fee || 0);
-  const kind = (k: string) => (/re-?interview/i.test(k) ? "Re-interview" : "First Interview");
+  const kind = (k: string) => (/re-?interview/i.test(k) ? "Re-interview" : "First interview");
   return (
     <>
       <Section kind="block">
@@ -251,7 +252,7 @@ function Agent({ u, menu }: { u: U; menu: React.ReactNode }) {
       <Section kind="block">
         <Stats>
           <Stat icon="wallet" label="Total earnings" value={money((u.interviewed || 0) * (u.fee || 0))} desc="Fees paid in full" />
-          <Stat icon="video" label="Interviewed" value={String(u.interviewed || 0)} desc="sessions conducted" />
+          <Stat icon="video" label="Interviewed" value={String(u.interviewed || 0)} desc="Sessions conducted" />
           {/* Per-track fees (26 Oct 2026): the range across Explorer / Builder / Trailblazer. */}
           <Stat icon="creditCard" label="Talent agent fee" value={u.fee || u.fees ? feeRange(u) : "—"} desc={u.fee || u.fees ? `Candidates pay ${priceRange(u)}` : "Not set"} />
           <Stat icon="growth" label="Assessment range" value={rangeLabel(agRange(u))} desc={`Agent Score ${agScore(u)?.toFixed(1) ?? "—"}`} />
@@ -278,10 +279,10 @@ function Agent({ u, menu }: { u: U; menu: React.ReactNode }) {
         ]} />
       </Section>
       <Section>
-        <SectionHeader title="Recommendations sent" desc="The recommendations this agent has sent: the level they proposed and the candidate’s rating." />
+        <SectionHeader title="Evaluations sent" desc="The evaluations this agent has sent: the level they proposed and the candidate’s rating." />
         <Table rows={past} rowKey={(x) => x.id} href={(x) => `/admin/users/all/${u.id}/${x.id}/`} cols={[
           { key: "c", label: "Candidate", cell: (x) => <PersonCell name={x.cand} img={face(x.cand)} /> },
-          { key: "l", label: "Recommended level", cell: (x) => x.agentLevel },
+          { key: "l", label: "Proposed level", cell: (x) => x.agentLevel },
           { key: "f", label: "Sent", cell: (x) => x.submitted },
           { key: "r", label: "Candidate rating", cell: (x) => <span className={s.score}><Icon name="star" />{x.rating}</span> },
         ]} />
@@ -289,8 +290,8 @@ function Agent({ u, menu }: { u: U; menu: React.ReactNode }) {
       <Section>
         <SectionHeader title="Earnings" desc="Funds held, payouts to date, and the destination they settle to." />
         <Stats>
-          <Stat icon="locked" label="Funds held" value={money(held.reduce((n, x) => n + x.net, 0))} desc="awaiting release" />
-          <Stat icon="verified" label="Paid to date" value={money(paid)} desc="net, released" />
+          <Stat icon="locked" label="Funds held" value={money(held.reduce((n, x) => n + x.net, 0))} desc="Awaiting release" />
+          <Stat icon="verified" label="Paid to date" value={money(paid)} desc="Net, released" />
           <Stat icon="calendar" label="Next payout" value={money(held.reduce((n, x) => n + x.net, 0))} desc="Payable on the next run" />
           <Stat icon="wallet" label="Payout destination" value={u.payoutMethod ? "On file" : "Missing"} desc={u.payoutMethod || "No destination"} />
         </Stats>
@@ -302,7 +303,7 @@ function Agent({ u, menu }: { u: U; menu: React.ReactNode }) {
 /* ---------------- Internal staff ---------------- */
 function Staff({ u, menu }: { u: U; menu: React.ReactNode }) {
   const [t, l] = userStatus(u);
-  const perms = (RAW.PERM_ROWS_FLAT as string[] | undefined) ?? ["Take Quiz / Interview", "Set Interview Fee", "Conduct Interviews", "Assign Candidate Level", "Candidate Database", "View AI Raw Scores", "Manage Payouts", "Manage Users & Roles", "Configure Fees & Payouts", "System Settings & Overrides", "Delete Account", "Export Data", "Audit Log: View"];
+  const perms = (RAW.PERM_ROWS_FLAT as string[] | undefined) ?? ["Take quiz / interview", "Set Interview Fee", "Conduct Interviews", "Assign Candidate Level", "Candidate database", "View AI Raw Scores", "Manage Payouts", "Manage Users & Roles", "Configure Fees & Payouts", "System settings & overrides", "Delete Account", "Export Data", "Audit Log: View"];
   const acts = (RAW.AUDIT as Record<string, string>[]).filter((x) => x.who === u.name && !/cohort/i.test(x.act + x.obj));
   return (
     <>
@@ -346,7 +347,7 @@ export function AgentInterviewDetail({ agentId, id }: { agentId: string; id: str
     const first = b.cand.split(" ")[0];
     return (
       <Page>
-        <PageHeader back={back} title={`Interview with ${b.cand}`} desc={`${b.agent} · ${/re-?interview/i.test(b.kind) ? "Re-interview" : "First Interview"} · ${b.slot}`} />
+        <PageHeader back={back} title={`Interview with ${b.cand}`} desc={`${b.agent} · ${/re-?interview/i.test(b.kind) ? "Re-interview" : "First interview"} · ${b.slot}`} />
         <UpcomingBody b={b} />
       </Page>
     );
@@ -355,8 +356,8 @@ export function AgentInterviewDetail({ agentId, id }: { agentId: string; id: str
   const first = x.cand.split(" ")[0], agentFirst = x.agent.split(" ")[0];
   return (
     <Page>
-      <PageHeader back={back} title={`Interview with ${x.cand}`} desc={`${x.agent} · First Interview · ${x.when}`} />
-      <Section kind="tabs"><Tabs value={tab} onChange={setTab} items={[{ key: "about", label: "About Interview" }, { key: "transcript", label: "Transcript" }]} /></Section>
+      <PageHeader back={back} title={`Interview with ${x.cand}`} desc={`${x.agent} · First interview · ${x.when}`} />
+      <Section kind="tabs"><Tabs value={tab} onChange={setTab} items={[{ key: "about", label: "About interview" }, { key: "transcript", label: "Transcript" }]} /></Section>
       {tab === "about" ? (
         <>
           <Section kind="block">
@@ -428,7 +429,7 @@ export function UpcomingBody({ b }: { b: any }) {
         <Facts>
           <Fact icon="user" label="Candidate" value={b.cand} />
           <Fact icon="wallet" label="Interview fee" value={agentFee(b.fee, b.agent)} />
-          <Fact icon="video" label="Type" value={/re-?interview/i.test(b.kind) ? "Re-interview" : "First Interview"} />
+          <Fact icon="video" label="Type" value={/re-?interview/i.test(b.kind) ? "Re-interview" : "First interview"} />
           <Fact icon="calendar" label="When" value={b.slot} />
         </Facts>
       </Section>
@@ -441,17 +442,8 @@ export function UpcomingBody({ b }: { b: any }) {
   );
 }
 
-/* The compact recording card (Phase 1 .iv-rec) in a headed section. */
-export function RecCard({ cand, len = "48:00", href }: { cand: string; len?: string; href?: string }) {
-  const inner = (
-    <>
-      <span className={a.recThumb} />
-      <span className={a.recB}><Text role="body" as="span">Interview with {cand}.mp4</Text><Text role="desc" as="span">Video recording · {len}</Text></span>
-      <span className={a.recOpen}><Icon name="play" /></span>
-    </>
-  );
-  return href ? <Link href={href} className={a.rec}>{inner}</Link> : <span className={a.rec}>{inner}</span>;
-}
+/* The compact recording card now lives in ui/RecCard (17 Dec 2026), shared with the agent portal. */
+export { RecCard };
 export function RecSection({ cand, agent, len = "48:00", title = "Interview recording", desc }: { cand: string; agent: string; len?: string; title?: string; desc?: string }) {
   const bk = BOOKINGS.find((b) => b.cand === cand && b.recExists && !b.recDeleted) ?? BOOKINGS[0];
   return (
@@ -467,7 +459,7 @@ export function TalEval({ x, kv }: { x: any; kv?: boolean }) {
   const first = x.cand.split(" ")[0];
   return (
     <Section>
-      <SectionHeader title="Tal’s Evaluation" desc="What Tal read from the interview." />
+      <SectionHeader title="Tal’s evaluation" desc="What Tal read from the interview." />
       <div className={a.talEval}><Rich html={x.tal} /></div>
       {x.talType && <div className={a.talEval}><Text role="body" as="p" ink="secondary">Tal reads {first} as a <b>{x.talType}</b>.</Text></div>}
       {kv && <KV rows={[["Suggested level", x.talLevel], ["Acronyms", (x.talLetters || []).join(", ")]]} />}

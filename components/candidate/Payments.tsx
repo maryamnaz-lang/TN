@@ -29,18 +29,18 @@ export function PaymentsPage() {
     <Page>
       <PageHeader title="Payments" desc="Your past payments and receipts, and the cards saved to your account." />
       <Section>
-        <SectionHeader title="Previous Transactions" />
+        <SectionHeader title="Previous transactions" />
         {/* The shared admin table (Maryam 16 Oct 2026): equal columns, all left-aligned. */}
         <Table rows={rows} rowKey={(p) => p.item + p.date} cols={[
-          { key: "i", label: "Paid For", cell: (p) => p.item },
-          { key: "d", label: "Paid On", cell: (p) => p.date },
+          { key: "i", label: "Paid for", cell: (p) => p.item },
+          { key: "d", label: "Paid on", cell: (p) => p.date },
           { key: "c", label: "Card", cell: (p) => (p.card ? <span className={s.c}><span className={s.bmk} dangerouslySetInnerHTML={{ __html: bmk(p.brand ?? "card") }} />•••• {p.card}</span> : "—") },
           { key: "a", label: "Amount", cell: (p) => p.amount },
           { key: "r", label: "Receipt", cell: (p) => <button type="button" className={s.lnk} onClick={() => setReceipt(p)}>View Receipt</button> },
         ]} />
       </Section>
       <Section>
-        <SectionHeader title="Your Cards" actions={<Button kind="ghost" icon="add" asIs onClick={() => setAdd(true)}>Add a Card</Button>} />
+        <SectionHeader title="Your cards" actions={<Button kind="ghost" icon="add" asIs onClick={() => setAdd(true)}>Add a Card</Button>} />
         <div className={c.stack}>
           {cards.map((card) => (
             <CardRow key={card.last4} c={card} on={!!card.def}

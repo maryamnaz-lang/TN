@@ -1,0 +1,13 @@
+/* <RecCard> (Phase 1 .iv-rec, 480 wide). Moved from agent.module.css .rec*, 17 Dec 2026. */
+.rec { display: flex; align-items: center; gap: var(--s04); max-width: var(--rec-card-w); padding: var(--s03) var(--s03) var(--s03) var(--s03); border: var(--hairline) solid var(--rule); background: transparent; }
+/* No captured frame yet: a black tile with the white video mark. */
+/* Square tile (Maryam 17 Dec 2026): both sides are the card's thumb height. */
+.thumb { width: var(--rec-thumb-h); height: var(--rec-thumb-h); flex: none; display: grid; place-items: center; background: var(--surface-dark); color: var(--on-dark); }
+.thumb svg { width: var(--icon-rail); height: var(--icon-rail); }
+.b { display: flex; flex-direction: column; gap: var(--s01); min-width: 0; flex: 1 1 auto; }
+.b > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.name { color: inherit; }
+.name:hover { color: var(--accent-text); }
+.dl { width: var(--s08); height: var(--s08); display: grid; place-items: center; flex: none; color: var(--text-primary); }
+.dl:hover { color: var(--accent-text); }
+.dl svg { width: var(--icon-rail); height: var(--icon-rail); }

@@ -55,11 +55,11 @@ export function WorkWeekSection({ week, onChange }: { week: WorkWeek; onChange: 
 
   return (
     <Section>
-      <SectionHeader title="Time Zone & Working Hours" desc="Candidates can book you only inside these hours, shown in their own time zone."
+      <SectionHeader title="Time zone & working hours" desc="Candidates can book you only inside these hours, shown in their own time zone."
         actions={draft ? (
           <Stack row gap={3}>
-            <Button kind="secondary" icon="delete" onClick={() => setDraft(null)}>Discard Changes</Button>
-            <Button kind="primary" icon="check" disabled={!ready} onClick={save}>Save Changes</Button>
+            <Button kind="dangerSoft" size="sm" icon="delete" onClick={() => setDraft(null)}>Discard Changes</Button>
+            <Button kind="primary" size="sm" icon="check" disabled={!ready || JSON.stringify(draft) === JSON.stringify(week)} onClick={save}>Save Changes</Button>
           </Stack>
         ) : <Button kind="ghost" size="sm" icon="edit" label="Edit time zone and working hours" onClick={() => setDraft({ ...week })} />} />
       {draft ? (

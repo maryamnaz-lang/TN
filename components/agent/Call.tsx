@@ -14,13 +14,20 @@ import { AGENT as A, IVS, levelLine, kindLabel, type Iv } from "@/data/agent";
    All of it lives in the demo `ui` state, which survives a page change and NOT a
    reload, so a reload returns the prototype to its first interaction.
    ============================================================ */
+/* The agent's prototype stage (Maryam 17 Dec 2026): "booked" (the default, interviews on the diary)
+   or "none" (NO upcoming interview: no black card, Upcoming reads 0 and its tab is empty). */
+export function useAgentUpcoming() {
+  const { ui } = useDemo();
+  return ui.agStage === "none" ? [] : IVS.filter((x) => x.st === "next");
+}
+
 export function useAgentCall() {
   const { ui, setUi } = useDemo();
   const ended = (ui.agEnded as string[] | undefined) ?? [];
   const live = (ui.agCall as string | null | undefined) ?? null;
   const left = (ui.agLeft as string | null | undefined) ?? null;
   /* the next interview is the first booked one not yet ended (IVS is in date order) */
-  const next = IVS.find((x) => x.st === "next" && !ended.includes(x.id)) ?? null;
+  const next = useAgentUpcoming().find((x) => !ended.includes(x.id)) ?? null;
   return {
     next, live, left, ended,
     join: (id: string) => setUi({ agCall: id }),
@@ -54,7 +61,7 @@ function spec(x: Iv): CallSpec {
       "Working through one real situation, end to end",
       x.summary ? "Probing what the 90 days actually changed" : "Probing delegation, and a decision they regret",
       "Wrapping up: what happens next and when",
-      "Session complete. The recording and transcript are on their way to Pending Recommendations.",
+      "Session complete. The recording and transcript are on their way to Pending Evaluations.",
     ],
     leave: "End call",
   };

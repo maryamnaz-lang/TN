@@ -16,7 +16,7 @@ export function ErrorStatesPage({ portal }: { portal: PortalKey }) {
   const c = ERROR_CASES[k];
   return (
     <Page>
-      <PageHeader title="Error States" desc="Every error screen the product can show, for the build. Pick a case to see it as the person sees it." />
+      <PageHeader title="Error states" desc="Every error screen the product can show, for the build. Pick a case to see it as the person sees it." />
       <Section kind="tabs">
         <Tabs items={(Object.keys(ERROR_CASES) as ErrorKind[]).map((key) => ({ key, label: ERROR_CASES[key].name }))}
           value={k} onChange={(v) => setK(v as ErrorKind)} />

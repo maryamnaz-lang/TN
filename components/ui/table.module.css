@@ -149,6 +149,33 @@
 .chip.st-green { color: var(--support-success-ink); }
 /* On a phone (the candidate and agent portals are responsive) cells may wrap so a table
    fits its column instead of scrolling sideways. */
+/* ON A PHONE EACH ROW IS ITS OWN BLOCK (Phase 1 .payrow below 900, Phase 0 audit 16 Dec 2026).
+   Squeezing five columns into 340px cut the last one off ("Paid 08/19/2") and broke names over
+   two lines. The header goes; the first cell is the row's title; every other cell reads its
+   column's name on the left and its value on the right; rows sit between single hairlines.
+   The Super Admin is desktop-only, so this never reaches its tables. */
 @container page (max-width: 599.98px) {
-  .tbl th, .tbl td { white-space: normal; padding-right: var(--s03); }
+  .tbl { display: block; }
+  .tbl thead { display: none; }
+  .tbl tbody { display: block; }
+  .tbl tbody tr {
+    display: flex; flex-direction: column; gap: var(--s03);
+    padding: var(--s05) 0;
+    border-bottom: var(--hairline) solid var(--rule);
+  }
+  .tbl tbody tr:last-child { border-bottom: 0; }
+  .tbl td, .tbl tbody tr:first-child td { padding: 0; white-space: normal; justify-content: space-between; text-align: right; }
+  .tbl td:not(.sel):not(.act):first-of-type { justify-content: flex-start; text-align: left; margin-bottom: var(--s02); }
+  .tbl td[data-l]:not([data-l=""]):not(:first-of-type)::before {
+    content: attr(data-l);
+    margin-right: auto;
+    padding-right: var(--s05);
+    text-align: left;
+    color: var(--text-secondary);
+    font-weight: var(--t-w-book);
+  }
+  .tbl td.act { width: auto; justify-content: flex-end; }
+  /* The pager stays one line: the "1–5 of 7" count goes, the page numbers say where you are. */
+  .pgn { flex-wrap: nowrap; }
+  .pgnInfo { display: none; }
 }

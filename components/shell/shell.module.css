@@ -61,6 +61,12 @@
 .crumbSep { display: inline-grid; place-items: center; padding: 0 var(--s04); color: var(--border-strong-01); }
 .crumbSep svg { width: var(--s04); height: var(--s04); }
 .crumbNow { color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; }
+/* ON A PHONE THE BAR NAMES THE PAGE ONLY (Phase 1 drops the trail below 600, §137; Phase 0 audit
+   16 Dec 2026). Parent + chevron + title cut the title to "Bu…"; the page's own back arrow is
+   the way up. */
+@container app (max-width: 599.98px) {
+  .crumbP, .crumbSep { display: none; }
+}
 .barActs { display: flex; align-items: center; gap: var(--s04); flex: none; }
 
 /* ---- Account trigger + menu ---- */
@@ -294,3 +300,16 @@
 .modalLayer { position: absolute; inset: 0; z-index: 70; pointer-events: none; }
 .modalLayer:empty { display: none; }
 .modalLayer > * { pointer-events: auto; }
+
+/* THE SHUT RAIL'S NAME TIP is the shared <Tooltip> chip (Maryam 17 Dec 2026, was the browser's
+   own title tooltip): to the right of the icon, centred on it, shown on hover or keyboard
+   focus. Only the shut ≥900 rail shows it (the open rail and the phone drawer print the name),
+   and that rail lets it overflow, as the admin's flyout rail already did. */
+.railTip { display: none; }
+@container app (min-width: 900px) {
+  .body:not([data-open="true"]) .rail { overflow: visible; position: relative; z-index: 26; }
+  .body:not([data-open="true"]) .item { position: relative; }
+  .body:not([data-open="true"]) .railTip { display: block; left: calc(100% + var(--s03)); top: 50%; bottom: auto; right: auto; transform: translateY(-50%); white-space: nowrap; }
+  .body:not([data-open="true"]) .item:hover .railTip,
+  .body:not([data-open="true"]) .item:focus-visible .railTip { opacity: 1; visibility: visible; }
+}

@@ -1,0 +1,12 @@
+/* <SettingRow>: one row, one set of gaps, every portal (Maryam 17 Dec 2026). */
+.row { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s06); row-gap: var(--s04); padding: var(--s05) 0; border-bottom: var(--hairline) solid var(--rule); }
+.row:last-child { border-bottom: 0; }
+.ic { flex: none; display: grid; place-items: center; color: var(--icon-primary); margin-right: calc(var(--s04) - var(--s06)); }
+.ld { flex: none; display: flex; margin-right: calc(var(--s04) - var(--s06)); }
+.ic svg { width: var(--icon-page); height: var(--icon-page); }
+/* Title to its line is 6 (Maryam 17 Dec 2026, "1 or 2 px more" than 4). */
+.b { flex: 1 1 calc(var(--s12) * 2); min-width: 0; display: flex; flex-direction: column; gap: calc(var(--s02) + var(--s01)); }
+.t { display: inline-flex; align-items: center; gap: var(--s03); flex-wrap: wrap; }
+.a { flex: none; display: flex; align-items: center; gap: var(--s03); margin-left: auto; }
+.lock { flex: none; display: grid; place-items: center; width: var(--s07); height: var(--s07); color: var(--text-secondary); cursor: help; }
+.lock svg { width: var(--icon-row); height: var(--icon-row); }

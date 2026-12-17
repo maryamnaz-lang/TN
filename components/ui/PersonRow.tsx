@@ -8,8 +8,8 @@ import s from "./personrow.module.css";
    optional day/time block against a hairline, a 36px face, the name over
    grey lines, and a trailing arrow (a link) or an action. Rows sit at
    --pad-x with no hairlines between them. */
-export function PersonRow({ href, img, name, lines, day, time, action, roomy }: {
-  href?: string; img: string; name: string; lines?: ReactNode[];
+export function PersonRow({ href, img, name, badge, lines, day, time, action, roomy }: {
+  href?: string; img: string; name: string; badge?: ReactNode; lines?: ReactNode[];
   day?: string; time?: string; action?: ReactNode; roomy?: boolean;
 }) {
   const inner = (
@@ -23,7 +23,8 @@ export function PersonRow({ href, img, name, lines, day, time, action, roomy }: 
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className={s.face} src={img} alt="" />
       <span className={s.b}>
-        <Text role="h4" as="span">{name}</Text>
+        {/* A badge rides the name line, to its right (Maryam 17 Dec 2026: "Report N days overdue"). */}
+        {badge ? <span className={s.nameRow}><Text role="h4" as="span">{name}</Text>{badge}</span> : <Text role="h4" as="span">{name}</Text>}
         {lines?.map((l, i) => <Text key={i} role="desc" as="span">{l}</Text>)}
       </span>
       {action ? <span className={s.act}>{action}</span> : href && <Icon name="arrowRight" className={s.go} />}

@@ -17,7 +17,7 @@ export function Disclosure({ title, children, open: start = false }: { title: st
   );
 }
 
-/* The "How It Works" body: four facts, then numbered steps. */
+/* The "How it works" body: four facts, then numbered steps. */
 export function HowItWorks({ facts, steps }: { facts?: readonly (readonly [string, string])[]; steps: readonly (readonly [string, string])[] }) {
   return (
     <>

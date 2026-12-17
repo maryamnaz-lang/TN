@@ -32,5 +32,15 @@ export function toast(msg: string, kind: "ok" | "warn" = "ok", force = false) {
   const id = ++tid;
   toasts.push({ id, msg, kind });
   notify();
-  setTimeout(() => { const i = toasts.findIndex((t) => t.id === id); if (i >= 0) toasts.splice(i, 1); notify(); }, 2700);
+  setTimeout(() => dismissToast(id), TOAST_MS);
 }
+/* ONE toast interaction everywhere (Maryam 17 Dec 2026): it slides up into the bottom-right
+   corner, holds for TOAST_MS, and can be closed early with its ×. No caller sets its own timing. */
+const TOAST_MS = 5000;
+export function dismissToast(id: number) {
+  const i = toasts.findIndex((t) => t.id === id);
+  if (i >= 0) { toasts.splice(i, 1); notify(); }
+}
+/* Reset password is the same on every portal: no inline form, one emailed link, this toast. */
+export const resetPasswordToast = (email: string) =>
+  toast(`A password reset link has been sent to ${email}. Follow the link in the email to set a new password.`, "ok", true);

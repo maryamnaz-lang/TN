@@ -1,0 +1,16 @@
+/* <Tooltip>: the design's own hint chip (Maryam 17 Dec 2026), lifted from the disabled-switch
+   hint (Toggle) so both read the same. */
+.wrap { position: relative; display: inline-flex; flex: none; }
+.tip {
+  position: absolute; z-index: 30; width: max-content; max-width: 260px; padding: var(--s03) var(--s04);
+  background: var(--layer-01); border: var(--hairline) solid var(--rule); box-shadow: var(--shadow-menu);
+  color: var(--text-primary); white-space: normal; text-align: left;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity var(--mo-quick) var(--mo-standard), visibility var(--mo-quick);
+}
+.top .tip { bottom: calc(100% + var(--s03)); }
+.bottom .tip { top: calc(100% + var(--s03)); }
+.end .tip { right: 0; }
+.start .tip { left: 0; }
+.center .tip { left: 50%; transform: translateX(-50%); }
+.wrap:hover .tip, .wrap:focus-within .tip { opacity: 1; visibility: visible; }

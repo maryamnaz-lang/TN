@@ -56,11 +56,11 @@ export function Confirm({
         <div className={s.conf} role="alertdialog" aria-modal="true" aria-labelledby={tid} onClick={(e) => e.stopPropagation()}>
           <div className={s.confB}>
             <span className={s.confMk}><Icon name="logout" /></span>
-            <Text role="h3" id={tid}>You’ve been signed out</Text>
-            <Text role="desc">Too many incorrect codes. For your security, you’ve been signed out and no changes were saved.</Text>
+            <Text role="h3" id={tid}>You’ve been logged out</Text>
+            <Text role="desc">Too many incorrect codes. For your security, you’ve been logged out and no changes were saved.</Text>
           </div>
           <div className={s.confA}>
-            <Button kind="primary" onClick={() => router.push("/auth/login/")}>Log In Again</Button>
+            <Button kind="primary" onClick={() => router.push("/auth/login/")}>Log in again</Button>
           </div>
         </div>
       </Overlay>

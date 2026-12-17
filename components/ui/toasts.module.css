@@ -3,3 +3,11 @@
 .t svg { width: var(--icon-page); height: var(--icon-page); flex: none; margin-top: var(--s01); color: var(--support-success-ink); }
 .warn { border-left-color: var(--support-attention); }
 .warn svg { color: var(--support-attention); }
+.msg { flex: 1 1 auto; min-width: 0; }
+.x { flex: none; display: grid; place-items: center; width: var(--s06); height: var(--s06); margin: calc(var(--s01) * -1) calc(var(--s02) * -1) 0 0; color: var(--text-secondary); }
+.x:hover { color: var(--text-primary); }
+.x svg { width: var(--s05); height: var(--s05); margin: 0; color: inherit; }
+/* One entrance for every toast: up and in. */
+.t { animation: toastIn 220ms ease-out both; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(var(--s04)); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .t { animation: none; } }

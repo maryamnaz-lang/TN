@@ -33,7 +33,7 @@ export function CandidateDashboard() {
     <Page>
       <HeadBand>
         <PageHeader greeting="Maryam" desc={v.desc} />
-        <Section>{v.progress ? <ProgressBlock p={v.progress} /> : <Journey step={v.journeyStep ?? 0} of={v.journeyOf ?? 4} />}</Section>
+        <Section>{v.progress ? <ProgressBlock p={v.progress} /> : <Journey step={v.journeyStep ?? 0} of={v.journeyOf ?? JOURNEY.length} />}</Section>
         {/* The three insights: their OWN block section, inside the head band but not part of
             the progress row, so they take the section gap (Maryam 16 Oct 2026). */}
         {v.progress && (
@@ -44,8 +44,8 @@ export function CandidateDashboard() {
       </HeadBand>
       <StageCard card={v.card} stage={stage} />
       <Section kind="block">
-        <SectionHeader title="Quick Actions" />
-        <QuickActions items={v.qa} onPick={(q) => q.title === "Open Quiz Results" ? (setQuiz(true), true) : false} />
+        <SectionHeader title="Quick actions" />
+        <QuickActions items={v.qa} onPick={(q) => q.title === "Open Quiz results" ? (setQuiz(true), true) : false} />
       </Section>
       <BookedDialog />
       <EnrolledDialog />
@@ -59,7 +59,7 @@ function Journey({ step, of }: { step: number; of: number }) {
     <div className={s.jrn}>
       <div className={s.jrnH}>
         <Text role="h4" as="h2">Your journey so far</Text>
-        <Text role="label" as="span" className={s.pill}>Step {step + 1} of {of}</Text>
+        <Text role="label" as="span" className={s.pill}>{step >= of ? "All steps complete" : `Step ${step + 1} of ${of}`}</Text>
       </div>
       <ol className={s.steps}>
         {JOURNEY.slice(0, of).map((l, i) => {
@@ -75,7 +75,7 @@ function Journey({ step, of }: { step: number; of: number }) {
               </span>
               <span className={s.stepTx}>
                 <Text role="h4" as="span">{l}</Text>
-                <Text role="label" as="span" className={s.stepSt}>{st === "done" ? "Completed" : st === "on" ? "In Progress" : "Upcoming"}</Text>
+                <Text role="label" as="span" className={s.stepSt}>{st === "done" ? "Completed" : st === "on" ? "In progress" : "Upcoming"}</Text>
               </span>
             </li>
           );
@@ -92,16 +92,16 @@ function Journey({ step, of }: { step: number; of: number }) {
 const insights = (stage: string): { icon: "time" | "restart" | "chart"; v: string; l: string }[] => {
   const pv = progressView(stage), n = pv.scores.length;
   return [
-    { icon: "time", v: "Learning Time", l: "14h 31m - 73 minutes per chapter" },
-    { icon: "restart", v: "Chapter Retakes", l: "2 - 1 attempt per chapter on average" },
-    { icon: "chart", v: "Assessment Average", l: pv.avg ? `${pv.avg}% - across ${n} assessed chapter${n === 1 ? "" : "s"}` : "No chapters assessed yet" },
+    { icon: "time", v: "Learning time", l: "14h 31m - 73 minutes per chapter" },
+    { icon: "restart", v: "Chapter retakes", l: "2 - 1 attempt per chapter on average" },
+    { icon: "chart", v: "Assessment average", l: pv.avg ? `${pv.avg}% - across ${n} assessed chapter${n === 1 ? "" : "s"}` : "No chapters assessed yet" },
   ];
 };
 
 function ProgressBlock({ p }: { p: Progress }) {
   return (
     /* Self-paced (Maryam 16 Oct 2026): no days, no weeks; the course is its chapters. */
-    <ProgressWing full title="Your Course Progress"
+    <ProgressWing full title="Your course progress"
       big={<>{p.pct}<small>%</small></>} bigLabel="Course completed"
       right={<>{p.seg}<small> of 13 chapters</small></>} rightLabel="Chapters done"
       segs={Array.from({ length: 13 }, (_, i) => (i < p.seg ? "done" : ""))}
@@ -126,7 +126,8 @@ function StageCard({ card, stage }: { card: Card; stage: string }) {
               </Link>
               <div className={s.recB}>
                 <span className={s.nameRow}><Link href={profHref("priya")} className={iv.profLink}><Text role="h3" as="span">{A.name}</Text></Link><Icon name="verified" className={s.verified} /></span>
-                <Text role="compact" as="span" className={s.rating}><Icon name="star" />{A.rating} · {A.interviews} interviews</Text>
+                {/* No agent rating or interview count for a candidate: the agent's email (Maryam 17 Dec 2026). */}
+                <Text role="compact" as="span" className={s.email}>{A.email}</Text>
                 <Text role="compact" as="p" strong>{A.why}</Text>
                 <Text role="compact" as="p" className={s.meta}>
                   {/* A first interview shows no price, "Free" or "$0" (Maryam 26 Oct 2026). */}
@@ -142,10 +143,10 @@ function StageCard({ card, stage }: { card: Card; stage: string }) {
       );
     case "call":
       return (
-        <DarkCard title="Your Next Step: Interview" slot={<When>{card.when}</When>}>
+        <DarkCard title="Your next step: interview" slot={<When>{card.when}</When>}>
           <CallRow action={card.resched
             ? <Button kind="secondary" go href={reschedHref}>Reschedule</Button>
-            : <Button kind="accent" go disabled>Join call</Button>} />
+            : <Button kind="accent" go>Join call</Button>} />
         </DarkCard>
       );
     case "held":
@@ -162,19 +163,19 @@ function StageCard({ card, stage }: { card: Card; stage: string }) {
       );
     case "pulse":
       return (
-        <DarkHeadCard title="Your Learning Pulse" desc={<>You’ve spent <b>{card.spent} minutes</b> learning this week, with <b>{card.left} minutes</b> remaining in Chapter {card.ch}. Complete the chapter to stay on pace.</>}
+        <DarkHeadCard title="Your learning pulse" desc={<>You’ve spent <b>{card.spent} minutes</b> learning this week, with <b>{card.left} minutes</b> remaining in Chapter {card.ch}. Complete the chapter to stay on pace.</>}
           act={<Button kind="accent" size="sm" go href={LSVT_URL} external>{`Open chapter ${card.ch}`}</Button>} />
       );
   }
 }
 
 
-/* The held card's countdown: 24 hours from the moment the interview ended
-   (Phase 1: one 24h promise on every held surface). Elapsed-time based. */
+/* The held card's countdown: 48 hours from the moment the interview ended (Maryam 17 Dec
+   2026, was 24): one 48h promise on every candidate surface. Elapsed-time based. */
 function HeldTimer() {
   const [left, setLeft] = useState<number | null>(null);
   useEffect(() => {
-    const till = Date.now() + 24 * 3600 * 1000 - 27_000;
+    const till = Date.now() + 48 * 3600 * 1000 - 27_000;
     const tick = () => setLeft(Math.max(0, till - Date.now()));
     tick();
     const t = setInterval(tick, 1000);

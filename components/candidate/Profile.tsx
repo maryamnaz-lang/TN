@@ -1,11 +1,12 @@
 "use client";
+import { resetPasswordToast } from "@/lib/store";
 import { Chips, Chip } from "../ui/Chip";
 import { useRef, useState, type CSSProperties } from "react";
 import { Page, PageHeader, Section, SectionHeader, Stack, Text } from "../primitives";
 import { Tabs } from "../ui/Tabs";
 import { Button } from "../ui/Button";
 import { Facts, Fact, Stats, Stat } from "../ui/Figures";
-import { Field, Input, TextArea, Form, FormRow } from "../ui/Field";
+import { Field, Input, TextArea, Form, FormGrid } from "../ui/Field";
 import { Dropdown } from "../ui/Dropdown";
 import { MonthInput, ymLabel } from "../ui/DateFilter";
 import { Accordion } from "../ui/Accordion";
@@ -13,6 +14,7 @@ import { ToggleRow } from "../ui/Toggle";
 import { Modal } from "../ui/Modal";
 import { Confirm } from "../ui/Confirm";
 import { Icon } from "../Icon";
+import { SettingRow, LockTip } from "../ui/SettingRow";
 import { useDemo } from "@/lib/demo";
 import { PF, INTENTS, EMPLOYMENT, AVATARS, PF_SCENES, SOCIAL, MY_COURSES, EMAIL_TOGGLES, ALWAYS_ON } from "@/data/profile";
 import { levelCard } from "@/data/level";
@@ -31,19 +33,19 @@ import t from "./interviews.module.css";
    Edits are in place (a prototype: Save keeps the change for the session).
    ============================================================ */
 const TABS = [
-  { key: "me", label: "My Profile", count: "4/5" }, { key: "linked", label: "Linked Accounts" }, { key: "courses", label: "My Courses" },
-  { key: "priv", label: "Privacy Settings" }, /* Notifications tab removed (Maryam 16 Oct 2026) */
+  /* No completeness count and no Linked accounts tab (Maryam 17 Dec 2026); <Linked> is kept, unreached. */
+  { key: "me", label: "My profile" }, /* My courses tab removed: no courses in Phase 0 (Maryam 17 Dec 2026); <Courses> kept, unreached. */
+  { key: "priv", label: "Privacy settings" }, /* Notifications tab removed (Maryam 16 Oct 2026) */
 ];
 
 export function ProfilePage() {
   const [tab, setTab] = useState("me");
   return (
     <Page>
-      <PageHeader title="Profile" desc="Your details, linked accounts, courses and privacy settings." />
+      <PageHeader title="Profile" desc="Maintain your profile information and manage your privacy preferences." />
       <Section kind="tabs"><Tabs value={tab} onChange={setTab} items={TABS} /></Section>
       {tab === "me" && <MyProfile />}
       {tab === "linked" && <Linked />}
-      {tab === "courses" && <Courses />}
       {tab === "priv" && <Privacy />}
     </Page>
   );
@@ -61,8 +63,8 @@ export function ProfilePage() {
    - ADD opens the section with a new empty entry at the top; REMOVE takes an entry out of the draft.
    - A CV entry carries a logo (upload / remove), and its dates are month/year pickers.
    ============================================================ */
-type Sec = "general" | "tz" | "work" | "edu" | "cert" | "skill";
-const SEC_NAME: Record<Sec, string> = { general: "Details", tz: "Time Zone", work: "Experience", edu: "Education", cert: "Licenses & certifications", skill: "Skills" };
+type Sec = "general" | "about" | "tz" | "work" | "edu" | "cert" | "skill";
+const SEC_NAME: Record<Sec, string> = { general: "Details", about: "About me", tz: "Time zone", work: "Experience", edu: "Education", cert: "Licenses & certifications", skill: "Skills" };
 type Exp = (typeof PF.experience)[number];
 type Edu = (typeof PF.education)[number];
 type Cert = (typeof PF.certs)[number];
@@ -85,7 +87,7 @@ function span(from: string, to: string) {
 const yearsLabel = (n: number) => `${n} ${n === 1 ? "year" : "years"}`;
 
 function MyProfile() {
-  const { stage, setUi } = useDemo();
+  const { stage } = useDemo();
   const [g, setG] = useState(PF.general);
   const [exp, setExp] = useState<Exp[]>(PF.experience);
   const [edu, setEdu] = useState<Edu[]>(PF.education);
@@ -97,6 +99,7 @@ function MyProfile() {
   const [edit, setEdit] = useState<Sec | null>(null);
   const [dG, setDG] = useState(g);
   const [dTz, setDTz] = useState<string | null>(null);
+  const [dAbout, setDAbout] = useState("");
   const [dExp, setDExp] = useState<Exp[]>([]);
   const [dEdu, setDEdu] = useState<Edu[]>([]);
   const [dCert, setDCert] = useState<Cert[]>([]);
@@ -116,6 +119,7 @@ function MyProfile() {
   const dirty = () => {
     switch (edit) {
       case "general": return !same(dG, g);
+      case "about": return dAbout !== g.about;
       case "tz": return dTz !== null && dTz !== tz;
       case "work": return !same(dExp, exp);
       case "edu": return !same(dEdu, edu);
@@ -130,6 +134,7 @@ function MyProfile() {
     setTried(false);
     setDTz(k === "tz" ? tz : null);
     if (k === "general") setDG(g);
+    if (k === "about") setDAbout(g.about);
     if (k === "work") setDExp(add ? [{ ...BLANK_EXP }, ...exp] : exp);
     if (k === "edu") setDEdu(add ? [{ ...BLANK_EDU }, ...edu] : edu);
     if (k === "cert") setDCert(add ? [{ ...BLANK_CERT }, ...certs] : certs);
@@ -155,7 +160,10 @@ function MyProfile() {
   const save = () => {
     if (edit === "general") {
       if (!dG.name.trim()) return setTried(true);
-      setG(dG);
+      /* Details never carries About: keep the saved About, not the draft's copy. */
+      setG({ ...dG, about: g.about });
+    } else if (edit === "about") {
+      setG({ ...g, about: dAbout.trim() });
     } else if (edit === "work") {
       if (dExp.some((e) => !e.role.trim() || !e.org.trim() || !e.from)) return setTried(true);
       setExp(dExp);
@@ -170,16 +178,16 @@ function MyProfile() {
   };
   const editActs = (
     <Stack row gap={3}>
-      <Button kind="secondary" icon="delete" onClick={close}>Discard Changes</Button>
-      <Button kind="primary" icon="check" onClick={save}>Save Changes</Button>
+      <Button kind="dangerSoft" size="sm" icon="delete" onClick={close}>Discard Changes</Button>
+      <Button kind="primary" size="sm" icon="check" disabled={!dirty()} onClick={save}>Save Changes</Button>
     </Stack>
   );
   /* A CV section's heading carries icon-only controls (Phase 1, 4 Sep 2026): Add (where the
      section takes entries) to the left of Edit. */
-  const icons = (k: Sec, edit_: string, add?: string) => (
+  const icons = (k: Sec, edit_: string, add?: string, addOnly = false) => (
     <Stack row gap={3}>
       {add && <Button kind="ghost" size="sm" icon="add" label={add} onClick={() => open(k, true)} />}
-      <Button kind="ghost" size="sm" icon="edit" label={edit_} onClick={() => open(k)} />
+      {!addOnly && <Button kind="ghost" size="sm" icon="edit" label={edit_} onClick={() => open(k)} />}
     </Stack>
   );
   const req = (v: string, msg: string) => (tried && !v.trim() ? msg : undefined);
@@ -191,7 +199,8 @@ function MyProfile() {
   const entryHead = (logo: React.ReactNode, onRemove: () => void) => (
     <div className={s.entryH}>{logo}<Button kind="link" size="sm" icon="delete" onClick={onRemove}>Remove</Button></div>
   );
-  const empty = (what: string) => <Text role="desc" as="p">No {what} yet. Use Add to put one here.</Text>;
+  /* An empty CV section: one plain line, no instruction (Maryam 17 Dec 2026; the section's Add is right above it). */
+  const empty = (what: string) => <Text role="desc" as="p">No {what} added.</Text>;
 
   return (
     <>
@@ -206,7 +215,7 @@ function MyProfile() {
             <Text role="h2" as="span">{g.name}</Text>
             <Text role="desc" as="span">{g.nickname}</Text>
           </span>
-          <span className={s.idAct}>{edit === "general" ? editActs : <Button kind="ghost" icon="edit" size="sm" onClick={() => open("general")}>Edit Details</Button>}</span>
+          <span className={s.idAct}>{edit === "general" ? editActs : <Button kind="secondary" icon="edit" size="sm" onClick={() => open("general")}>Edit Details</Button>}</span>
         </div>
       </Section>
 
@@ -215,43 +224,39 @@ function MyProfile() {
       ) : (
         <Section kind="block">
           <Facts>
-            <Fact icon="flag" label="My track" value={track} />
+            <Fact icon="stairs" label="My track" value={track} />
             <Fact icon="growth" label="My level" value={level} />
-            <Fact icon="book" label="Total courses taken" value={String(courses)} />
             <Fact icon="user" label="Current role" value={g.role} />
-            <Fact icon="skill" label="Industry" value={g.industry} />
-            <Fact icon="time" label="Years of experience" value={yearsLabel(g.years)} />
-            <Fact icon="flag" label="Aspiration" value={g.intent} />
+            <Fact icon="factory" label="Industry" value={g.industry} />
+            <Fact icon="calendar03" label="Years of experience" value={yearsLabel(g.years)} />
+            <Fact icon="target" label="Aspiration" value={g.intent} />
           </Facts>
         </Section>
       )}
 
-      {/* About is edited inside the Details form, so while that form is open this section is not
-          drawn: the paragraph would otherwise show twice, once in the form and once here. */}
-      {edit !== "general" && (
-        <Section>
-          <SectionHeader title="About Me" />
-          <Text role="body" ink="secondary">{g.about}</Text>
-        </Section>
-      )}
+      {/* ABOUT ME EDITS ON ITS OWN (client + Sarah, 17 Dec 2026): its own pencil, its own
+          Discard / Save, out of the Details form. Empty, it reads like the other empty
+          sections: a plus at the heading's right and one plain line (Maryam 17 Dec 2026). */}
+      <CvSection title="About me" editing={edit === "about"} acts={editActs}
+        pen={g.about.trim() ? icons("about", "Edit About me") : icons("about", "", "Add About me", true)}
+        view={g.about.trim() ? <Text role="body" ink="secondary">{g.about}</Text> : empty("introduction")}
+        form={<Form><TextArea aria-label="About me" value={dAbout} placeholder="Two or three sentences on what you do and what you are good at." onChange={(e) => setDAbout(e.target.value)} /></Form>} />
 
       <TimeZoneSection tz={tz} onChange={setTz} draft={edit === "tz" ? dTz : null}
         setDraft={(z) => (z === null ? close() : setDTz(z))} onEdit={() => open("tz")} />
 
-      <ScenesCarousel />
+      {/* No Interview scenes in Phase 0 (Maryam 17 Dec 2026); <ScenesCarousel> kept, unreached. */}
 
       <CvSection title="Experience" editing={edit === "work"} acts={editActs} pen={icons("work", "Edit Experience", "Add a role")}
         view={exp.length ? exp.map((e, i) => <CvRow key={i} icon="work" art={e.art} title={`${e.role} · ${e.org}`}
-          sub={[e.kind, `${ymLabel(e.from)} – ${e.to ? ymLabel(e.to) : "Present"}`, span(e.from, e.to)].filter(Boolean).join(" · ")} />) : empty("roles")}
+          sub={[e.kind, `${ymLabel(e.from)} – ${e.to ? ymLabel(e.to) : "Present"}`, span(e.from, e.to)].filter(Boolean).join(" · ")} />) : empty("experience")}
         form={dExp.length ? dExp.map((e, i) => (
           <div key={i} className={s.entry}>
             {entryHead(<LogoField art={e.art} icon="work" what="company" onChange={(art) => patch(setDExp, i, { art })} />, () => drop(setDExp, i))}
             <Form>
-              <FormRow>
+              <FormGrid>
                 <Field label="Title" required error={req(e.role, "Enter a title")}><Input value={e.role} placeholder="e.g. Operations Lead" onChange={(x) => patch(setDExp, i, { role: x.target.value })} /></Field>
                 <Field label="Company" required error={req(e.org, "Enter a company")}><Input value={e.org} placeholder="e.g. Tkxel" onChange={(x) => patch(setDExp, i, { org: x.target.value })} /></Field>
-              </FormRow>
-              <div className={s.g3}>
                 <Field label="Employment type"><Dropdown variant="form" value={e.kind} onChange={(kind) => patch(setDExp, i, { kind })} options={EMPLOYMENT.map((o) => ({ value: o, label: o }))} /></Field>
                 <Field label="Start" required error={tried && !e.from ? "Choose a start month" : undefined}>
                   <MonthInput label="Start" value={e.from} error={tried && !e.from} onChange={(from) => patch(setDExp, i, { from, to: e.to && e.to < from ? "" : e.to })} />
@@ -259,25 +264,23 @@ function MyProfile() {
                 <Field label="End">
                   <MonthInput label="End" value={e.to} min={e.from} placeholder="Present" disabled={!e.to} onChange={(to) => patch(setDExp, i, { to })} />
                 </Field>
-              </div>
+              </FormGrid>
               <CheckRow on={!e.to} label="I currently work here" onChange={(on) => patch(setDExp, i, { to: on ? "" : thisMonth() })} />
             </Form>
           </div>
-        )) : empty("roles")} />
+        )) : empty("experience")} />
 
       <CvSection title="Education" editing={edit === "edu"} acts={editActs} pen={icons("edu", "Edit Education", "Add a school")}
         view={edu.length ? edu.map((e, i) => <CvRow key={i} icon="book" art={e.art} title={e.school}
-          sub={[[e.degree, e.field].filter(Boolean).join(", "), `${ymLabel(e.from)} – ${e.to ? ymLabel(e.to) : "Present"}`].filter(Boolean).join(" · ")} />) : empty("schools")}
+          sub={[[e.degree, e.field].filter(Boolean).join(", "), `${ymLabel(e.from)} – ${e.to ? ymLabel(e.to) : "Present"}`].filter(Boolean).join(" · ")} />) : empty("education")}
         form={dEdu.length ? dEdu.map((e, i) => (
           <div key={i} className={s.entry}>
             {entryHead(<LogoField art={e.art} icon="book" what="school" onChange={(art) => patch(setDEdu, i, { art })} />, () => drop(setDEdu, i))}
             <Form>
-              {/* School + Degree, then Field of study + the two years (Maryam 25 Nov 2026). */}
-              <FormRow>
+              {/* One three-column grid, fields in reading order (Maryam 17 Dec 2026). */}
+              <FormGrid>
                 <Field label="School" required error={req(e.school, "Enter a school")}><Input value={e.school} placeholder="e.g. COMSATS University" onChange={(x) => patch(setDEdu, i, { school: x.target.value })} /></Field>
                 <Field label="Degree"><Input placeholder="BS" value={e.degree} onChange={(x) => patch(setDEdu, i, { degree: x.target.value })} /></Field>
-              </FormRow>
-              <div className={s.g3}>
                 <Field label="Field of study"><Input placeholder="Computer Science" value={e.field} onChange={(x) => patch(setDEdu, i, { field: x.target.value })} /></Field>
                 <Field label="Start year" required error={tried && !e.from ? "Choose a start year" : undefined}>
                   <MonthInput mode="year" label="Start year" value={e.from} error={tried && !e.from} onChange={(from) => patch(setDEdu, i, { from, to: e.to && e.to < from ? "" : e.to })} />
@@ -285,36 +288,32 @@ function MyProfile() {
                 <Field label="End year (or expected)">
                   <MonthInput mode="year" label="End year" value={e.to} min={e.from} future placeholder="Select year" onChange={(to) => patch(setDEdu, i, { to })} />
                 </Field>
-              </div>
+              </FormGrid>
             </Form>
           </div>
-        )) : empty("schools")} />
+        )) : empty("education")} />
 
       <CvSection title="Licenses & certifications" editing={edit === "cert"} acts={editActs} pen={icons("cert", "Edit Licenses & Certifications", "Add a certification")}
-        view={certs.length ? certs.map((c, i) => <CvRow key={i} icon="certificate" art={c.art} title={c.name} sub={`${c.org} · issued ${ymLabel(c.issued)}`} sub2={c.cred} />) : empty("certifications")}
+        view={certs.length ? certs.map((c, i) => <CvRow key={i} icon="certificate" art={c.art} title={c.name} sub={`${c.org} · Issued ${ymLabel(c.issued)}`} sub2={c.cred} />) : empty("licenses or certifications")}
         form={dCert.length ? dCert.map((c, i) => (
           <div key={i} className={s.entry}>
             {entryHead(<LogoField art={c.art} icon="certificate" what="issuer" onChange={(art) => patch(setDCert, i, { art })} />, () => drop(setDCert, i))}
             <Form>
-              <FormRow>
+              <FormGrid>
                 <Field label="Name" required error={req(c.name, "Enter the certification name")}><Input value={c.name} onChange={(x) => patch(setDCert, i, { name: x.target.value })} /></Field>
                 <Field label="Issuing organisation" required error={req(c.org, "Enter the issuing organisation")}><Input value={c.org} onChange={(x) => patch(setDCert, i, { org: x.target.value })} /></Field>
-              </FormRow>
-              <FormRow>
                 <Field label="Issue date" required error={tried && !c.issued ? "Choose the issue month" : undefined}>
                   <MonthInput label="Issue date" value={c.issued} error={tried && !c.issued} onChange={(issued) => patch(setDCert, i, { issued })} />
                 </Field>
                 <Field label="Credential"><Input placeholder="What the credential is in" value={c.cred} onChange={(x) => patch(setDCert, i, { cred: x.target.value })} /></Field>
-              </FormRow>
+              </FormGrid>
             </Form>
           </div>
-        )) : empty("certifications")} />
+        )) : empty("licenses or certifications")} />
 
       <Skills editing={edit === "skill"} list={edit === "skill" ? dSkill : skills} setList={setDSkill} acts={editActs} pen={icons("skill", "Edit Skills")} />
 
-      <Section kind="block">
-        <Button kind="secondary" icon="logout" onClick={() => setUi({ logout: true })}>Log Out</Button>
-      </Section>
+      {/* No Log Out on the profile page (Maryam 17 Dec 2026): the rail and the account menu already carry it. */}
 
       {photoOpen && <PhotoSheet current={photo} onClose={() => setPhotoOpen(false)} onSave={(p) => { setPhoto(p); setPhotoOpen(false); }} />}
       {pending && edit && (
@@ -335,12 +334,10 @@ function GeneralForm({ g, onChange, nameError }: { g: typeof PF.general; onChang
   const set = (k: keyof typeof PF.general) => (e: { target: { value: string } }) => onChange({ ...g, [k]: e.target.value });
   return (
     <Form>
-      <div className={s.g3}>
+      <FormGrid>
         <Field label="Name" required error={nameError}><Input value={g.name} onChange={set("name")} /></Field>
         <Field label="Nickname"><Input value={g.nickname} placeholder="A short name others can call you" onChange={set("nickname")} /></Field>
         <Field label="Email"><Input value={g.email} readOnly /></Field>
-      </div>
-      <div className={s.g3}>
         <Field label="Current role"><Input value={g.role} placeholder="e.g. Operations Lead — or Student" onChange={set("role")} /></Field>
         <Field label="Industry"><Input value={g.industry} placeholder="e.g. Software" onChange={set("industry")} /></Field>
         {/* A whole number of years, 0 to 60 (24 Nov 2026, was free text). */}
@@ -348,11 +345,10 @@ function GeneralForm({ g, onChange, nameError }: { g: typeof PF.general; onChang
           <Input type="number" inputMode="numeric" min={0} max={60} step={1} value={g.years} placeholder="e.g. 5"
             onChange={(e) => { const n = Math.min(60, Math.max(0, Math.floor(Number(e.target.value.replace(/\D/g, "")) || 0))); onChange({ ...g, years: n }); }} />
         </Field>
-      </div>
-      <Field label="Intent aspiration">
-        <Dropdown variant="form" value={g.intent} onChange={(v) => onChange({ ...g, intent: v })} options={INTENTS.map((i) => ({ value: i, label: i }))} />
-      </Field>
-      <Field label="About"><TextArea value={g.about} placeholder="Two or three sentences on what you do and what you are good at." onChange={set("about")} /></Field>
+        <Field label="Intent aspiration">
+          <Dropdown variant="form" value={g.intent} onChange={(v) => onChange({ ...g, intent: v })} options={INTENTS.map((i) => ({ value: i, label: i }))} />
+        </Field>
+      </FormGrid>
     </Form>
   );
 }
@@ -388,7 +384,7 @@ function LogoSheet({ current, icon, what, onClose, onSave }: {
         <Stack row gap={3}>
           <input ref={file} className={s.upload} type="file" accept="image/*" aria-label={`Upload a ${what} logo`}
             onChange={(e) => { const f = e.target.files?.[0]; if (f) setImg(URL.createObjectURL(f)); e.target.value = ""; }} />
-          <Button kind="ghost" icon="upload" onClick={() => file.current?.click()}>Upload</Button>
+          <Button kind="secondary" size="sm" icon="upload" onClick={() => file.current?.click()}>Upload Logo</Button>
           <Button kind="ghost" icon="close" onClick={() => setImg("")}>Remove</Button>
         </Stack>
       </div>
@@ -434,7 +430,7 @@ function ScenesCarousel() {
             <span className={s.att}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={PEOPLE.priya.img} alt="" />
-              <Text role="caption" as="span">Talent Agent: Priya Nair</Text>
+              <Text role="caption" as="span">Talent agent: Priya Nair</Text>
             </span>
           </div>
         ))}
@@ -477,6 +473,7 @@ function Skills({ editing, list, setList, acts, pen }: {
   return (
     <Section>
       <SectionHeader title="Skills" actions={editing ? acts : pen} />
+      {!editing && !list.length && <Text role="desc" as="p">No skills added.</Text>}
       <Chips>
         {list.map((k) => (
           <Chip key={k}>
@@ -502,22 +499,25 @@ function PhotoSheet({ current, onClose, onSave }: { current: string; onClose: ()
   const [av, setAv] = useState(AVATARS[0]);
   const file = useRef<HTMLInputElement>(null);
   return (
-    <Modal label="Change photo" onClose={onClose} footer={<>
+    <Modal label="Change photo" title="Your photo" onClose={onClose} footer={<>
       <Button kind="secondary" onClick={onClose}>Cancel</Button>
-      <Button kind="primary" onClick={() => onSave(tab === "img" ? (img ?? current) : av)}>{tab === "img" ? "Update Photo" : "Update Avatar"}</Button>
+      {/* Update Profile Image is live only once a NEW image is in the disc (Maryam 17 Dec 2026). */}
+      <Button kind="primary" disabled={tab === "img" && !(img && img !== current)} onClick={() => onSave(tab === "img" ? (img ?? current) : av)}>{tab === "img" ? "Update Profile Image" : "Update Avatar"}</Button>
     </>}>
-      <Tabs value={tab} onChange={setTab} items={[{ key: "img", label: "Profile Image" }, { key: "av", label: "Avatar" }]} />
+      <Tabs fill value={tab} onChange={setTab} items={[{ key: "img", label: "Profile image" }, { key: "av", label: "Avatar" }]} />
       <div className={s.pick}>
         {tab === "img" ? (
           <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {img ? <img className={s.big} src={img} alt="" /> : <span className={s.bigEmpty}><Icon name="image" /></span>}
-            <Stack row gap={3}>
-              <input ref={file} className={s.upload} type="file" accept="image/*" aria-label="Upload a photo"
-                onChange={(e) => { const f = e.target.files?.[0]; if (f) setImg(URL.createObjectURL(f)); }} />
-              <Button kind="ghost" icon="upload" onClick={() => file.current?.click()}>Upload</Button>
-              <Button kind="ghost" icon="close" onClick={() => setImg(null)}>Remove</Button>
-            </Stack>
+            {/* With an image in the disc, delete is the profile pencil badge's twin in red on the disc,
+                and the one button reads Upload New Photo; empty, it reads Upload Photo (Maryam 17 Dec 2026). */}
+            <span className={s.bigWrap}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {img ? <img className={s.big} src={img} alt="" /> : <span className={s.bigEmpty}><Icon name="image" /></span>}
+              {img && <button type="button" className={`${s.pencil} ${s.pencilDel}`} aria-label="Delete photo" onClick={() => setImg(null)}><Icon name="delete" /></button>}
+            </span>
+            <input ref={file} className={s.upload} type="file" accept="image/*" aria-label="Upload a photo"
+              onChange={(e) => { const f = e.target.files?.[0]; if (f) setImg(URL.createObjectURL(f)); e.target.value = ""; }} />
+            <Button kind="secondary" size="sm" icon="upload" onClick={() => file.current?.click()}>{img ? "Upload New Photo" : "Upload Photo"}</Button>
           </>
         ) : (
           <div className={s.avs}>
@@ -582,13 +582,13 @@ function Notifications() {
   return (
     <>
       <Section>
-        <SectionHeader title="Email Notifications" />
+        <SectionHeader title="Email notifications" />
         {EMAIL_TOGGLES.map(([title, desc]) => <ToggleRow key={title} title={title} desc={desc} />)}
       </Section>
       <Section>
-        <SectionHeader title="Always On" desc="Essential updates on payments, levels and bookings. These notifications cannot be turned off." />
+        <SectionHeader title="Always on" desc="Essential updates on payments, levels and bookings. These notifications cannot be turned off." />
         {ALWAYS_ON.map(([title, desc]) => (
-          <div key={title} className={s.srow}><span className={s.srowB}><Text role="h4" as="span">{title}</Text><Text role="desc" as="span">{desc}</Text></span></div>
+          <SettingRow key={title} title={title} desc={desc} />
         ))}
       </Section>
     </>
@@ -596,52 +596,20 @@ function Notifications() {
 }
 
 /* ---------------- Privacy Settings ----------------
-   No "Legal & Data Use" section in Phase 0 (Maryam 19 Oct 2026). The notices stay
+   No "Legal & data use" section in Phase 0 (Maryam 19 Oct 2026). The notices stay
    at /auth/terms/, which the sign-up consent links to. */
 function Privacy() {
-  const { setUi } = useDemo();
-  const [pw, setPw] = useState(false);
-  const [del, setDel] = useState(false);
   return (
     <>
       <Section>
-        <SectionHeader title="Sign-In & Security" />
-        <div className={s.srow}>
-          <span className={s.srowB}><Text role="h4" as="span">Email Address</Text><Text role="body" as="span">{PF.general.email}</Text><Text role="desc" as="span">Your sign-in email. Manage your account details under My Profile.</Text></span>
-        </div>
-        <div className={s.srow}>
-          <span className={s.srowB}><Text role="h4" as="span">Password</Text><Text role="desc" as="span">Last changed 08/14/2026</Text></span>
-          {!pw && <Button kind="ghost" size="sm" onClick={() => setPw(true)}>Reset Password</Button>}
-        </div>
-        {pw && (
-          <div className={s.pwForm}>
-            <Form>
-              <Field label="Current password"><Input type="password" /></Field>
-              <FormRow>
-                <Field label="New password"><Input type="password" /></Field>
-                <Field label="Confirm new password"><Input type="password" /></Field>
-              </FormRow>
-              <Stack row gap={3}>
-                <Button kind="secondary" onClick={() => setPw(false)}>Cancel</Button>
-                <Button kind="primary" onClick={() => setPw(false)}>Update Password</Button>
-              </Stack>
-            </Form>
-          </div>
-        )}
+        <SectionHeader title="Sign-in & security" />
+        {/* The email can't change: a lock at the row's end says so on hover (Maryam 17 Dec 2026). */}
+        <SettingRow title="Email address" desc={PF.general.email} action={<LockTip tip="You can't change your email address" />} />
+        <SettingRow title="Password" desc="Last changed 08/14/2026"
+          action={<Button kind="secondary" size="sm" icon="renew" onClick={() => resetPasswordToast(PF.general.email)}>Reset password</Button>} />
+        {/* No inline password form: the reset link is emailed and a toast says so (Maryam 17 Dec 2026). */}
       </Section>
-      <Section>
-        <SectionHeader title="Closing Your Account" />
-        {/* The words left, the button at the right end of the row (Maryam 16 Oct 2026; Phase 1 .close-b). */}
-        <div className={s.closeB}>
-          <Text role="body" ink="secondary" className={s.closeX}>Deleting your account removes your profile, notes, and interview recordings.</Text>
-          <Button kind="dangerInk" onClick={() => setDel(true)}>Delete My Account</Button>
-        </div>
-      </Section>
-      {del && (
-        <Confirm icon="delete" danger title="Delete your account?" ok="Delete My Account"
-          desc="Your profile, notes and interview recordings will be removed. This cannot be undone."
-          onCancel={() => setDel(false)} onOk={() => { setDel(false); setUi({ logout: true }); }} />
-      )}
+      {/* Closing your account removed: no account deletion in Phase 0 (Maryam 17 Dec 2026). */}
     </>
   );
 }

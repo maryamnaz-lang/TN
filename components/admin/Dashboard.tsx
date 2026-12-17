@@ -101,7 +101,7 @@ export function AdminDashboard() {
 
   /* Needs your attention (D-15): only rows with something in them, each opening the filtered list. */
   const attn = [
-    has("interviews.view") && ivOverdue > 0 && { icon: "video" as const, t: "Overdue recommendations", d: `${plural(ivOverdue, "interview")} past the ${deadline}-hour deadline`, href: "/admin/interviews/all/" },
+    has("interviews.view") && ivOverdue > 0 && { icon: "video" as const, t: "Overdue evaluations", d: `${plural(ivOverdue, "interview")} past the ${deadline}-hour deadline`, href: "/admin/interviews/all/" },
     has("users.view") && uInvited > 0 && { icon: "email" as const, t: "Pending invitations", d: `${uInvited} ${uInvited === 1 ? "person hasn’t" : "people haven’t"} accepted yet`, href: "/admin/users/all/?status=invpending" },
     has("users.view") && agNotListed > 0 && { icon: "verified" as const, t: "Agents not yet bookable", d: `${plural(agNotListed, "talent agent")} with an incomplete listing`, href: "/admin/users/all/?role=agent&agstate=notlisted" },
   ].filter(Boolean) as { icon: "video" | "email" | "verified"; t: string; d: string; href: string }[];
@@ -152,7 +152,7 @@ export function AdminDashboard() {
       )}
 
       {has("users.view") && (
-        <Panel title="Platform Users" desc="New candidate and talent agent sign-ups." actions={link("View Users", "/admin/users/all/")} mode={mode} rows={4}>
+        <Panel title="Platform users" desc="New candidate and talent agent sign-ups." actions={link("View Users", "/admin/users/all/")} mode={mode} rows={4}>
           <BarChart vmax={25} step={5} aria="New candidate and talent agent sign-ups" base={[
             { name: "Candidates", color: "var(--text-primary)", pts: zero ? [0] : [10, 12, 11, 14, 13, 15, 14, 16, 15, 17, 16, 18] },
             { name: "Talent agents", color: "var(--accent)", pts: zero ? [0] : [7, 9, 8, 11, 10, 12, 11, 13, 12, 14, 13, 15] },
@@ -161,7 +161,7 @@ export function AdminDashboard() {
       )}
 
       {has("users.view") && (
-        <Panel title="Candidates by Track" desc="Candidates grouped by their current track." block actions={link("View Candidates", "/admin/users/all/?role=candidate")} mode={mode} rows={1}>
+        <Panel title="Candidates by track" desc="Candidates grouped by their current track." block actions={link("View Candidates", "/admin/users/all/?role=candidate")} mode={mode} rows={1}>
           <div className={s.bcards}>
             {byTrack.map(([name, n]) => {
               const all = byTrack.reduce((a, [, x]) => a + x, 0);
@@ -228,10 +228,10 @@ export function AdminDashboard() {
         <Panel title="Interviews" actions={link("View Interviews", "/admin/interviews/all/")} mode={mode} rows={3}>
           <Stats cols={3}>
             <Stat icon="calendar" label="Upcoming interviews" value={String(ivBooked)} desc="Booked and scheduled" />
-            <Stat icon="video" label="Awaiting recommendation" value={String(ivHeld)} desc="Held, agent yet to submit" />
+            <Stat icon="video" label="Awaiting evaluation" value={String(ivHeld)} desc="Held, agent yet to submit" />
             {/* D-12: the three tiles are the PIPELINE right now (a booking's current stage); the chart
-                below is the period's VOLUME. D-11: "Recommendation" is the one word; the deadline follows Settings → Interviews. */}
-            <Stat icon="document" label="Submitted on time" value={String(ivOnTime)} desc={`Recommendations within ${deadline} hours`} />
+                below is the period's VOLUME. D-11: "Evaluation" is the one word; the deadline follows Settings → Interviews. */}
+            <Stat icon="document" label="Submitted on time" value={String(ivOnTime)} desc={`Evaluations within ${deadline} hours`} />
           </Stats>
           <LineChart vmax={12} step={2} aria="First interviews and re-interviews" base={[
             { name: "First interview", color: "var(--accent)", pts: zero ? [0] : [4, 5, 6, 5, 7, 8, 7, 9, 8, 10, 9, 11] },

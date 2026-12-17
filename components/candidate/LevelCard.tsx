@@ -9,7 +9,7 @@ import s from "./level.module.css";
 export function LevelCard({ card }: { card: LC }) {
   if (card.kind === "track") {
     return (
-      <DarkCard title="Where You Are on the Ladder" titleRole="h3">
+      <DarkCard title="Where you are on the ladder" titleRole="h3">
         <div className={s.top}>
           <div className={s.l}><Text role="h2" as="span">Explorer</Text><Text role="compact" as="span" className="ink-secondary">{card.desc}</Text></div>
           <div className={s.r}><Text role="compact" as="span" strong className={s.n}>1–5<small> of 15 levels</small></Text><Text role="compact" as="span" className="ink-secondary">Levels in this track</Text></div>
@@ -19,7 +19,7 @@ export function LevelCard({ card }: { card: LC }) {
     );
   }
   return (
-    <DarkCard title="Your Level" titleRole="h3">
+    <DarkCard title="Your level" titleRole="h3">
       <div className={s.top}>
         <div className={s.l}><Text role="h2" as="span">{card.level}</Text><Text role="body" as="span" className="ink-secondary">{card.when}</Text></div>
         <Text role="body" as="span" className={s.n}><small>Level </small>{card.rung}<small> of 15</small></Text>

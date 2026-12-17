@@ -27,7 +27,7 @@ export function ProgressPage() {
   const v = progressView(stage);
   return (
     <Page>
-      <PageHeader title="Course Progress" desc="Explorer Track – E3 · Business Fundamentals" />
+      <PageHeader title="Course progress" desc="Explorer track – E3 · Business Fundamentals" />
       {v.offer ? (
         <>
           <CourseOffer course={courseByKey("E4")} recommended
@@ -46,7 +46,7 @@ export function ProgressPage() {
       ) : (
         <>
           {v.pulse && (
-            <DarkHeadCard title="Your Learning Pulse"
+            <DarkHeadCard title="Your learning pulse"
               desc={<>{v.pulse.lead}<b>{v.pulse.bold}</b>{v.pulse.rest}</>}
               act={<Button kind="accent" size="sm" go href={LSVT_URL} external>{`Open Chapter ${v.pulse.ch}`}</Button>} />
           )}

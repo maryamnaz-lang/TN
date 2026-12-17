@@ -19,6 +19,10 @@
 /* Wordmark row: logo left, the hint right. */
 .top { display: flex; align-items: center; justify-content: space-between; gap: var(--s04); padding: var(--s07) var(--pad-x) 0; }
 @container app (min-width: 900px) { .top { padding: var(--s07) calc(var(--ob-rail-x) + var(--s06)) 0; } }
+/* the hint and the account control share the right end (Maryam 17 Dec 2026) */
+.topR { display: flex; align-items: center; gap: var(--s06); min-width: 0; }
+.topR > span:first-child { white-space: nowrap; }
+@container app (max-width: 599.98px) { .topR { gap: var(--s03); } }
 .logo { width: var(--ob-logo-w); color: var(--text-primary); }
 .logo svg { width: 100%; height: auto; display: block; }
 

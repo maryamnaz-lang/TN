@@ -122,7 +122,7 @@ export function CalendarConnect({ connected, setConnected, email }: { connected:
         {/* Two separate buttons (keys), never one element switching class: a reused button
             faded black to grey while its ink flipped at once, a blank black box mid-hover. */}
         {connected
-          ? <Button key="off" kind="secondary" onClick={() => setConnected(false)}>Disconnect</Button>
+          ? <Button key="off" kind="secondary" size="sm" onClick={() => setConnected(false)}>Disconnect</Button>
           /* Connect does nothing for now (Maryam 10 Nov 2026); its hover is the accent red. */
           : <span key="on" className={s.olAct}><Button kind="primary" iconEnd="openNew">Connect Outlook</Button></span>}
       </div>

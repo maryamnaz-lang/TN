@@ -14,21 +14,24 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .grid > * { border-right: var(--hairline) solid var(--rule); border-bottom: var(--hairline) solid var(--rule); }
-@container app (min-width: 900px) {
+/* Four across once the page column is 600 wide, so a tablet reads the band in one
+   row as Phase 1's .facts / .stats do at 744 (audit 16 Dec 2026; was 900). */
+@container page (min-width: 600px) {
   .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .grid.three { grid-template-columns: minmax(0, 1fr); }
+.grid.three.pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* The grid paints its lines as gaps, so an unfilled last row would show the
    grey ground. The last cell stretches to close its row instead. */
 .grid:not(.three) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-@container app (min-width: 900px) {
+@container page (min-width: 600px) {
   .grid.four > :last-child:nth-child(odd) { grid-column: auto; }
   .grid.four > :last-child:nth-child(4n + 3) { grid-column: span 2; }
   .grid.four > :last-child:nth-child(4n + 2) { grid-column: span 3; }
   .grid.four > :last-child:nth-child(4n + 1) { grid-column: 1 / -1; }
 }
 @container page (min-width: 600px) {
-  .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid.three, .grid.three.pairs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* ---- One figure: mark | title + description | value (right, centred) ---- */
@@ -51,11 +54,20 @@
 .d { grid-area: d; }
 .n { grid-area: n; align-self: center; text-align: right; margin-right: var(--s03); white-space: nowrap; }
 .n small { font-size: var(--t-label-size); line-height: var(--t-label-size); letter-spacing: normal; font-weight: var(--t-w-book); color: var(--text-secondary); }
-/* On a phone the value drops under the words instead of squeezing them. */
+/* ON A PHONE A FIGURE GRID IS ONE COLUMN (Maryam 17 Dec 2026). Two across left each cell ~150px:
+   titles wrapped to two lines, so the values and their sub-lines sat at different heights from
+   their neighbours. One column gives every cell the full width, with the value at the right as on
+   desktop; the stat container query below still drops it under the words in any cell too narrow. */
 @container page (max-width: 599.98px) {
-  .stat { grid-template-columns: var(--icon-rail) minmax(0, 1fr); grid-template-areas: "ic l" "ic n" "ic d"; }
-  .n { text-align: left; align-self: start; }
+  .grid.four:has(> .stat) { grid-template-columns: minmax(0, 1fr); }
+  .grid.four:has(> .stat) > :last-child:nth-child(odd) { grid-column: auto; }
 }
+/* A FACTS band stays two across on a phone, and each row lines up: the cells share their rows
+   through a subgrid, so a label that wraps to two lines pushes its neighbour's value down with it
+   and the two values sit on one line (Maryam 17 Dec 2026). */
+.grid:has(> .fact) { grid-auto-rows: auto; }
+.grid > .fact { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: var(--s03); align-content: start; }
+.grid > .fact > .factV { margin-top: 0; align-self: start; }
 /* A figure cell whose content box is narrower than 190px (four across in a narrow desktop column, around 1024
    and 1280 with the rail open) cannot hold a title beside its value: the title was cut
    off. Each cell is its own container, so the value drops under the title exactly when

@@ -1,5 +1,6 @@
 "use client";
-import { AgentCall, useAgentCall } from "./Call";
+import { AgentCall, useAgentCall, useAgentUpcoming } from "./Call";
+import { EmptyResult } from "../ui/EmptyResult";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -9,26 +10,26 @@ import { When } from "../ui/CallRow";
 import { Tabs } from "../ui/Tabs";
 import { PersonRow, PersonList } from "../ui/PersonRow";
 import { Table } from "../ui/Table";
+import { Badge } from "../ui/Badge";
+import { RecCard } from "../ui/RecCard";
 import { KV } from "../ui/KV";
 import { Stats, Stat } from "../ui/Figures";
 import { Button } from "../ui/Button";
 import { Confirm } from "../ui/Confirm";
-import { Modal } from "../ui/Modal";
-import { Dropdown } from "../ui/Dropdown";
 import { Field, TextArea } from "../ui/Field";
 import { Disclosure, HowItWorks } from "../ui/Disclosure";
 import { Icon } from "../Icon";
 import { NextCall } from "./Dashboard";
 import {
-  AGENT as A, IVS, PHOTO, PAST_COUNT, TX, TX_TAGS, LVL_CODES, TALENT, CANCEL_REASONS,
-  ivById, first, dayDate, relDay, schedDay, daysOut, kindLabel, levelLine, lvlName, lvlCode, ivFee, ivPrice, type Iv,
+  AGENT as A, IVS, PHOTO, PAST_COUNT, TX, TX_TAGS, LVL_CODES, TALENT,
+  ivById, first, dayDate, relDay, schedDay, kindLabel, levelLine, lvlName, lvlCode, ivFee, ivPrice, ivEmail, ivIntent, bookedOn, type Iv,
 } from "@/data/agent";
 import s from "./agent.module.css";
 
 const BASE = "/agent/interviews";
 
 /* ============================================================
-   INTERVIEWS — Phase 1 V.interviews: Upcoming / Pending Recommendations /
+   INTERVIEWS — Phase 1 V.interviews: Upcoming / Pending Evaluations /
    Past Interviews. CUT (client, 15 Sep 2026): the New Requests tab and
    accept/decline (a paid booking is a commitment).
    ============================================================ */
@@ -38,33 +39,38 @@ export function AgentInterviews() {
     const t = new URLSearchParams(location.search).get("tab");
     if (t === "next" || t === "eval" || t === "done") setTab(t);
   }, []);
-  const next = IVS.filter((x) => x.st === "next");
+  const next = useAgentUpcoming();
   const report = IVS.filter((x) => x.st === "report");
   const past = IVS.filter((x) => x.st === "report" || x.st === "done");
   return (
     <Page>
-      <PageHeader title="Interviews" desc="Your upcoming interviews, the recommendations still to send, and past interviews." />
+      <PageHeader title="Interviews" desc="Your upcoming interviews, the evaluations still to send, and past interviews." />
       <Section kind="tabs">
         <Tabs value={tab} onChange={setTab} items={[
           { key: "next", label: "Upcoming", count: next.length },
-          { key: "eval", label: "Pending Recommendations", count: report.length },
-          { key: "done", label: "Past Interviews", count: PAST_COUNT },
+          { key: "eval", label: "Pending evaluations", count: report.length },
+          { key: "done", label: "Past interviews", count: PAST_COUNT },
         ]} />
       </Section>
-      {tab === "next" && (
+      {tab === "next" && !next.length && (
+        <Section kind="block">
+          <EmptyResult icon="calendar" title="No upcoming interviews" desc="Interviews candidates book with you will appear here." />
+        </Section>
+      )}
+      {tab === "next" && !!next.length && (
         <>
-          <DarkCard title="Your Next Interview" slot={<When>{relDay(next[0].day)} · {next[0].time}</When>}>
+          <DarkCard title="Your next interview" slot={<When>{relDay(next[0].day)} · {next[0].time}</When>}>
             <NextCall id={next[0].id} />
           </DarkCard>
           <Section kind="block">
-            <SectionHeader title="Your Schedule" actions={<Button kind="ghost" size="sm" href="/agent/profile/">Availability</Button>} />
+            <SectionHeader title="Your schedule" actions={<Button kind="secondary" size="sm" href="/agent/profile/">Availability</Button>} />
             <PersonList>
               {next.slice(1).map((x) => (
                 <PersonRow key={x.id} href={`${BASE}/${x.id}/`} img={PHOTO[x.id]} name={x.n}
                   day={schedDay(x.day)} time={x.time}
-                  lines={x.kind === "Re-interview"
-                    ? ["Re-interview · 45 minutes · Recorded"]
-                    : [`First Interview · 45 minutes · Recorded · $${ivFee(x)} your fee`]} />
+                  lines={[ivEmail(x), x.kind === "Re-interview"
+                    ? "Re-interview · 45 minutes · Recorded"
+                    : `First interview · 45 minutes · Recorded · $${ivFee(x)} your fee`]} />
               ))}
             </PersonList>
           </Section>
@@ -72,11 +78,12 @@ export function AgentInterviews() {
       )}
       {tab === "eval" && (
         <Section kind="block">
-          <SectionHeader title="Pending Recommendations" />
+          <SectionHeader title="Pending evaluations" />
           <PersonList>
             {report.map((x) => (
               <PersonRow key={x.id} roomy href={`${BASE}/${x.id}/`} img={PHOTO[x.id]} name={x.n}
-                lines={[`${kindLabel(x)} · ${dayDate(x.day)}`]} />
+                badge={x.overdue ? <Badge>{overdueText(x.overdue)}</Badge> : undefined}
+                lines={[ivEmail(x), `${kindLabel(x)} · ${dayDate(x.day)}`]} />
             ))}
           </PersonList>
         </Section>
@@ -89,12 +96,12 @@ export function AgentInterviews() {
 function PastTable({ rows }: { rows: Iv[] }) {
   return (
     <Section kind="block">
-      <SectionHeader title="Past Interviews" />
+      <SectionHeader title="Past interviews" />
       {/* Read-only: a past interview opens no detail page (Maryam 16 Oct 2026). */}
       <Table rows={rows} rowKey={(x) => x.id} cols={[
         { key: "n", label: "Candidate", cell: (x) => x.n },
         { key: "d", label: "Interviewed", cell: (x) => dayDate(x.day) },
-        { key: "l", label: "Level", cell: (x) => (x.st === "report" ? "Recommendation pending" : x.level) },
+        { key: "l", label: "Level", cell: (x) => (x.st === "report" ? "Evaluation pending" : x.level) },
         { key: "f", label: "Follow-up", cell: (x) => (x.follow ?? "—") },
         { key: "p", label: "Depth", cell: (x) => (x.depth ?? "—") },
       ]} />
@@ -104,7 +111,7 @@ function PastTable({ rows }: { rows: Iv[] }) {
 
 /* ============================================================
    ONE INTERVIEW — upcoming (the call card + the brief), pending (the
-   recommendation), or done (the outcome). Phase 1 V.interview.
+   evaluation), or done (the outcome). Phase 1 V.interview.
    ============================================================ */
 export function AgentInterview({ id }: { id: string }) {
   const x = ivById(id);
@@ -114,14 +121,16 @@ export function AgentInterview({ id }: { id: string }) {
   return <Done x={x} />;
 }
 
+const overdueText = (n: number) => `Report ${n} day${n === 1 ? "" : "s"} overdue`;
+
 const STEPS = [
-  ["Review the Brief", "Take two minutes to review the candidate’s goals and assessment priorities."],
+  /* Step copy as supplied by Maryam (17 Dec 2026). */
+  ["Review the Candidate’s Information", "Take two minutes to review the candidate’s intent and experience."],
   ["Open the Room Early", "Join before the scheduled time. Recording starts when you both join, and the candidate is notified."],
-  ["Submit Your Recommendation", "Tal drafts a recommendation from the transcript. Review it and submit your recommendation. TALENTnext determines the final level after analysis."],
+  ["Submit Your Evaluation", "Tal drafts an evaluation from the transcript. Review it and submit your evaluation. TALENTnext determines the final level after analysis."],
 ] as const;
 
 function Upcoming({ x }: { x: Iv }) {
-  const [cancel, setCancel] = useState(false);
   const call = useAgentCall();
   const f = first(x.n);
   const level = x.kind === "First interview" ? levelLine(x) : (x.band ?? "").replace(", set ", " · Set ");
@@ -129,64 +138,34 @@ function Upcoming({ x }: { x: Iv }) {
     <Page>
       <PageHeader back={`${BASE}/`} title={x.n} desc={`${x.kind} · ${x.day} · ${x.time}`} />
       <AgentCall />
-      <DarkCard title={`Upcoming ${x.kind === "First interview" ? "First Interview" : "Re-Interview"}`} slot={<When>{dayDate(x.day)} · {x.time}</When>}>
-        <NextCall id={x.id} actions={
-          <>
-            <Button kind="onDark" icon="calendar" asIs>Add to Calendar</Button>
-            <Button kind="onDark" onClick={() => setCancel(true)}>Cancel Interview</Button>
-            <Button kind="accent" iconEnd="video" onClick={() => call.join(x.id)}>Join Call</Button>
-          </>
-        } />
+      <DarkCard title={`Upcoming ${x.kind === "First interview" ? "first interview" : "re-interview"}`} slot={<When>{dayDate(x.day)} · {x.time}</When>}>
+        {/* Join only (Maryam 17 Dec 2026): an agent cannot cancel a booked interview, and a booking
+            lands in their calendar on its own, so there is no Add to Calendar either. */}
+        <NextCall id={x.id} actions={<Button kind="accent" iconEnd="video" onClick={() => call.join(x.id)}>Join Call</Button>} />
       </DarkCard>
+      {/* Candidate intent: the answer the candidate picked at onboarding, then a divider
+          (Maryam 17 Dec 2026, was "Candidate brief" / "Their priorities, in their own words."). */}
       <Section>
-        <SectionHeader title="Candidate Brief" desc="Their priorities, in their own words." />
-        <Text role="body" as="p" className={s.briefSub}>What {f} Wants to Focus On</Text>
+        <SectionHeader title="Candidate intent" desc={ivIntent(x)} />
+      </Section>
+      <Section>
+        <SectionHeader title={`What ${f} wants to focus on`} />
         <KV rows={[
-          ["Current Level", level],
-          ["Assessment Areas", `${(x.asked ?? "").replace(", and ", " and ")}.`],
-          ["Booking Status", `Booked · ${(x.paid ?? "").replace("Paid at booking, ", "Paid at booking on ")}`],
-          ["Interview Fee", `$${ivFee(x)}`],
-          /* CUT (G8): "Cohort Leader Evaluation" and its 90-day summary sheet. */
+          ["Current level", level],
+          ["Assessment areas", `${(x.asked ?? "").replace(", and ", " and ")}.`],
+          ["Booked on", bookedOn(x)],
+          ["Interview fee", `$${ivFee(x)}`],
+          /* CUT (G8): "Cohort leader evaluation" and its 90-day summary sheet. */
         ]} />
       </Section>
-      <Section tint>
-        <Disclosure title="Before the Interview">
-          <Text role="desc">Three steps to prepare, then send your recommendation after the call.</Text>
+      {/* Open on arrival and on the page ground, no grey tint (Maryam 17 Dec 2026). */}
+      <Section>
+        <Disclosure title="Before the interview" open>
+          <Text role="desc">Three steps to prepare, then send your evaluation after the call.</Text>
           <HowItWorks steps={STEPS} />
         </Disclosure>
       </Section>
-      {cancel && <CancelSheet x={x} onClose={() => setCancel(false)} />}
     </Page>
-  );
-}
-
-/* Cancel with a reason (13.5). Within 24 hours it is a late cancellation. */
-function CancelSheet({ x, onClose }: { x: Iv; onClose: () => void }) {
-  const router = useRouter();
-  const [reason, setReason] = useState<string>();
-  const out = daysOut(x.day);
-  const when = out === 0 ? "Starts today" : out === 1 ? "Starts tomorrow" : `Starts in ${out} days`;
-  return (
-    <Modal label="Cancel this interview" onClose={onClose} footer={
-      <>
-        <Button kind="secondary" onClick={onClose}>Keep the Interview</Button>
-        <Button kind="danger" disabled={!reason} onClick={() => { onClose(); router.push(`${BASE}/`); }}>Cancel Interview</Button>
-      </>
-    }>
-      <Stack gap={5}>
-        <Text role="h3">Cancel this interview</Text>
-        <KV rows={[["Candidate", x.n], ["When", `${dayDate(x.day)} · ${x.time}`], ["Kind", x.kind], ["Starts", when]]} />
-        {out <= 1 && <Text role="body" as="p" className={s.warn}><b>This is less than 24 hours away.</b> Late cancellations are counted against you and are seen at your review.</Text>}
-        <Field label="Reason">
-          <Dropdown variant="form" placeholder="Choose a reason" value={reason} onChange={setReason}
-            options={CANCEL_REASONS.map((r) => ({ value: r, label: r }))} />
-        </Field>
-        <Field label={reason === "Other" ? "Anything else" : "Anything else (optional)"}>
-          <TextArea rows={3} placeholder="Only TalentNext sees this. The candidate is told the reason in general terms only." />
-        </Field>
-        <Text role="desc">{first(x.n)} is refunded in full and told straight away, and the slot reopens so someone else can take the time.</Text>
-      </Stack>
-    </Modal>
   );
 }
 
@@ -218,36 +197,42 @@ function Recommend({ x }: { x: Iv }) {
     <Page>
       <PageHeader back={`${BASE}/?tab=eval`} title={x.n} desc={`${x.kind} · ${x.day} · ${x.time}`} />
       <Section kind="block" noline>
-        <SectionHeader title="The Interview" />
+        <SectionHeader title="The interview" />
         <Stats>
           <Stat icon="calendar" label="Held" desc={`${dayDate(x.day)} · ${x.time}`} />
-          <Stat icon="time" label="Total Duration" desc="48 min" />
+          <Stat icon="time" label="Total duration" desc="48 min" />
           <Stat icon="document" label="Transcript" desc={<Link className={s.statLink} href={`${BASE}/${x.id}/transcript/`}>Ready<Icon name="arrowRight" /></Link>} />
-          <Stat icon="video" label="Recording" desc="Ready for recommendation" />
+          {/* An overdue report swaps the Recording cell for "Due", in red, the chip's own words (Maryam 17 Dec 2026). */}
+          {x.overdue
+            ? <Stat icon="time" label="Due" desc={<span className={s.overdue}>{overdueText(x.overdue)}</span>} />
+            : <Stat icon="video" label="Recording" desc="Ready for evaluation" />}
         </Stats>
       </Section>
       <Section>
         <SectionHeader title="Interview recording" />
-        <Link href={`${BASE}/${x.id}/transcript/`} className={s.rec}>
-          <span className={s.recThumb} />
-          <span className={s.recB}>
-            <Text role="body" as="span">Interview with {x.n}.mp4</Text>
-            <Text role="desc" as="span">Video recording · 48:00</Text>
-          </span>
-          <span className={s.recOpen}><Icon name="play" /></span>
-        </Link>
+        <RecCard cand={x.n} />
       </Section>
       <Section>
-        <SectionHeader title="Tal’s Recommendation" />
+        <SectionHeader title="Tal’s evaluation" />
         <div className={s.talEval}>
           <Rich html={x.talEval ?? ""} />
-          {x.talType && <Text role="desc" as="p">Tal identifies {f} as a <b>{x.talType}</b>.</Text>}
+          {x.talType && <Text role="desc" as="p">Tal identifies the candidate as <b>{x.talType}</b>.</Text>}
+          {x.talParts && (
+            <div className={s.talParts}>
+              {[`What earns ${(x.talLevel ?? "").split(" ")[0]}`, "What holds it below the next level", "Ask in the room"].map((h, i) => (
+                <div key={h} className={s.talPart}>
+                  <Text role="h4" as="h3">{h}</Text>
+                  <Text role="desc" as="p">{x.talParts![i]}</Text>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </Section>
       <Section>
-        <SectionHeader title="Your Recommendation" />
+        <SectionHeader title="Your evaluation" />
         <div className={s.evalForm}>
-          <Text role="compact" as="p" className={s.evalLede}>Tal suggests <b>{x.talLevel}</b> based on the transcript. Select the level you would recommend for {f} across the 15 rungs and the TALENT letters that best describe {pr}. TALENTnext will determine {pos} final level after analysis.</Text>
+          <Text role="compact" as="p" className={s.evalLede}>Tal suggests <b>{x.talLevel}</b> based on the transcript. Select the level you would give {f} across the 15 rungs and the TALENT letters that best describe {pr}. TALENTnext will determine {pos} final level after analysis.</Text>
           <div>
             <Text role="label" as="span" strong ink="primary" className={s.lbl}>Your suggested level</Text>
             <div className={s.ladder} role="radiogroup" aria-label="Your suggested level">
@@ -264,7 +249,7 @@ function Recommend({ x }: { x: Iv }) {
             )}
           </div>
           <div>
-            <Text role="label" as="span" strong ink="primary" className={s.lbl}>TALENT Letters</Text>
+            <Text role="label" as="span" strong ink="primary" className={s.lbl}>TALENT letters</Text>
             <div className={s.ltrs}>
               {TALENT.map((t) => (
                 <button key={t.k} type="button" aria-pressed={letters.includes(t.k)}
@@ -275,28 +260,28 @@ function Recommend({ x }: { x: Iv }) {
               ))}
             </div>
           </div>
-          <Field label="Why This Level?"><TextArea rows={3} defaultValue={x.seedWhy} /></Field>
+          <Field label="Why this level?"><TextArea rows={3} defaultValue={x.seedWhy} /></Field>
           {diff !== 0 && <Field label={`Why not ${x.talLevel}`}><TextArea rows={3} /></Field>}
           <Field label="Strengths"><TextArea rows={3} defaultValue={x.seedStrength} /></Field>
-          <Field label="Growth Areas"><TextArea rows={3} defaultValue={x.seedGrowth} /></Field>
+          <Field label="Growth areas"><TextArea rows={3} defaultValue={x.seedGrowth} /></Field>
           <Field label={`Additional Notes About ${f} (Optional)`}><TextArea rows={3} /></Field>
         </div>
       </Section>
       {/* The action row is a block: no divider above it (Maryam 16 Oct 2026). */}
       <Section kind="block" noline>
         <Stack row gap={3}>
-          <Button kind="ghost" onClick={() => setConfirm("draft")}>Save Draft</Button>
-          <Button kind="primary" onClick={() => setConfirm("send")}>Send Recommendation</Button>
+          <Button kind="secondary" onClick={() => setConfirm("draft")}>Save Draft</Button>
+          <Button kind="primary" onClick={() => setConfirm("send")}>Send Evaluation</Button>
         </Stack>
       </Section>
       {confirm === "send" && (
-        <Confirm icon="send" title="Send this recommendation?" ok="Send Recommendation"
+        <Confirm icon="send" title="Send this evaluation?" ok="Send Evaluation"
           desc="Your proposed level and TALENT letters go to a reviewer, who has 24 hours to approve them. You cannot change them after sending."
           onCancel={() => setConfirm(null)} onOk={() => { setConfirm(null); router.push(`${BASE}/`); }} />
       )}
       {confirm === "draft" && (
         <Confirm icon="checkOutline" title="Draft saved" ok="Done"
-          desc="Your evaluation is saved and visible only to you. The interview stays in Pending Recommendations until you send it."
+          desc="Your evaluation is saved and visible only to you. The interview stays in Pending Evaluations until you send it."
           onCancel={() => setConfirm(null)} onOk={() => setConfirm(null)} />
       )}
     </Page>
@@ -316,7 +301,7 @@ function Done({ x }: { x: Iv }) {
       </Section>
       <Section>
         <SectionHeader title="The recording" desc={`Confirmed ${x.signed} · ${x.level}`}
-          actions={<Button kind="ghost" size="sm" href={`${BASE}/${x.id}/transcript/`}>Transcript</Button>} />
+          actions={<Button kind="secondary" size="sm" href={`${BASE}/${x.id}/transcript/`}>Transcript</Button>} />
         <Text role="body" as="p" ink="secondary">{x.n}&apos;s level was set by TalentNext at {x.level} from the transcript. You ran the interview and confirmed the recording; the level decision was not yours to make.</Text>
       </Section>
       <Section>
@@ -342,7 +327,7 @@ export function AgentTranscript({ id }: { id: string }) {
     (f === "all" || (f === "scene" ? scene : tag === f)) && (!q || text.toLowerCase().includes(q.toLowerCase())));
   return (
     <Page>
-      <PageHeader back={`${BASE}/${x.id}/`} title="Interview Transcript" desc={`${x.n} · ${dayDate(x.day)} · ${x.time}`} />
+      <PageHeader back={`${BASE}/${x.id}/`} title="Interview transcript" desc={`${x.n} · ${dayDate(x.day)} · ${x.time}`} />
       <Section>
         <label className={s.txSrch}>
           <Icon name="search" />

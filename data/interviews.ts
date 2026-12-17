@@ -8,7 +8,7 @@ import { COMMISSION_PCT, priceFor, type TrackFees, type TrackKey } from "./fees"
 /* `fees` is the agent's fee per track (paid to them in full); `price` is what THIS candidate
    pays: the fee for their track with TalentNext's commission in (data/fees.ts, 26 Oct 2026). */
 export type Agent = {
-  key: string; name: string; img: string; rating: number; range: string; ivs: number;
+  key: string; name: string; email: string; img: string; rating: number; range: string; ivs: number;
   slot: string; fees: TrackFees; price: number; yrs: string; tags: string[]; recommended?: boolean;
 };
 
@@ -19,13 +19,17 @@ export const candPrice = (fees: TrackFees) => priceFor(fees[CAND_TRACK], COMMISS
 /* Phase 1 AGENTS (data.js:629-660). Camila's photo is Phase 1's CALL_ART.faceW. The per-track
    fees are AUTHORED PLACEHOLDER; each Explorer fee keeps the price the candidate saw before,
    except Owen, now $110 to match his own portal (data/agent.ts). */
+/* The agent's EMAIL is shown to a candidate in place of a rating (Maryam 17 Dec 2026: no agent
+   rating anywhere a candidate looks). Full, realistic addresses for the UI (Maryam 17 Dec 2026), AUTHORED PLACEHOLDER. */
+/* Samuel and Hana list NO expertise (Maryam 17 Dec 2026): an agent may leave it empty, and the
+   list shows a hyphen in its place. */
 const ROWS: Omit<Agent, "price">[] = [
-  { key: "priya", name: "Priya Nair", img: PEOPLE.priya.img, rating: 4.8, range: "E1–E3", ivs: 210, slot: "Thu, Aug 20 · 6:30 PM", fees: { explorer: 76, builder: 96, trailblazer: 116 }, yrs: "3", tags: ["Leadership", "Strategy", "Communication", "Operations"], recommended: true },
-  { key: "owen", name: "Owen Clarke", img: PEOPLE.owen.img, rating: 4.6, range: "E2–B1", ivs: 164, slot: "Fri, Aug 21 · 5:00 PM", fees: { explorer: 88, builder: 100, trailblazer: 120 }, yrs: "2.5", tags: ["Technical", "Problem Solving", "Systems", "Retail Operations"] },
-  { key: "lena", name: "Lena Fischer", img: PEOPLE.lena.img, rating: 4.5, range: "E1–E4", ivs: 98, slot: "Mon, Aug 24 · 7:00 PM", fees: { explorer: 64, builder: 80, trailblazer: 96 }, yrs: "4", tags: ["Product", "Communication", "Leadership", "Engineering Management"] },
-  { key: "samuel", name: "Samuel Adeyemi", img: PEOPLE.samuel.img, rating: 4.4, range: "E3–B2", ivs: 143, slot: "Wed, Sep 2 · 6:00 PM", fees: { explorer: 72, builder: 88, trailblazer: 104 }, yrs: "2", tags: ["Data", "Analytics", "Problem Solving", "Reporting", "Forecasting"] },
-  { key: "hana", name: "Hana Kim", img: "/images/people/av-hana.jpg", rating: 4.3, range: "B1–B4", ivs: 121, slot: "Thu, Sep 3 · 5:30 PM", fees: { explorer: 88, builder: 104, trailblazer: 120 }, yrs: "3", tags: ["UX Research", "Design", "Strategy", "Research Ops"] },
-  { key: "camila", name: "Camila Rocha", img: "/images/people/call-art-facew.webp", rating: 4.7, range: "E4–B1", ivs: 176, slot: "Tue, Aug 25 · 5:30 PM", fees: { explorer: 80, builder: 96, trailblazer: 112 }, yrs: "3", tags: ["Product", "Growth", "Communication", "Go-to-Market"] },
+  { key: "priya", name: "Priya Nair", email: "priya.nair@northbridgeleadership.com", img: PEOPLE.priya.img, rating: 4.8, range: "E1–E3", ivs: 210, slot: "Thu, Aug 20 · 6:30 PM", fees: { explorer: 76, builder: 96, trailblazer: 116 }, yrs: "3", tags: ["Leadership", "Strategy", "Communication", "Operations"], recommended: true },
+  { key: "owen", name: "Owen Clarke", email: "owen.clarke@fieldstoneadvisory.com", img: PEOPLE.owen.img, rating: 4.6, range: "E2–B1", ivs: 164, slot: "Fri, Aug 21 · 5:00 PM", fees: { explorer: 88, builder: 100, trailblazer: 120 }, yrs: "2.5", tags: ["Technical", "Problem Solving", "Systems", "Retail Operations"] },
+  { key: "lena", name: "Lena Fischer", email: "lena.fischer@brightpathconsulting.com", img: PEOPLE.lena.img, rating: 4.5, range: "E1–E4", ivs: 98, slot: "Mon, Aug 24 · 7:00 PM", fees: { explorer: 64, builder: 80, trailblazer: 96 }, yrs: "4", tags: ["Product", "Communication", "Leadership", "Engineering Management"] },
+  { key: "samuel", name: "Samuel Adeyemi", email: "samuel.adeyemi@clearviewanalytics.com", img: PEOPLE.samuel.img, rating: 4.4, range: "E3–B2", ivs: 143, slot: "Wed, Sep 2 · 6:00 PM", fees: { explorer: 72, builder: 88, trailblazer: 104 }, yrs: "2", tags: [] },
+  { key: "hana", name: "Hana Kim", email: "hana.kim@designforwardstudio.com", img: "/images/people/av-hana.jpg", rating: 4.3, range: "B1–B4", ivs: 121, slot: "Thu, Sep 3 · 5:30 PM", fees: { explorer: 88, builder: 104, trailblazer: 120 }, yrs: "3", tags: [] },
+  { key: "camila", name: "Camila Rocha", email: "camila.rocha@growthlinepartners.com", img: "/images/people/call-art-facew.webp", rating: 4.7, range: "E4–B1", ivs: 176, slot: "Tue, Aug 25 · 5:30 PM", fees: { explorer: 80, builder: 96, trailblazer: 112 }, yrs: "3", tags: ["Product", "Growth", "Communication", "Go-to-Market"] },
 ];
 export const AGENTS: Agent[] = ROWS.map((a) => ({ ...a, price: candPrice(a.fees) }));
 export const agentByKey = (k: string) => AGENTS.find((a) => a.key === k) ?? AGENTS[0];
@@ -34,7 +38,7 @@ export const agentByKey = (k: string) => AGENTS.find((a) => a.key === k) ?? AGEN
    THE AGENT'S PUBLIC PROFILE, as a candidate reads it before booking (Maryam 10 Nov 2026).
    It is what the agent's own Public Profile tab says candidates see: About, specialities,
    industries, the goals they work with, plus candidates' reviews. NEVER here: earnings,
-   payouts, commission, the agent's own fee split, the Agent Score, email, other candidates'
+   payouts, commission, the agent's own fee split, the Agent Score, a RATING, other candidates'
    names, recommendations or interview records (the Super Admin's detail page only).
    Owen's About, industries and goals are his own (data/agent.ts PUB); the other five and
    every review are AUTHORED PLACEHOLDER (Phase 1 §74), reviews anonymised to track + month.
@@ -102,12 +106,12 @@ export const isReinterview = (stage: string) => stage === "day90";
 /* The "Fee · First interview free" fact is gone with the wording (26 Oct 2026); the facts
    grid is auto-fit, so three cells fill the row. */
 export const HOW_IT_WORKS = {
-  facts: [["Duration", "45 minutes"], ["Format", "Recorded video call"], ["Your Report", "Within 24 hours"]] as const,
+  facts: [["Duration", "45 minutes"], ["Format", "Recorded video call"], ["Your report", "Within 48 hours"]] as const,
   steps: [
-    ["Choose Your Agent", "Browse available agents and choose your preferred interview slot."],
-    ["Complete Your Interview", "Join a 45-minute video call to discuss real-life situations based on your answers. No preparation or passing score required."],
-    ["Get Your Level", "Within 24 hours, your interview is evaluated to determine your level, strengths, and growth areas."],
-    ["Access Your Report", "Your report stays in your account, and you control who can access it. Your confirmed level determines which course you can enroll in."],
+    ["Choose your agent", "Browse available agents and choose your preferred interview slot."],
+    ["Complete your interview", "Join a 45-minute video call to discuss real-life situations based on your answers. No preparation or passing score required."],
+    ["Get your level", "Within 48 hours, your interview is evaluated to determine your level, strengths, and growth areas."],
+    ["Access your report", "Your report stays in your account, and you control who can access it. Your confirmed level determines which course you can enroll in."],
   ] as const,
 };
 

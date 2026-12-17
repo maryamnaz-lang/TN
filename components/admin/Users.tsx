@@ -1,4 +1,5 @@
 "use client";
+import { Tooltip } from "../ui/Tooltip";
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Page, PageHeader, Section, Stack, Text } from "../primitives";
@@ -116,7 +117,7 @@ export function AdminUsers() {
       <PageHeader title="All users" desc="Everyone with an account on the platform. Pick a role to filter by what matters for it. A row opens the full record."
         actions={
           <Stack row gap={3}>
-            <Button kind="ghost" size="sm" icon="download" href="/admin/users/import/">Bulk Import</Button>
+            <Button kind="ghost" size="sm" icon="download" href="/admin/users/import/">Bulk import</Button>
             <Button kind="ghost" size="sm" icon="download" onClick={() => toast(rows.length ? `Exporting ${rows.length} row${rows.length === 1 ? "" : "s"}. A download link will reach your notifications, valid 7 days.` : "Nothing to export in this filter", rows.length ? "ok" : "warn")}>Export</Button>
             <Button kind="primary" size="sm" icon="add" onClick={() => setSheet({ k: "adduser" })}>Invite User</Button>
           </Stack>
@@ -193,7 +194,7 @@ export function UserSheets({ sheet, close, sel = [], clearSel }: { sheet: SheetK
     case "deactext": case "deactivate":
       return u ? <Reason title={`Deactivate ${u.name}`} ok="Deactivate" danger close={close} reasons={DEACT_REASONS}
         ph={sheet.k === "deactext" ? "Type the reason. Internal only." : "Type the reason. Internal only, they never see it."}
-        help={sheet.k === "deactivate" ? "They are signed out immediately and can’t sign in again. The record, role and history stay intact so the account can be reactivated later." : undefined}
+        help={sheet.k === "deactivate" ? "They are logged out immediately and can’t log in again. The record, role and history stay intact so the account can be reactivated later." : undefined}
         onOk={() => commit(() => { u.status = "inactive"; u.deactivatedOn = mdy(new Date()); }, `${u.name} deactivated`)} /> : null;
     case "reactext": case "reactivate":
       return u ? <Reason title={`Reactivate ${u.name}`} ok="Reactivate" close={close} ph="Why access is being restored. Internal only."
@@ -388,7 +389,7 @@ function MarkAgent({ u, close }: { u: U; close: () => void }) {
 /* Candidate joins the invitable roles (Maryam, 4 Nov 2026). The invite emails a link to the
    preliminary quiz; the candidate takes it and signs up from there, so nothing more is asked here.
    Picking it draws no block of its own; the confirmation toast names the quiz link (Maryam, 4 Nov 2026). */
-const ROLE_OPTS = [{ value: "candidate", label: "Candidate" }, { value: "agent", label: "Talent Agent" }, ...INTERNAL_ROLES.map(opt)];
+const ROLE_OPTS = [{ value: "candidate", label: "Candidate" }, { value: "agent", label: "Talent agent" }, ...INTERNAL_ROLES.map(opt)];
 const NOT_STAFF = ["agent", "candidate"];
 /* One picked role's fields, in a block of their own: a white panel inside a hairline,
    its heading at the top (Maryam 26 Oct 2026: a divider alone "is looking very confusing"). */
@@ -399,9 +400,11 @@ function RoleBlock({ title, onRemove, children }: { title: string; onRemove: () 
     <section className={s.roleBlock}>
       <div className={s.roleBlockH}>
         <Text role="sec" as="h3">{title}</Text>
-        <button type="button" className={s.roleBlockX} onClick={onRemove} aria-label={`Remove ${title}`} title={`Remove ${title}`}>
-          <Icon name="delete" />
-        </button>
+        <Tooltip tip={`Remove ${title}`}>
+          <button type="button" className={s.roleBlockX} onClick={onRemove} aria-label={`Remove ${title}`}>
+            <Icon name="delete" />
+          </button>
+        </Tooltip>
       </div>
       <Stack gap={6}>{children}</Stack>
     </section>
@@ -445,7 +448,7 @@ function AddUser({ close }: { close: () => void }) {
           <MultiDropdown value={roles} onChange={setRoles} options={ROLE_OPTS} placeholder="Select roles" />
         </Field>
         {agent && (
-          <RoleBlock title="Talent Agent" onRemove={() => setRoles((r) => r.filter((k) => k !== "agent"))}>
+          <RoleBlock title="Talent agent" onRemove={() => setRoles((r) => r.filter((k) => k !== "agent"))}>
             <FeeFields fees={fees} com={v.com} setFees={setFees} onCom={(x) => setV((y) => ({ ...y, com: x }))} />
             <AgentProfileFields p={prof} onChange={setProf} />
           </RoleBlock>

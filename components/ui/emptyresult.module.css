@@ -1,0 +1,3 @@
+/* Phase 0 admin .empty, moved here as the shared list empty state (Maryam 17 Dec 2026). */
+.empty { display: flex; flex-direction: column; align-items: center; gap: var(--s02); padding: var(--s10) var(--s05); text-align: center; }
+.empty > svg { width: var(--s07); height: var(--s07); color: var(--text-secondary); margin-bottom: var(--s03); }

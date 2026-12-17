@@ -36,7 +36,9 @@
 .step.on .stepMk, .step.on .stepSt { color: var(--state-on); }
 @container page (min-width: 600px) {
   .steps { flex-direction: row; }
-  .step { flex: 1 1 0; display: flex; flex-direction: column; gap: var(--s04); }
+  /* Each step keeps the width it had in the FOUR-step row (a quarter of the row), so with two
+     steps the line does not stretch across the page (Maryam 17 Dec 2026). */
+  .step { flex: 0 1 25%; display: flex; flex-direction: column; gap: var(--s04); }
   .step:last-child { flex: 0 1 auto; }
   .stepTop { flex-direction: row; }
   /* The line stops 24 short of the next mark, not flush against it (Maryam 16 Oct 2026: 32, then 8 longer). */
@@ -50,6 +52,7 @@
 @container page (min-width: 780px) { .steps { max-width: var(--jrn-max); } }
 
 
+
 /* ---- A face on the black card ---- */
 .face { border-radius: var(--radius-pill); object-fit: cover; flex: none; }
 .verified { color: var(--state-done); width: var(--icon-rail); height: var(--icon-rail); flex: none; }
@@ -60,8 +63,23 @@
 .recL { display: grid; grid-template-columns: var(--avatar-rec) minmax(0, 1fr); gap: var(--s05); align-items: center; min-width: 0; flex: 1 1 calc(var(--s12) * 4); }
 .recL .face { width: var(--avatar-rec); height: var(--avatar-rec); }
 .recB { display: flex; flex-direction: column; gap: var(--s03); min-width: 0; }
+/* ON A PHONE THE FACE SITS BESIDE THE NAME, SMALL (Maryam 17 Dec 2026, reversing the 16 Dec port of
+   Phase 1's 220px stacked photo, which filled the whole first screen of the phone). The face, 64px,
+   spans the name and rating rows; the reason and the call length run the full card width below. */
+@container page (max-width: 599.98px) {
+  .recL { grid-template-columns: var(--avatar-rec-s) minmax(0, 1fr); gap: var(--s03) var(--s04); align-items: start; flex-basis: 100%; }
+  .recL > a:first-child { grid-row: 1 / span 2; align-self: center; }
+  .recL .face { width: var(--avatar-rec-s); height: var(--avatar-rec-s); }
+  .recB { display: contents; }
+  .recB > :nth-child(1) { grid-column: 2; align-self: end; }
+  .recB > :nth-child(2) { grid-column: 2; align-self: start; }
+  .recB > :nth-child(n + 3) { grid-column: 1 / -1; }
+  .recB > :nth-child(3) { margin-top: var(--s03); }
+}
 .rating { display: flex; align-items: center; gap: var(--s02); color: var(--on-dark-2); }
 .rating svg { width: var(--s05); height: var(--s05); color: var(--star); }
+.email { display: flex; align-items: center; gap: var(--s02); color: var(--on-dark-2); }
+.email svg { width: var(--s05); height: var(--s05); flex: none; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s02) var(--rec-meta-gap); color: var(--on-dark-2); }
 .meta > span { display: flex; align-items: center; gap: var(--rec-meta-ic-gap); }
 .meta svg { width: var(--s05); height: var(--s05); }
@@ -88,5 +106,26 @@
 .eoFB { display: flex; flex-direction: column; gap: var(--s02); }
 .eoV { font-size: var(--t-compact-size); line-height: var(--t-compact-lh); letter-spacing: var(--t-compact-ls); color: var(--on-dark-2); }
 .acc { color: var(--accent-on-dark); font-weight: var(--t-w-strong); }
+/* Two across, the third fact (Rating) takes its own full row, so "4.5 · 339 reviews" reads on one
+   line instead of wrapping in half a card (Maryam 17 Dec 2026). */
+@container app (max-width: 899.98px) { .eoF + .eoF + .eoF { grid-column: 1 / -1; } }
+.eoV { white-space: nowrap; }
 .cta { grid-column: 1 / -1; justify-self: end; align-self: end; }
 @container app (min-width: 1300px) { .eoHasCta .cta { grid-column: auto; } }
+
+/* The course card's head button spans the card on a phone, as Phase 1's .eo .aih-a
+   does below 900 (Phase 0 audit 16 Dec 2026). Only a filled button: a quiet "View Other
+   Courses" keeps its place at the end of the heading row. */
+/* On a phone the quiet head link (View Other Courses) drops under the title at the left edge
+   and the card's CTA (View Course) spans the card, as on the recommendation card
+   (Maryam 17 Dec 2026). */
+@container page (max-width: 599.98px) {
+  .eoHdA { margin-left: 0; }
+  .eoHdA > :not([data-kind="accent"]) { padding-left: 0; }
+  .cta { justify-self: stretch; }
+  .cta > * { width: 100%; justify-content: center; }
+}
+@container app (max-width: 899.98px) {
+  .eoHdA:has(> [data-kind="accent"]) { margin-left: 0; flex-basis: 100%; }
+  .eoHdA > [data-kind="accent"] { flex: 1 1 0; justify-content: center; }
+}

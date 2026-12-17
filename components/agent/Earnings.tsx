@@ -24,7 +24,7 @@ const tone = (r: PayRow): "green" | "warn" | "plain" => (r.st === "green" ? "gre
 function EarningReceipt({ r, onClose }: { r: PayRow; onClose: () => void }) {
   const fee = payFee(r.n), price = priceFor(fee, A.commission), kind = ivByName(r.n)?.kind ?? "Interview";
   return (
-    <Receipt title="Interview Receipt" onClose={onClose}
+    <Receipt title="Interview receipt" onClose={onClose}
       rows={[
         ["Interview", `${kind} · ${r.n}`],
         ["Interview on", r.d],
@@ -50,7 +50,7 @@ export function AgentEarnings() {
         {/* No held funds or awaiting payments for now (Maryam 10 Nov 2026): the "Held for you" figure and the
             "What's holding up your pay" section are gone. */}
         <Stats cols={3}>
-          <Stat icon="wallet" label="Earned" value={`$${A.earned}`} desc="paid to your account" />
+          <Stat icon="wallet" label="Earned" value={`$${A.earned}`} desc="Paid to your account" />
           <Stat icon="video" label="Interviews" value={String(A.month)} desc={`${A.ivs} in total`} />
           {/* Per-track fees (26 Oct 2026): the range, set by the candidate's level. */}
           <Stat icon="creditCard" label="Each" value={FEE_SPAN} desc="Your fee by level, paid in full" />
@@ -100,11 +100,10 @@ export function AgentStanding() {
   return (
     <Page>
       {/* There is no Agent Score (Maryam 10 Nov 2026): the agent stands on their candidates' rating. */}
-      <PageHeader title="Standing" desc="Your rating, your rank among listed agents and your reliability." />
+      {/* No rating on the agent portal (Maryam 17 Dec 2026): Standing is rank, interviews and reliability. */}
+      <PageHeader title="Standing" desc="Your rank among listed agents and your reliability." />
       <Section kind="block">
-        <Stats>
-          <Stat icon="starOutline" label="Rating" desc="Out of 5"
-            value={<span className={s.score}>{A.rating}<Icon name="star" className={s.star} /></span>} />
+        <Stats cols={3}>
           <Stat icon="trophy" label="Your rank" value={`#${A.rank}`} of={`of ${A.pool}`} desc={`Top ${top}%`} />
           <Stat icon="video" label="Interviews held" value={String(A.ivsQ)} desc="This quarter" />
           <Stat icon="close" label="Cancellations" value={String(A.cancels)}
@@ -112,10 +111,9 @@ export function AgentStanding() {
         </Stats>
       </Section>
       <Section>
-        <SectionHeader title="How your rating works" />
+        <SectionHeader title="How your standing works" />
         <Text role="desc" as="p">
-          Your rating is the average of the stars candidates give you after an interview. Candidates browse agents in
-          rating order, and your rank is refreshed every week. Cancellations are counted here but do not change your rating.
+          Your rank among listed agents is refreshed every week. Interviews held and cancellations are counted for the current quarter.
         </Text>
       </Section>
     </Page>

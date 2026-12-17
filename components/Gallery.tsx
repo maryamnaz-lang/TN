@@ -41,19 +41,19 @@ export function Gallery() {
 
   return (
     <Page>
-      <PageHeader title="Component Gallery" desc="Every shared Phase 0 component, live, on the page primitives."
+      <PageHeader title="Component gallery" desc="Every shared Phase 0 component, live, on the page primitives."
         actions={<Button kind="primary" icon="add" onClick={() => setSlider(true)}>Open Slider</Button>} />
 
       <Section kind="block" bare>
         <Stats>
           <Stat icon="book" label="Chapters done" value="5" of="of 13" desc="38%" />
-          <Stat icon="chart" label="Assessment average" value="82%" desc="course average 79%" />
+          <Stat icon="chart" label="Assessment average" value="82%" desc="Course average 79%" />
           <Stat icon="time" label="Time invested" value="4h 20m" desc="52 min per chapter" />
-          <Stat icon="flag" label="Tasks on time" value="4" of="of 5" desc="one overdue" />
+          <Stat icon="flag" label="Tasks on time" value="4" of="of 5" desc="One overdue" />
         </Stats>
       </Section>
 
-      <DarkCard title="Your Next Step: Interview" tal slot={<Button kind="onDark" go>View All Agents</Button>}>
+      <DarkCard title="Your next step: interview" tal slot={<Button kind="onDark" go>View All Agents</Button>}>
         <Text role="body">Priya’s expertise in architecture aligns well with your system design assessment.</Text>
         <DarkCardActions><Button kind="accent" go>Book a Call With Priya</Button></DarkCardActions>
       </DarkCard>
@@ -62,9 +62,9 @@ export function Gallery() {
         <SectionHeader title="Profile facts" desc="Label over value, any count; two rows of four at desktop." />
         <Facts>
           <Fact icon="user" label="Current role" value="Operations coordinator" />
-          <Fact icon="skill" label="Industry" value="Retail" />
+          <Fact icon="factory" label="Industry" value="Retail" />
           <Fact icon="time" label="Years working" value="3 to 7" />
-          <Fact icon="flag" label="Aspiration" value="Develop in my current role" />
+          <Fact icon="target" label="Aspiration" value="Develop in my current role" />
         </Facts>
       </Section>
 
@@ -121,7 +121,7 @@ export function Gallery() {
         <Form>
           <Field label="Role" required>
             <Dropdown variant="form" placeholder="Choose a role" value={role} onChange={setRole} options={[
-              { value: "agent", label: "Talent Agent" }, { value: "reviewer", label: "Reviewer" }, { value: "admin", label: "Admin" },
+              { value: "agent", label: "Talent agent" }, { value: "reviewer", label: "Reviewer" }, { value: "admin", label: "Admin" },
             ]} />
           </Field>
           <FormRow>

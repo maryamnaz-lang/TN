@@ -74,3 +74,15 @@ img { display: block; max-width: 100%; }
 [data-portal="admin"] .ph-desc, [data-portal="admin"] .sh-desc,
 [data-portal="agent"] .ph-desc, [data-portal="agent"] .sh-desc { line-height: var(--t-body-lh); }
 [data-portal="candidate"] .ph-desc { line-height: var(--t-compact-lh); }
+
+/* NO AUTOFILL TINT (Maryam 17 Dec 2026): a value picked from the browser's suggestion list just
+   fills the field — no blue/yellow ground, every field on every portal. Chrome paints that ground
+   with !important and no box-shadow trick fits a transparent underlined field, so the ground's
+   transition is held off indefinitely and the text keeps our ink. */
+input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus,
+textarea:-webkit-autofill, select:-webkit-autofill {
+  -webkit-text-fill-color: var(--text-primary);
+  caret-color: var(--text-primary);
+  transition: background-color 9999999s ease-in-out 0s;
+}
+input:autofill { background-color: transparent; }

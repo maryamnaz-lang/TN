@@ -21,6 +21,7 @@ import {
   priceFor, commissionFor, COMMISSION_PCT,
 } from "@/data/admin";
 import s from "./admin.module.css";
+import { EmptyResult } from "../ui/EmptyResult";
 import t from "../candidate/interviews.module.css";
 import pr from "../candidate/profile.module.css";
 
@@ -32,7 +33,7 @@ import pr from "../candidate/profile.module.css";
    ============================================================ */
 const St = ({ v }: { v: [Tone, string] | null }) => (v ? <Status tone={v[0]}>{v[1]}</Status> : <>—</>);
 const overdue = (word: string, days: number) => <Status tone="red">{`${word} ${days} day${days === 1 ? "" : "s"} overdue`}</Status>;
-const reportDue = (b: any) => bkStage(b) !== "held" ? "—" : b.overdue ? overdue("Recommendation", b.overdueDays) : "Within 24h";
+const reportDue = (b: any) => bkStage(b) !== "held" ? "—" : b.overdue ? overdue("Evaluation", b.overdueDays) : "Within 24h";
 const approvalDue = (b: any) => bkStage(b) !== "await" ? "—" : b.apprOverdue ? overdue("Approval", b.apprOverdueDays) : "Within 24h";
 const twoLine = (a: string, b: string) => <span className={s.two}><span>{a}</span><Text role="caption" as="span">{b}</Text></span>;
 const inRange = (d: string, from: string, to: string) => (!from || d >= from) && (!to || d <= to);
@@ -75,7 +76,7 @@ export function AdminInterviews() {
             { key: "s", label: "Stage", cell: (b) => <St v={bkStageTone(b)} /> },
             { key: "f", label: "Fee", cell: (b) => (bkFirst(b) || !b.fee ? "Free" : money(b.fee)) },
             { key: "p", label: "Payout state", cell: (b) => <St v={bkEscrow(b.escrow)} /> },
-            { key: "r", label: "Recommendation due", cell: reportDue },
+            { key: "r", label: "Evaluation due", cell: reportDue },
             { key: "ap", label: "Approval due", cell: approvalDue },
           ]} actions={(b) => [{ icon: "view", label: "View", onClick: () => router.push(`/admin/interviews/all/${b.id}/`) }]} />
         ) : <Empty title="No interviews match" q={q} />}
@@ -85,7 +86,7 @@ export function AdminInterviews() {
 }
 const exportToast = (n: number) => toast(n ? `Exporting ${n} row${n === 1 ? "" : "s"}. A download link will reach your notifications, valid 7 days.` : "Nothing to export in this filter", n ? "ok" : "warn");
 function Empty({ title, q }: { title: string; q?: string }) {
-  return <div className={s.empty}><Icon name="video" /><Text role="h4" as="span">{title}</Text><Text role="desc" as="span">{q ? `Nothing matches “${q}” in this filter.` : "Nothing in this filter yet."}</Text></div>;
+  return <EmptyResult icon="video" title={title} desc={q ? `Nothing matches “${q}” in this filter.` : "Nothing in this filter yet."} />;
 }
 
 /* ---------------- One booking ---------------- */
@@ -112,10 +113,10 @@ export function AdminBooking({ id }: { id: string }) {
   const tr = b.transcript === "Ready" ? "green" : b.transcript === "Failed" ? "red" : "warn";
   const consent = scenesConsent(b);
   const report: ReactNodeLike =
-    st === "held" ? <KV rows={[["Recommendation", b.overdue ? overdue("Recommendation", b.overdueDays) : "Outstanding, due within 24h of the interview"]]} />
-    : st === "await" ? <KV rows={[["Recommendation", `Sent ${b.filed || "—"}`], ["Approval", b.apprOverdue ? overdue("Approval", b.apprOverdueDays) : "Awaiting a reviewer, within 24h"]]} />
-    : st === "reported" ? <KV rows={[["Recommendation", `Sent ${b.filed || b.date || "—"}`], ["Level", <Status key="l" tone="green">Settled and live on the record</Status>]]} />
-    : st === "nothld" ? <Text role="desc" as="p">No interview took place, so no recommendation is due.</Text>
+    st === "held" ? <KV rows={[["Evaluation", b.overdue ? overdue("Evaluation", b.overdueDays) : "Outstanding, due within 24h of the interview"]]} />
+    : st === "await" ? <KV rows={[["Evaluation", `Sent ${b.filed || "—"}`], ["Approval", b.apprOverdue ? overdue("Approval", b.apprOverdueDays) : "Awaiting a reviewer, within 24h"]]} />
+    : st === "reported" ? <KV rows={[["Evaluation", `Sent ${b.filed || b.date || "—"}`], ["Level", <Status key="l" tone="green">Settled and live on the record</Status>]]} />
+    : st === "nothld" ? <Text role="desc" as="p">No interview took place, so no evaluation is due.</Text>
     : <Text role="desc" as="p">This booking is resolved and needs nothing further.</Text>;
   const menu = b.recExists && !b.recDeleted ? <RowMenu items={[{ icon: "play", label: "Open recording", onClick: () => router.push(`/admin/interviews/recordings/${b.id}/`) }]} /> : null;
   return (
@@ -140,7 +141,7 @@ export function AdminBooking({ id }: { id: string }) {
             ]} />}
       </Section>
       <Section>
-        <SectionHeader title="Recommendation" />
+        <SectionHeader title="Evaluation" />
         {report}
       </Section>
       <Section>
@@ -187,7 +188,7 @@ export function AdminRecordings() {
   };
   return (
     <Page>
-      <PageHeader title="Recordings & Transcripts" desc="Every interview recording with its consent state, transcript and status. The register shows that a recording exists, not any of its content."
+      <PageHeader title="Recordings & transcripts" desc="Every interview recording with its consent state, transcript and status. The register shows that a recording exists, not any of its content."
         actions={<Button kind="ghost" size="sm" icon="download" onClick={() => exportToast(rows.length)}>Export</Button>} />
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by candidate or agent" />}
@@ -253,12 +254,12 @@ export function AdminRecording({ id }: { id: string }) {
   const menu = <RowMenu items={[{ icon: "download", label: "Download Transcript", onClick: () => toast("Transcript downloaded") }]} />;
   return (
     <Page>
-      <PageHeader back="/admin/interviews/recordings/" title="Interview Assets" desc={desc} actions={b.recDeleted ? undefined : menu} />
+      <PageHeader back="/admin/interviews/recordings/" title="Interview assets" desc={desc} actions={b.recDeleted ? undefined : menu} />
       {b.recDeleted ? (
         <Section><Text role="desc" as="p">The recording and its transcript were deleted. The row remains as a record that the interview happened.</Text></Section>
       ) : (
         <>
-          <Section kind="tabs"><Tabs value={tab} onChange={setTab} items={[{ key: "recording", label: "Recording & Scenes" }, { key: "transcript", label: "Transcript" }]} /></Section>
+          <Section kind="tabs"><Tabs value={tab} onChange={setTab} items={[{ key: "recording", label: "Recording & scenes" }, { key: "transcript", label: "Transcript" }]} /></Section>
           {tab === "recording" ? (
             <>
               <Section>
@@ -278,7 +279,7 @@ export function AdminRecording({ id }: { id: string }) {
                       <span className={pr.att}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={face(b.agent)} alt="" />
-                        <Text role="caption" as="span">Talent Agent: {b.agent}</Text>
+                        <Text role="caption" as="span">Talent agent: {b.agent}</Text>
                       </span>
                     </div>
                   ))}

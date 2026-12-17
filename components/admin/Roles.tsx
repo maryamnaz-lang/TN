@@ -39,10 +39,10 @@ export function AdminRoles() {
 
   return (
     <Page>
-      <PageHeader title="Roles & Permissions" desc="The internal roles and what each one is allowed to do, module by module." />
+      <PageHeader title="Roles & permissions" desc="The internal roles and what each one is allowed to do, module by module." />
       <Section kind="block">
         <SectionHeader title="Roles" desc="Every role and what it grants. Super Admin ships with the platform; custom roles are yours to shape."
-          actions={<Button kind="primary" size="sm" icon="add" onClick={() => setSheet({ k: "new" })}>New Role</Button>} />
+          actions={<Button kind="primary" size="sm" icon="add" onClick={() => setSheet({ k: "new" })}>New role</Button>} />
         <Table rows={roles} rowKey={(r) => r.k} cols={[
           { key: "r", label: "Role", cell: (r) => <span className={s.role}>{r.name}{r.k === "admin" && <Text role="label" as="span" strong className={s.default}>Default</Text>}</span> },
           { key: "d", label: "Description", cell: (r) => <span className={s.desc}>{r.desc}</span> },
@@ -106,7 +106,7 @@ function Grid({ sa, set, editing, onToggle }: { sa: boolean; set: string[]; edit
   return (
     <div className={s.wrap}>
       <table className={s.grid}>
-        <thead><tr><th className="t-compact w-strong">Module / Permission</th>{ACTS.map((a) => <th key={a} className="t-compact w-strong">{a[0].toUpperCase() + a.slice(1)}</th>)}</tr></thead>
+        <thead><tr><th className="t-compact w-strong">Module / permission</th>{ACTS.map((a) => <th key={a} className="t-compact w-strong">{a[0].toUpperCase() + a.slice(1)}</th>)}</tr></thead>
         <tbody>
           {ROWS.map(([k, label, acts]) => (
             <tr key={k}>
@@ -203,7 +203,7 @@ export function AdminImport() {
   const idx = step === "upload" ? 0 : step === "review" ? 1 : 2;
   return (
     <Page>
-      <PageHeader back="/admin/users/all/" title="Bulk Import" desc="Add many users at once from a CSV file." />
+      <PageHeader back="/admin/users/all/" title="Bulk import" desc="Add many users at once from a CSV file." />
       <div className={s.steps}>
         {["Upload", "Review", "Done"].map((t, i) => (
           <span key={t} className={s.step}>
@@ -254,7 +254,7 @@ export function AdminImport() {
             </table>
           </div>
           <div className={s.between}>
-            <Button kind="ghost" icon="arrowLeft" onClick={() => setStep("upload")}>Previous Step</Button>
+            <Button kind="ghost" icon="arrowLeft" onClick={() => setStep("upload")}>Previous step</Button>
             <Button kind="primary" go disabled={!ready} onClick={() => {
               const ok = rows.filter((r) => r.st?.k === "ok");
               commit(() => ok.forEach((r) => { const role = r.role.trim().toLowerCase(), intl = role !== "agent"; USERS.push({ id: `u${Date.now()}${r.email}`, name: `${r.first.trim()} ${r.last.trim()}`, email: r.email.trim(), roles: [role], level: "—", status: intl ? "invited" : "active", joined: "today", last: intl ? "Never" : "invited", ...(intl ? { internal: true } : {}) }); }));

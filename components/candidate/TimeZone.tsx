@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { Section, SectionHeader, Stack } from "../primitives";
 import { Button } from "../ui/Button";
 import { KV } from "../ui/KV";
-import { Field, Form } from "../ui/Field";
+import { Field, Form, FormGrid } from "../ui/Field";
 import { SearchDropdown } from "../ui/Dropdown";
 import { Confirm } from "../ui/Confirm";
 import { zoneOptions, tzLabel, tzOffsetMin, deviceTz } from "@/data/agent";
@@ -39,17 +39,19 @@ export function TimeZoneSection({ tz, onChange, draft, setDraft, onEdit }: {
 
   return (
     <Section>
-      <SectionHeader title="Time Zone" desc="Agents' open times and your bookings are shown in this time zone."
+      <SectionHeader title="Time zone" desc="Agents' open times and your bookings are shown in this time zone."
         actions={draft !== null ? (
           <Stack row gap={3}>
-            <Button kind="secondary" icon="delete" onClick={() => setDraft(null)}>Discard Changes</Button>
-            <Button kind="primary" icon="check" onClick={save}>Save Changes</Button>
+            <Button kind="dangerSoft" size="sm" icon="delete" onClick={() => setDraft(null)}>Discard Changes</Button>
+            <Button kind="primary" size="sm" icon="check" disabled={draft === tz} onClick={save}>Save Changes</Button>
           </Stack>
         ) : <Button kind="ghost" size="sm" icon="edit" label="Edit time zone" onClick={onEdit} />} />
       {draft !== null ? (
         <Form>
-          <Field label="Time zone"><SearchDropdown label="Time zone" value={draft} onChange={setDraft} options={zones}
-            placeholder="Type a city, region or UTC offset" empty="No time zone matches. Try a city name." /></Field>
+          <FormGrid>
+            <Field label="Time zone"><SearchDropdown label="Time zone" value={draft} onChange={setDraft} options={zones}
+              placeholder="Type a city, region or UTC offset" empty="No time zone matches. Try a city name." /></Field>
+          </FormGrid>
         </Form>
       ) : (
         <KV rows={[["Time zone", tzLabel(tz)]]} />

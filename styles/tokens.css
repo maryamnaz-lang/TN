@@ -19,6 +19,7 @@
   --accent-text: #c2332d;     /* the accent as INK (AA on white). Words use this, not --accent */
   --accent-hover: #9a2924;
   --accent-tint: #ffd6d5;
+  --accent-soft: #feeceb;      /* the accent at ~10% on white: the Discard button ground */
   --accent-on-dark: #dd7a7a;  /* accent as ink on the black card */
   --on-accent: #ffffff;
   --brand-primary: #000000;   /* the black primary button */
@@ -229,7 +230,9 @@
   --label-col: 184px;         /* a key/value label column (Phase 1 §10.5) */
   --avatar-card: 78px;        /* a face on the black call card */
   --avatar-rec: 100px;        /* the recommended agent's face */
+  --avatar-rec-s: 64px;       /* the same face on a phone, beside the name and rating */
   --scv-w: 240px;             /* a profile scene card (Phase 1 .scv) */
+  --scv-w-m: 180px;           /* the same card on a phone: two show, the second cut to say it scrolls */
   --dock-gap: 20px;           /* a floating action bar's gap off the bottom (Maryam 16 Oct 2026) */
   --jrn-mark: 24px;           /* a journey stepper's state mark */
   --jrn-max: 78%;             /* the stepper row's share of the column */
@@ -237,7 +240,8 @@
   --qa-min-h: 74px;
   --prog-seg-h: 2px;
   --rung-h: 28px;             /* a level ladder rung */
-  --scene-play: 32px;
+  --scene-play: 44px;         /* a scene still's play disc (Phase 1 .scene-play) */
+  --scene-play-sm: 32px;      /* the chooser's disc at desktop (Phase 1 .scene-sel, >=900) */
   --avatar-agent: 48px;       /* a face in a past-interview row */
   --avatar-agt-tbl: 40px;     /* a face in the agents table (Maryam 16 Oct 2026: a little smaller) */
   --avatar-sig: 44px;

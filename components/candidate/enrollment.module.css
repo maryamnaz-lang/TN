@@ -4,6 +4,6 @@
 .crsT.crsT { --agt-cols: minmax(min-content, auto) minmax(max-content, auto) minmax(max-content, auto) minmax(max-content, auto) max-content; }
 .len { display: flex; flex-direction: column; }
 @container page (max-width: 819.98px) {
-  .crs.crs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .crs.crs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
   .crs.crs > :first-child { grid-column: 1 / -1; }
 }

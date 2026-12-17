@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 import s from "./figures.module.css";
 import { Icon } from "../Icon";
 import { Text } from "../primitives/Text";
@@ -25,9 +25,13 @@ export function Stat({ icon, label, value, of, desc }: {
 }
 
 /* <Facts> — the facts band: label over value, any number of cells.
-   cols=4 is the profile band (two rows of four), cols=3 a three-up. */
-export function Facts({ children, cols = 4 }: { children: ReactNode; cols?: 3 | 4 }) {
-  return <div className={`${s.grid} ${cols === 4 ? s.four : s.three}`}>{children}</div>;
+   The rows are always FULL (Maryam 17 Dec 2026, "6 blocks … 2 rows of 3"): a count that divides
+   by three but not four (3, 6, 9) lays out three-up, everything else four-up. cols overrides. */
+export function Facts({ children, cols }: { children: ReactNode; cols?: 3 | 4 }) {
+  const n = Children.toArray(children).filter(Boolean).length;
+  const c = cols ?? (n % 3 === 0 && n % 4 !== 0 ? 3 : 4);
+  /* An even three-up count keeps two-up on a phone (3 rows of 2) instead of one tall stack. */
+  return <div className={`${s.grid} ${c === 4 ? s.four : s.three} ${c === 3 && n % 2 === 0 ? s.pairs : ""}`}>{children}</div>;
 }
 
 export function Fact({ icon, label, value }: { icon?: IconName; label: string; value: ReactNode }) {

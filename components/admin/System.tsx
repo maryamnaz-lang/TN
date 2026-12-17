@@ -17,13 +17,14 @@ import { Sheet } from "../ui/Sheet";
 import { Confirm } from "../ui/Confirm";
 import { ToggleRow } from "../ui/Toggle";
 import { Icon } from "../Icon";
-import { commit, toast, useStore } from "@/lib/store";
+import { commit, resetPasswordToast, toast, useStore } from "@/lib/store";
 import { useDemo } from "@/lib/demo";
 import { can } from "@/lib/preview-role";
 import { RAW, INTEGRATIONS, USERS, ME, FEE_LOG, PLATFORM, face, dpFmt, staffRoleName } from "@/data/admin";
 import s from "./admin.module.css";
 import p from "../candidate/profile.module.css";
 import y from "./system.module.css";
+import { SettingRow } from "../ui/SettingRow";
 import { OB_QUESTIONS, OB_TYPES, OB_FEEDS, OB_INTENTS, feedFits, feedName, feederOf, lockedFeeder, type ObQuestion, type ObOpt, type ObType, type ObFeed } from "@/data/onboarding";
 import tg from "../ui/toggle.module.css";
 
@@ -52,7 +53,7 @@ export function AdminOnboarding() {
   const target = ask && OB_QUESTIONS.find((x) => x.id === ask.id);
   return (
     <Page>
-      <PageHeader title="Onboarding Questions" desc="The questions a candidate answers when they create an account, in the order they are asked, and what each answer feeds."
+      <PageHeader title="Onboarding questions" desc="The questions a candidate answers when they create an account, in the order they are asked, and what each answer feeds."
         actions={<Button kind="primary" size="sm" icon="add" onClick={() => setEdit("new")}>Add Question</Button>} />
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search questions" />} />
@@ -165,20 +166,16 @@ export function AdminIntegrations() {
       <Section kind="block">
         <div className={y.list}>
           {list.map((g) => (
-            <div key={g.id} className={y.row}>
-              <span className={y.ic}><Icon name="link" /></span>
-              <span className={y.rowB}>
-                <span className={y.rowT}><Text role="h4" as="span">{g.name}</Text><StatusChip tone={SVC[g.state][0]}>{SVC[g.state][1]}</StatusChip></span>
-                <Text role="desc" as="span">{g.cat} · {g.detail} · {g.env} · {g.webhooks} webhooks · {g.events} events · {g.keyAge}</Text>
-              </span>
-              {g.state === "off"
+            <SettingRow key={g.id} lead={<span className={y.ic}><Icon name="link" /></span>}
+              title={g.name} badge={<StatusChip tone={SVC[g.state][0]}>{SVC[g.state][1]}</StatusChip>}
+              desc={`${g.cat} · ${g.detail} · ${g.env} · ${g.webhooks} webhooks · ${g.events} events · ${g.keyAge}`}
+              action={g.state === "off"
                 ? <Button kind="primary" size="sm" go onClick={() => commit(() => { g.state = g.prev || "live"; }, `${g.name} reconnected`)}>Reconnect</Button>
                 : <RowMenu items={[
                     { icon: "renew", label: "Rotate key", onClick: () => setAsk({ k: "rotate", id: g.id }) },
                     { icon: "launch", label: "Open provider console", onClick: () => toast(`${g.name} console opened (prototype)`) },
                     { icon: "close", label: "Disconnect", danger: true, onClick: () => setAsk({ k: "disconnect", id: g.id }) },
-                  ]} />}
-            </div>
+                  ]} />} />
           ))}
         </div>
       </Section>
@@ -233,10 +230,10 @@ export function AdminSettings({ tab: _tab }: { tab?: string }) {
    account closure stays hidden as in Phase 1. */
 const SET = RAW.SETTINGS;
 const GROUPS: Record<string, any> = RAW.SET_GROUPS;
-/* Phase 0 has no rebooking credit, so the Interviews group speaks only of the recommendation clock (TN-77 S-07, 14 Dec 2026). */
-GROUPS.interviews = { ...GROUPS.interviews, desc: "The recommendation clock. A change applies to interviews held after it; one already running does not move." };
+/* Phase 0 has no rebooking credit, so the Interviews group speaks only of the evaluation clock (TN-77 S-07, 14 Dec 2026). */
+GROUPS.interviews = { ...GROUPS.interviews, desc: "The evaluation clock. A change applies to interviews held after it; one already running does not move." };
 const REVIEW_WINDOW_HRS = 24;
-const hintOf = (f: any) => (String(f.hint).startsWith("FN:") ? `How long an agent has to send a recommendation after an interview is held. The candidate's report-ready promise is this plus the fixed ${REVIEW_WINDOW_HRS}-hour review window — currently ${SET.reportDeadline + REVIEW_WINDOW_HRS} hours.` : f.hint);
+const hintOf = (f: any) => (String(f.hint).startsWith("FN:") ? `How long an agent has to send an evaluation after an interview is held. The candidate's report-ready promise is this plus the fixed ${REVIEW_WINDOW_HRS}-hour review window — currently ${SET.reportDeadline + REVIEW_WINDOW_HRS} hours.` : f.hint);
 /* Exports is hidden (Maryam 15 Dec 2026); the row limit keeps its default. */
 const SHOWN: [string, string[]][] = [["sessions", ["autoSignout"]], ["interviews", ["reportDeadline"]]];
 /* READ-ONLY SETTINGS (TN-77 S-24 / S-25, 14 Dec 2026). Without Settings: Edit a person sees every
@@ -286,7 +283,7 @@ function NumGroup({ g, fields }: { g: string; fields: any[] }) {
     <Section>
       <SectionHeader title={G.title} desc={G.desc} actions={edit
         ? <Stack row gap={3}><Button kind="secondary" size="sm" onClick={() => { setEdit(false); setV({}); }}>Cancel</Button><Button kind="primary" size="sm" disabled={!!bad || !changes.length} onClick={() => setAsk(true)}>Save</Button></Stack>
-        : perms.edit ? <Button kind="ghost" size="sm" icon="edit" onClick={() => setEdit(true)}>Edit</Button> : undefined} />
+        : perms.edit ? <Button kind="secondary" size="sm" icon="edit" onClick={() => setEdit(true)}>Edit</Button> : undefined} />
       {edit ? (
         <Stack gap={5}>
           {fields.map((f) => {
@@ -325,10 +322,10 @@ function Money() {
   const reset = () => { setEdit(false); setStep(null); setWhy(""); setPf(String(PLATFORM.fee)); };
   return (
     <Section>
-      <SectionHeader title="Finance Settings" desc="The monthly platform fee every talent agent pays. A change applies from the next monthly charge and needs a reason and a security code."
+      <SectionHeader title="Finance settings" desc="The monthly platform fee every talent agent pays. A change applies from the next monthly charge and needs a reason and a security code."
         actions={edit
           ? <Stack row gap={3}><Button kind="secondary" size="sm" onClick={reset}>Cancel</Button><Button kind="primary" size="sm" disabled={!changed} onClick={() => setStep("reason")}>Save</Button></Stack>
-          : perms.fee ? <Button kind="ghost" size="sm" icon="edit" onClick={() => setEdit(true)}>Edit</Button> : undefined} />
+          : perms.fee ? <Button kind="secondary" size="sm" icon="edit" onClick={() => setEdit(true)}>Edit</Button> : undefined} />
       {edit ? (
         <Field label="Platform fee ($ per month)" help="A flat fee every talent agent pays each month. It is not added to any interview price." error={pfOk ? undefined : "Enter a whole number between 0 and 500 dollars."}>
           <Input inputMode="numeric" value={pf} onChange={(e) => setPf(e.target.value.replace(/[^\d]/g, ""))} placeholder="e.g. 25" />
@@ -343,7 +340,7 @@ function Money() {
         </Sheet>
       )}
       {step === "stepup" && <Confirm icon="check" stepup title="Confirm your identity" desc="Enter the security code to save this fee change." ok="Save Changes" onCancel={() => setStep(null)}
-        onOk={() => { if (clash("Finance Settings")) { reset(); return; } commit(() => {
+        onOk={() => { if (clash("Finance settings")) { reset(); return; } commit(() => {
           FEE_LOG.unshift({ id: `fl${Date.now()}platform`, valueType: "platform", agent: "", agentEmail: "", from: `$${PLATFORM.fee} per month`, to: `$${+pf} per month`, changedBy: ME.name, role: "Super Admin", on: `${new Date().toISOString().slice(0, 10)}, just now`, reason: why.trim() });
           PLATFORM.fee = +pf;
         }, "Finance settings updated"); reset(); }} />}
@@ -483,7 +480,7 @@ function Templates() {
       <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by title" />}
         filters={<>
           <Dropdown label="Status" value={on} onChange={setOn} options={[["all", "All"], ["on", "On"], ["off", "Off"]].map(([value, label]) => ({ value, label }))} />
-          <Dropdown label="Recipient" value={rcp} onChange={setRcp} options={[["all", "All"], ["staff", "Admin"], ["agent", "Talent Agent"], ["candidate", "Candidate"]].map(([value, label]) => ({ value, label }))} />
+          <Dropdown label="Recipient" value={rcp} onChange={setRcp} options={[["all", "All"], ["staff", "Admin"], ["agent", "Talent agent"], ["candidate", "Candidate"]].map(([value, label]) => ({ value, label }))} />
         </>} />
       {rows.length ? (
         <Table rows={rows} rowKey={(t) => t.id} actions={(t) => [{ icon: "edit", label: "Edit", onClick: () => setEdit(t.id) }]} cols={[
@@ -512,10 +509,8 @@ function TemplateEditor({ id, close }: { id: string; close: () => void }) {
       }}>Save</Button></>}>
       <Stack gap={6}>
         <Text role="desc" as="p">{NT_RCP[t.recipient]} · {NT_TYPE[t.type]}</Text>
-        <div className={y.tg}>
-          <Text role="h4" as="span">Show this notification</Text>
-          <button type="button" role="switch" aria-checked={e.on} aria-label="Show this notification" className={tg.sw} onClick={() => setE({ ...e, on: !e.on })} />
-        </div>
+        <SettingRow title="Show this notification"
+          action={<button type="button" role="switch" aria-checked={e.on} aria-label="Show this notification" className={tg.sw} onClick={() => setE({ ...e, on: !e.on })} />} />
         <Field label={`Title (${e.title.length}/60)`} required><Input maxLength={60} value={e.title} onChange={(x) => setE({ ...e, title: x.target.value })} placeholder="Notification title" /></Field>
         <Field label={`Body (${e.body.length}/500)`} required error={bad ? `{${bad}} is not an allowed placeholder for this event.` : undefined}>
           <TextArea rows={3} maxLength={500} value={e.body} onChange={(x) => setE({ ...e, body: x.target.value })} placeholder="Notification message" />
@@ -530,7 +525,7 @@ function TemplateEditor({ id, close }: { id: string; close: () => void }) {
           <Text role="label" as="span" ink="secondary" className={y.lbl}>Preview</Text>
           <div className={y.preview}><Text role="h4" as="span">{render(e.title)}</Text><Text role="desc" as="span">{render(e.body)}</Text></div>
         </div>
-        <span><Button kind="ghost" size="sm" onClick={() => toast("A test notification was posted to your bell")}>Send a test</Button></span>
+        <span><Button kind="secondary" size="sm" onClick={() => toast("A test notification was posted to your bell")}>Send a test</Button></span>
       </Stack>
     </Slider>
   );
@@ -566,38 +561,36 @@ function Security() {
   const SESS: any[] = RAW.SESSIONS;
   return (
     <>
+      {/* One section of <SettingRow>s, as the candidate's and agent's sign-in settings are
+          (Maryam 17 Dec 2026). Reset, not change (15 Dec 2026): the button emails a link.
+          PasswordSheet stays defined, unreached. */}
       <Section>
-        {/* Reset, not change (Maryam 15 Dec 2026): the button emails a reset link and a toast says so.
-            PasswordSheet stays defined, unreached. */}
-        <SectionHeader title="Password" desc="We'll email you a link to set a new password. Every other session signs out once it's changed."
-          actions={<Button kind="ghost" size="sm" icon="restart" onClick={() => toast(`We've sent a password reset link to ${ME.email}. Check your inbox to set a new password.`, "ok", true)}>Reset Password</Button>} />
+        <SectionHeader title="Sign-in & security" />
+        <SettingRow title="Password" desc="We'll email you a link to set a new password. Every other session is logged out once it's changed."
+          action={<Button kind="secondary" size="sm" icon="renew" onClick={() => resetPasswordToast(ME.email)}>Reset password</Button>} />
+        <PhoneRow />
       </Section>
-      <PhoneRow />
       {/* Signed-in sessions and Two-factor are hidden (Maryam 15 Dec 2026); kept for a later return. */}
       {SESSIONS_ON && (<>
       <Section kind="block">
         <SectionHeader title="Signed-in sessions" desc="Where your account is signed in. End any you do not recognise." />
         <div className={y.list}>
           {SESS.filter((x) => !x.gone).map((x) => (
-            <div key={x.id} className={y.row}>
-              <span className={y.ic}><Icon name={/iphone|android|phone/i.test(x.dev) ? "phone" : "dashboard"} /></span>
-              <span className={y.rowB}>
-                <span className={y.rowT}><Text role="h4" as="span">{x.dev}</Text>{x.current && <StatusChip tone="green">This device</StatusChip>}</span>
-                <Text role="desc" as="span">{x.browser} · {x.loc} · started {x.started} · {x.current ? "active now" : "last active " + x.when}</Text>
-              </span>
-              {!x.current && <Button kind="dangerText" onClick={() => setOut(x.id)}>Sign Out</Button>}
-            </div>
+            <SettingRow key={x.id} lead={<span className={y.ic}><Icon name={/iphone|android|phone/i.test(x.dev) ? "phone" : "dashboard"} /></span>}
+              title={x.dev} badge={x.current && <StatusChip tone="green">This device</StatusChip>}
+              desc={`${x.browser} · ${x.loc} · Started ${x.started} · ${x.current ? "Active now" : "Last active " + x.when}`}
+              action={!x.current && <Button kind="dangerText" onClick={() => setOut(x.id)}>Log Out</Button>} />
           ))}
         </div>
       </Section>
       <Section>
         <SectionHeader title="Two-factor" desc="A one-time code is required at every sign-in, on every device. It is sent to the email address on your account — email is the only destination." />
-        <div className={y.tg}><Text role="h4" as="span">Two-factor at sign-in</Text><Status tone="green">Always on</Status></div>
+        <SettingRow title="Two-factor at sign-in" action={<Status tone="green">Always on</Status>} />
         <ToggleRow title="Step-up password on the highest-severity actions" desc="A fresh code before a fee change, a role delete or an early release." on={RAW.SEC.stepup !== false} />
       </Section>
       </>)}
-      {out && <Confirm icon="logout" title="Sign this session out?" desc="That device will need to sign in again." ok="Sign Out" onCancel={() => setOut(null)}
-        onOk={() => { commit(() => { const x = SESS.find((z) => z.id === out); if (x) x.gone = true; }, "Session signed out"); setOut(null); }} />}
+      {out && <Confirm icon="logout" title="Log this session out?" desc="That device will need to log in again." ok="Log Out" onCancel={() => setOut(null)}
+        onOk={() => { commit(() => { const x = SESS.find((z) => z.id === out); if (x) x.gone = true; }, "Session logged out"); setOut(null); }} />}
     </>
   );
 }
@@ -607,12 +600,12 @@ function PasswordSheet({ close }: { close: () => void }) {
   const [c, setC] = useState(""), [n, setN] = useState(""), [r, setR] = useState("");
   const err = n && !pwOk(n) ? "The new password does not meet every rule." : n && n === c ? "It must differ from your current password." : r && r !== n ? "The two passwords do not match." : "";
   return (
-    <Sheet title="Change password" onClose={close} footer={<><Button kind="secondary" onClick={close}>Cancel</Button><Button kind="primary" disabled={!c || !n || !r || !!err} onClick={() => { toast("Password changed. Every other session was signed out."); close(); }}>Change Password</Button></>}>
+    <Sheet title="Change password" onClose={close} footer={<><Button kind="secondary" onClick={close}>Cancel</Button><Button kind="primary" disabled={!c || !n || !r || !!err} onClick={() => { toast("Password changed. Every other session was logged out."); close(); }}>Change Password</Button></>}>
       <Stack gap={5}>
         <Field label="Current password" required><Input type="password" value={c} onChange={(e) => setC(e.target.value)} placeholder="Your current password" autoComplete="current-password" /></Field>
         <Field label="New password" required><Input type="password" value={n} onChange={(e) => setN(e.target.value)} placeholder="Enter a new password" autoComplete="new-password" /></Field>
         <Field label="Confirm new password" required error={err || undefined}><Input type="password" value={r} onChange={(e) => setR(e.target.value)} placeholder="Re-enter the new password" autoComplete="new-password" /></Field>
-        <Text role="desc" as="p">{PW_RULES.map(([, l]) => l).join(", ")}. It must differ from your current password. Changing it signs out every other session.</Text>
+        <Text role="desc" as="p">{PW_RULES.map(([, l]) => l).join(", ")}. It must differ from your current password. Changing it logs out every other session.</Text>
       </Stack>
     </Sheet>
   );
@@ -634,10 +627,10 @@ function PhoneRow() {
     ? <Stack row gap={3}><Button kind="secondary" size="sm" onClick={reset}>Cancel</Button><Button kind="primary" size="sm" disabled={!numOk} onClick={() => setStep("code")}>Send Code</Button></Stack>
     : step === "code"
       ? <Stack row gap={3}><Button kind="secondary" size="sm" onClick={reset}>Cancel</Button><Button kind="primary" size="sm" disabled={code.length < 6} onClick={() => { commit(() => { ME.phone = fmtPhone(num); }, "Phone number updated"); reset(); }}>Verify & Save</Button></Stack>
-      : <Button kind="ghost" size="sm" icon="edit" onClick={() => setStep("num")}>Edit</Button>;
+      : <Button kind="secondary" size="sm" icon="edit" onClick={() => setStep("num")}>Edit</Button>;
   return (
-    <Section>
-      <SectionHeader title="Phone number" desc="Where a one-time code is sent when you choose SMS at sign-in." actions={actions} />
+    <>
+      <SettingRow title="Phone number" desc={step ? "Where a one-time code is sent when you choose SMS at sign-in." : (ME.phone || "Not added")} action={actions} />
       {step === "num" ? (
         <Stack gap={5}>
           <Field label="New number" required group help="We'll send a code to this number. It replaces the current one once the code is entered."><PhoneInput value={num} onChange={(e) => setNum(e.target.value)} label="New number" /></Field>
@@ -646,8 +639,8 @@ function PhoneRow() {
         <Field label={`Code sent to ${fmtPhone(num)}`} required help="Your current number stays active until the new one is verified.">
           <Input inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" />
         </Field>
-      ) : <Text role="body" as="p">{ME.phone || "—"}</Text>}
-    </Section>
+      ) : null}
+    </>
   );
 }
 function PhoneSheet({ close }: { close: () => void }) {
@@ -673,7 +666,7 @@ function PhoneSheet({ close }: { close: () => void }) {
 }
 
 /* ---------------- My Profile (account menu) ---------------- */
-const PROFILE_TABS = [["general", "General Settings"], ["security", "Login & Security"]];
+const PROFILE_TABS = [["general", "General settings"], ["security", "Login & security"]];
 export function AdminProfile({ tab }: { tab?: string }) {
   useStore();
   const router = useRouter();
@@ -684,7 +677,7 @@ export function AdminProfile({ tab }: { tab?: string }) {
   const PERMS = (RAW.PERM_ROWS as [string, string, string[]][]).map(([, l]) => l);
   return (
     <Page>
-      <PageHeader title="My Profile" desc="Your account details, permissions and sign-in." />
+      <PageHeader title="My profile" desc="Your account details, permissions and sign-in." />
       {/* Two tabs (Maryam 15 Dec 2026): the profile, and Login & Security moved here from Settings. */}
       <Section kind="tabs"><Tabs value={cur} onChange={(k) => router.push(`/admin/my-profile/${k}/`)} items={PROFILE_TABS.map(([key, label]) => ({ key, label }))} /></Section>
       {cur === "security" ? <Security /> : <>
@@ -697,10 +690,10 @@ export function AdminProfile({ tab }: { tab?: string }) {
           <span className={p.idB}><Text role="h3" as="span">{ME.name}</Text><Text role="desc" as="span">{ME.email}</Text></span>
           <span className={p.idAct}>{edit
             ? <Stack row gap={3}>
-                <Button kind="link" size="sm" icon="delete" onClick={() => { setEdit(false); setFirst(parts[0] || ""); setLast(parts.slice(1).join(" ")); }}>Discard Changes</Button>
-                <Button kind="primary" size="sm" iconEnd="check" disabled={!first.trim() || !last.trim()} onClick={() => { commit(() => { ME.name = `${first.trim()} ${last.trim()}`; }, "Profile saved"); setEdit(false); }}>Save Changes</Button>
+                <Button kind="dangerSoft" size="sm" icon="delete" onClick={() => { setEdit(false); setFirst(parts[0] || ""); setLast(parts.slice(1).join(" ")); }}>Discard Changes</Button>
+                <Button kind="primary" size="sm" icon="check" disabled={!first.trim() || !last.trim() || `${first.trim()} ${last.trim()}` === ME.name} onClick={() => { commit(() => { ME.name = `${first.trim()} ${last.trim()}`; }, "Profile saved"); setEdit(false); }}>Save Changes</Button>
               </Stack>
-            : <Button kind="ghost" size="sm" iconEnd="edit" onClick={() => setEdit(true)}>Edit Details</Button>}</span>
+            : <Button kind="secondary" size="sm" icon="edit" onClick={() => setEdit(true)}>Edit Details</Button>}</span>
         </div>
       </Section>
       {/* The facts grid is its own section, one section gap under the identity head (Maryam 16 Oct 2026). */}
@@ -745,7 +738,7 @@ export function AdminGeneral() {
   const dirty = Object.keys(G).some((k) => G[k] !== (v as any)[k]);
   return (
     <Page>
-      <PageHeader title="General Settings" desc="The platform’s identity and how dates, currency and the timezone read across the admin." />
+      <PageHeader title="General settings" desc="The platform’s identity and how dates, currency and the timezone read across the admin." />
       <Section>
         <SectionHeader title="Identity" desc="How the platform names itself to the team and in email."
           actions={<Button kind="primary" size="sm" disabled={!dirty} onClick={() => commit(() => Object.assign(G, v), "General settings saved")}>Save</Button>} />

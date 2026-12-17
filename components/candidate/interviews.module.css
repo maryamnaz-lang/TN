@@ -19,7 +19,7 @@
 .who img { width: var(--avatar-agt-tbl); height: var(--avatar-agt-tbl); border-radius: var(--radius-pill); object-fit: cover; flex: none; }
 .wb { display: flex; flex-direction: column; gap: var(--s01); min-width: 0; }
 .nm { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s03); }
-.recTag { padding: 0 var(--s03); font-weight: var(--t-w-strong); letter-spacing: var(--t-eyebrow-ls); border-radius: var(--radius-pill); background: var(--accent-tint); color: var(--accent-text); }
+/* .recTag moved to the shared <Badge> (ui/Badge), 17 Dec 2026. */
 .rate { display: flex; align-items: center; gap: var(--s02); }
 .stars { display: flex; gap: var(--s01); color: var(--star); }
 .stars svg { width: var(--s04); height: var(--s04); }
@@ -27,6 +27,11 @@
 .tag { display: inline-flex; align-items: center; padding: 0 var(--s04); height: var(--s06); border: var(--hairline) solid var(--rule); border-radius: var(--radius-pill); background: transparent; color: var(--text-secondary); white-space: nowrap; }
 .act { display: flex; justify-content: flex-end; }
 .cellL { display: none; }
+/* The All Agents search in the heading row (Maryam 17 Dec 2026): 312 wide, 144 on a
+   phone so the back arrow and the title keep their line. */
+.agtSearch { width: calc(var(--s12) * 3 + var(--s06)); }
+@container page (max-width: 599.98px) { .agtSearch { width: calc(var(--s12) + var(--s09)); } }
+.agtNone { grid-column: 1 / -1; }
 /* DESKTOP: laid out like the admin table (Maryam 16 Oct 2026, "follow admin side tables").
    The rows are a subgrid of one shared grid, so a column is as wide as its widest cell and
    the spare width is shared out (what table-layout:auto does); the action column hugs its
@@ -49,11 +54,14 @@
 .noRate .agtH, .noRate .agtR { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.6fr) minmax(0, .6fr) var(--act-col); }
 @container page (max-width: 819.98px) {
   .agtH { display: none; }
-  .agtR { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: var(--s05) 0; }
+  .agtR, .noRate .agtR { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; padding: var(--s05) 0; }
   .who, .tagsC { grid-column: 1 / -1; }
-  .act { grid-column: 1 / -1; justify-content: stretch; }
-  .act > * { width: 100%; }
   .cellL { display: block; }
+  /* THE ROW'S BUTTON IS COMPACT AT THE END OF ITS FIGURES ROW at every stacked width (Maryam 17 Dec
+     2026). Spanning the card on a phone stacked a full-width black bar under every agent and
+     every course, six heavy bars down one list; beside Experience and Rate it closes the card. */
+  .act { grid-column: 3; justify-content: flex-end; align-self: end; }
+  .act > * { width: auto; }
 }
 
 /* ---- Held tile, past interviews ---- */
@@ -77,6 +85,14 @@
 .verified { width: var(--icon-rail); height: var(--icon-rail); color: var(--state-done); }
 .rating { display: flex; align-items: center; gap: var(--s02); color: var(--text-primary); }
 .rating svg { width: var(--s05); height: var(--s05); color: var(--star); }
+/* The agent's email where a rating used to be (Maryam 17 Dec 2026): an ink mark, not the star. */
+.email { display: flex; align-items: center; gap: var(--s02); color: var(--text-secondary); min-width: 0; overflow-wrap: anywhere; }
+/* In the agents TABLE the address must not size its column (a long one pushed the Book column
+   off the page at 1280): it takes the width the column already has and wraps inside it. */
+.emailFit { contain: inline-size; width: 100%; overflow-wrap: normal; }
+.who:has(.emailFit) .wb { flex: 1 1 auto; }
+/* a long address breaks after its "@" (a zero-width space in the markup), never mid-word */
+.email svg { width: var(--s05); height: var(--s05); flex: none; color: var(--icon-primary); }
 .meta { display: flex; flex-wrap: wrap; gap: var(--s02) var(--s06); color: var(--text-secondary); }
 .meta > span { display: inline-flex; align-items: center; gap: var(--s02); }
 .meta svg { width: var(--s05); height: var(--s05); }
@@ -87,6 +103,8 @@
 .col.full { max-width: none; margin: 0; }
 .shot { width: 100%; height: auto; border: var(--hairline) solid var(--rule); }
 .go { display: flex; }
+/* On a phone the booking's one action spans the column like every page-end button (Maryam 17 Dec 2026). */
+@container page (max-width: 599.98px) { .go > * { flex: 1 1 0; justify-content: space-between; } }
 
 /* ---- Scenes ---- */
 .pick { display: grid; gap: var(--s04); grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -98,13 +116,18 @@
 .scene { display: flex; flex-direction: column; gap: var(--s03); text-align: left; min-width: 0; }
 .still { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--surface-dark) var(--still) center / cover no-repeat; overflow: hidden; }
 .play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: var(--scene-play); height: var(--scene-play); border-radius: var(--radius-pill); background: var(--scrim-media); display: grid; place-items: center; color: var(--on-dark); }
-.play svg { width: var(--s04); height: var(--s04); }
+.play svg { width: var(--s05); height: var(--s05); }
+/* Phase 1: 44px disc with a 20px glyph; the chooser grid drops to 32 / 16 at desktop (audit 16 Dec 2026). */
+@container app (min-width: 900px) {
+  .pick .play { width: var(--scene-play-sm); height: var(--scene-play-sm); }
+  .pick .play svg { width: var(--s04); height: var(--s04); }
+}
 .len { position: absolute; right: var(--s02); bottom: var(--s02); padding: var(--hairline) var(--s02); background: var(--scrim-media-2); color: var(--on-dark); font-size: var(--t-caption-size); line-height: var(--t-caption-lh); letter-spacing: var(--t-rung-ls); font-weight: var(--t-w-strong); }
 /* The profile scenes carousel (Phase 1 .scv-at) sets its time at book weight, plain tracking. */
 .lenScv { font-weight: var(--t-w-book); letter-spacing: var(--t-caption-ls); }
 /* Phase 1 .scene-t: 12.5 SemiBold, -.1 tracking. */
 .sceneT { font-size: var(--t-label-size); line-height: var(--t-label-lh); letter-spacing: var(--scene-t-ls); font-weight: var(--t-w-semibold); color: var(--text-primary); text-align: left; }
-.box { position: absolute; left: var(--s02); top: var(--s02); width: var(--s05); height: var(--s05); border: var(--hairline) solid var(--border-strong-01); background: var(--layer-01); display: grid; place-items: center; color: var(--on-accent); }
+.box { position: absolute; left: var(--s03); top: var(--s03); width: var(--icon-rail); height: var(--icon-rail); border: var(--hairline) solid var(--border-strong-01); background: var(--layer-01); display: grid; place-items: center; color: var(--on-accent); }
 .box svg { width: var(--s04); height: var(--s04); }
 .scene.sel .box { background: var(--accent); border-color: var(--accent); }
 .scene.sel .still { outline: var(--tab-mark) solid var(--accent); outline-offset: calc(var(--tab-mark) * -1); }
@@ -139,6 +162,10 @@
 .sigTag { padding: 0 var(--s03); border-radius: var(--radius-pill); font-size: var(--t-label-size); line-height: var(--t-label-lh); font-weight: var(--t-w-strong); }
 .green .sigT, .green .sigTag { color: var(--sig-green); }
 .violet .sigT, .violet .sigTag { color: var(--sig-violet); }
+/* The tag is a tinted pill at the row's right end (Phase 1 .sig-top / .sig-tag, audit 16 Dec 2026). */
+.sigTop .sigTag { margin-left: auto; }
+.green .sigTag { background: color-mix(in srgb, var(--sig-green) 12%, var(--layer-01)); }
+.violet .sigTag { background: color-mix(in srgb, var(--sig-violet) 12%, var(--layer-01)); }
 .blue { background: color-mix(in srgb, var(--sig-blue) 5%, var(--layer-01)); }
 .blue > svg, .blue .sigT { color: var(--sig-blue); }
 /* Talent Agent + Super Admin (Phase 1 DS .sig-c): a grey panel in a hairline,
@@ -165,3 +192,12 @@
    underlined on hover so it reads as one. */
 .profLink { color: inherit; text-decoration: none; }
 .profLink:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Phone: the date stacks under the agent, so it drops its divider and inset (audit 16 Dec 2026). */
+@container page (max-width: 599.98px) {
+  .sigWhen { border-left: 0; padding-left: 0; }
+  /* Stacked under the agent, the date's mark takes the face's width so both labels start on one
+     line (Maryam 17 Dec 2026). */
+  .sigWhen > svg { box-sizing: content-box; padding-inline: calc((var(--avatar-sig) - var(--icon-page)) / 2); }
+  .sigWhen { gap: var(--s05); }
+}

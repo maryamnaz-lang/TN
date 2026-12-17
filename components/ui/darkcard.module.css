@@ -13,9 +13,6 @@
   background-image: var(--dark-haze);
   color: var(--on-dark);
 }
-@container page (max-width: 599.98px) {
-  .card { padding: var(--s06) var(--s05); }
-}
 .hd { display: flex; flex-direction: column; gap: var(--s05); }
 .hdRow {
   display: flex;
@@ -45,7 +42,18 @@
 .ahA { margin-left: auto; display: flex; align-items: center; gap: var(--s03); }
 @container page (max-width: 599.98px) {
   .ahB { max-width: none; flex-basis: 100%; }
-  .ahA { margin-left: 0; }
+  .ahA { margin-left: 0; flex-basis: 100%; }
+  /* The card's action spans its width on a phone, as Phase 1's black-card button does
+     (Phase 0 audit 16 Dec 2026). */
+  .ahA > * { flex: 1 1 0; justify-content: center; }
+  /* On a phone the card is 24 inside (32 left a 290px column on a 400 phone) and its action
+     row spans the card like every other black-card button there; the quiet head link
+     (View All Agents) drops under the title at the left edge rather than hanging alone at the
+     right (Maryam 17 Dec 2026). */
+  .card { padding: var(--s06); }
+  .slot { margin-left: 0; }
+  .actions { flex-basis: 100%; }
+  .actions > * { flex: 1 1 0; justify-content: center; }
 }
 
 /* Buttons on a black card (Phase 1 .dark-card .btn): 40 tall even when

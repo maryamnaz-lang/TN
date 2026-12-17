@@ -135,7 +135,7 @@ export const userTypeName = (u: U) => {
   return roleNames([...ext, ...staffRoles(u)]) || (ROLE_BY_K[mainRole(u)] || {}).name || "—";
 };
 /* Role filter (CUT G8: Cohort Leader). Internal roles by their own names. */
-export const ROLE_FILTER: [string, string][] = [["all", "All"], ["candidate", "Candidate"], ["agent", "Talent Agent"],
+export const ROLE_FILTER: [string, string][] = [["all", "All"], ["candidate", "Candidate"], ["agent", "Talent agent"],
   ...STAFF_ROLE_KEYS.filter((k) => k !== "admin").map((k) => [k, ROLE_BY_K[k]?.name] as [string, string])];
 export const roleGroup = (rf: string) => (rf === "all" ? "all" : STAFF_ROLE_KEYS.includes(rf) ? "internal" : rf);
 export const roleMatch = (u: U, rf: string) => rf === "all" ? true
@@ -160,7 +160,7 @@ export function userStatus(u: U): [Tone, string] {
   if (u.status === "invited") {
     const d = inviteDaysLeft(u);
     if (d == null) return ["warn", "Invited"];
-    return d <= 0 ? ["red", "Invitation Expired"] : ["warn", `Expires in ${d} day${d === 1 ? "" : "s"}`];
+    return d <= 0 ? ["red", "Invitation expired"] : ["warn", `Expires in ${d} day${d === 1 ? "" : "s"}`];
   }
   const k = u.status === "ok" ? "active" : u.status;
   return [toneOf(k), STATUS_LABEL[u.status] || cap(u.status)];

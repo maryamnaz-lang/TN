@@ -70,24 +70,24 @@ export const PORTALS: Record<PortalKey, Portal> = {
     person: { name: "Maryam Naz", first: "Maryam", role: "Candidate", img: "/images/people/candidate.jpg" },
     nav: [
       { key: "", title: "Dashboard", icon: "dashboard" },
-      { key: "level", title: "My Level", icon: "growth" },
-      { key: "enrollment", title: "Course Enrollment", icon: "book", stages: CHOOSING },
+      { key: "level", title: "My level", icon: "growth" },
+      { key: "enrollment", title: "Course enrollment", icon: "book", stages: CHOOSING },
       { key: "coursework", title: "Coursework", icon: "book", stages: STUDYING },
-      { key: "progress", title: "Course Progress", icon: "chart", stages: ENROLLED },
+      { key: "progress", title: "Course progress", icon: "chart", stages: ENROLLED },
       { key: "interviews", title: "Interviews", icon: "calendar" },
-      { key: "payments", title: "Payments", icon: "wallet" },
+      /* No Payments module in Phase 0 (Maryam 17 Dec 2026); components/candidate/Payments.tsx is
+         kept, unrouted, for a later phase. */
       { key: "profile", title: "Profile", icon: "user", foot: true },
     ],
   },
   agent: {
     key: "agent",
-    name: "Talent Agent",
-    person: { name: "Owen Clarke", first: "Owen", role: "Talent Agent", img: "/images/people/agent.jpg" },
+    name: "Talent agent",
+    person: { name: "Owen Clarke", first: "Owen", role: "Talent agent", img: "/images/people/agent.jpg" },
     nav: [
-      { key: "", title: "Home", icon: "dashboard" },
+      { key: "", title: "Dashboard", icon: "dashboard" },
       { key: "interviews", title: "Interviews", icon: "calendar" },
-      { key: "earnings", title: "Earnings", icon: "wallet" },
-      { key: "standing", title: "Standing", icon: "chart" },
+      /* No Earnings or Standing module in Phase 0 (Maryam 17 Dec 2026); AgentEarnings / AgentStanding are kept, unrouted. */
       { key: "profile", title: "Profile", icon: "user", foot: true },
     ],
   },
@@ -98,25 +98,25 @@ export const PORTALS: Record<PortalKey, Portal> = {
     person: { name: "Derek Sole", first: "Derek", role: "Super Admin", img: "/images/people/admin.jpg" },
     nav: [
       { key: "", title: "Dashboard", icon: "dashboard" },
-      { key: "users", title: "Users & Roles", icon: "group", subs: [
-        { key: "all", title: "All Users" },
-        { key: "roles", title: "Roles & Permissions" },
+      { key: "users", title: "Users & roles", icon: "group", subs: [
+        { key: "all", title: "All users" },
+        { key: "roles", title: "Roles & permissions" },
       ] },
-      { key: "catalogue", title: "Course Catalogue", icon: "book" },
+      { key: "catalogue", title: "Course catalogue", icon: "book" },
       { key: "interviews", title: "Interviews", icon: "video", subs: [
-        { key: "all", title: "All Interviews" },
-        { key: "recordings", title: "Recording, Scenes & Transcripts" },
+        { key: "all", title: "All interviews" },
+        { key: "recordings", title: "Recording, scenes & transcripts" },
       ] },
       { key: "levelling", title: "Levelling", icon: "growth", subs: [
-        { key: "log", title: "Levelling Log" },
-        { key: "approvals", title: "Level Approvals" },
+        { key: "log", title: "Levelling log" },
+        { key: "approvals", title: "Level approvals" },
       ] },
-      { key: "onboarding", title: "Onboarding Questions", icon: "document" },
-      { key: "finance", title: "Finance & Settlement", icon: "wallet", subs: [
+      { key: "onboarding", title: "Onboarding questions", icon: "document" },
+      { key: "finance", title: "Finance & settlement", icon: "wallet", subs: [
         { key: "transactions", title: "Transactions" },
         { key: "payouts", title: "Payouts" },
-        { key: "fees", title: "Fee Settings" },
-        { key: "discounts", title: "Discount Codes" },
+        { key: "fees", title: "Fee settings" },
+        { key: "discounts", title: "Discount codes" },
         { key: "reconciliation", title: "Reconciliation" },
       ] },
       { key: "integrations", title: "Integrations", icon: "link" },
@@ -127,11 +127,11 @@ export const PORTALS: Record<PortalKey, Portal> = {
 
 /* Pages reached from the account menu, not the rail. */
 export const ACCOUNT_PAGES: Record<PortalKey, { key: string; title: string }[]> = {
-  candidate: [{ key: "gallery", title: "Component Gallery" }],
+  candidate: [{ key: "gallery", title: "Component gallery" }],
   agent: [],
   admin: [
-    { key: "my-profile", title: "My Profile" },
-    { key: "general", title: "General Settings" },
+    { key: "my-profile", title: "My profile" },
+    { key: "general", title: "General settings" },
   ],
 };
 
@@ -204,6 +204,6 @@ export function resolve(p: PortalKey, slug: string[]) {
   const item = PORTALS[p].nav.find((n) => n.key === a);
   const sub = item?.subs?.find((s) => s.key === b) ?? (item?.subs ? item.subs[0] : undefined);
   const acct = ACCOUNT_PAGES[p].find((x) => x.key === a);
-  const title = a === "states" ? "Error States" : acct?.title ?? sub?.title ?? item?.title ?? "Page not found";
+  const title = a === "states" ? "Error states" : acct?.title ?? sub?.title ?? item?.title ?? "Page not found";
   return { item, sub, acct, title };
 }

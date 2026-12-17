@@ -34,3 +34,6 @@
 .tab .n { color: var(--text-helper); letter-spacing: inherit; }
 /* Phase 1 .lf-n on the selected tab reads black, not the accent. */
 .tab.on .n { color: var(--text-primary); }
+
+/* `fill` (Maryam 17 Dec 2026, the photo picker as live Phase 1 draws it): equal tabs, centred labels. */
+.fill > * { flex: 1 1 0; justify-content: center; text-align: center; }

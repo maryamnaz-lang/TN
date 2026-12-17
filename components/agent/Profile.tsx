@@ -1,19 +1,19 @@
 "use client";
+import { resetPasswordToast } from "@/lib/store";
 import { Chips as ChipRow, Chip } from "../ui/Chip";
 import { useState, type ReactNode } from "react";
 import { Page, PageHeader, Section, SectionHeader, Stack, Text } from "../primitives";
 import { Tabs } from "../ui/Tabs";
 import { Button } from "../ui/Button";
 import { Facts, Fact, Stats, Stat } from "../ui/Figures";
-import { Field, Input, TextArea, Form, FormRow } from "../ui/Field";
+import { Field, Input, TextArea, Form, FormRow, FormGrid } from "../ui/Field";
 import { ToggleRow } from "../ui/Toggle";
-import { Confirm } from "../ui/Confirm";
 import { Icon } from "../Icon";
 import { CalendarConnect } from "./Slots";
 import { WorkWeekSection } from "./WorkWeek";
-import { useDemo } from "@/lib/demo";
 import { AGENT as A, PUB, SPECIALISMS, INDUSTRIES, INTENTS, AGENT_NOTIF_TOGGLES, FEE_SPAN, typeNames, AGENT_WORK, type WorkWeek } from "@/data/agent";
 import { FEE_TRACKS } from "@/data/fees";
+import { SettingRow, LockTip } from "../ui/SettingRow";
 import p from "../candidate/profile.module.css";
 import s from "./agent.module.css";
 
@@ -23,8 +23,8 @@ import s from "./agent.module.css";
    CUT: the Training module status and certification copy (offline for V1).
    ============================================================ */
 const TABS = [
-  { key: "me", label: "My Profile" }, { key: "public", label: "Public Profile" },
-  { key: "priv", label: "Privacy Settings" }, /* Notifications tab removed (Maryam 16 Oct 2026) */
+  { key: "me", label: "My profile" }, { key: "public", label: "Public profile" },
+  { key: "priv", label: "Privacy settings" }, /* Notifications tab removed (Maryam 16 Oct 2026) */
 ];
 
 export function AgentProfile() {
@@ -53,7 +53,8 @@ const Chips = ({ items }: { items: string[] }) => (
    email (Maryam 10 Nov 2026). */
 function Id({ meta, meta2, dot, act, name = A.name }: { meta: ReactNode; meta2?: ReactNode; dot?: boolean; act?: ReactNode; name?: string }) {
   return (
-    <div className={p.idhead}>
+    /* `.fit`: the photo is as tall as the name + email beside it, on both tabs (Maryam 17 Dec 2026). */
+    <div className={`${p.idhead} ${p.fit}`}>
       <span className={p.photo}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={A.img} alt="" />
@@ -73,13 +74,19 @@ function Mine({ ind, setInd, int, setInt, specs, setSpecs, week, setWeek }: {
   ind: string[]; setInd: (v: string[]) => void; int: string[]; setInt: (v: string[]) => void;
   specs: string[]; setSpecs: (v: string[]) => void; week: WorkWeek; setWeek: (w: WorkWeek) => void;
 }) {
-  const [edit, setEdit] = useState<null | "details" | "specs" | "ind" | "int">(null);
-  const acts = (onSave: () => void) => (
+  const [edit, setEditRaw] = useState<null | "details" | "about" | "specs" | "ind" | "int">(null);
+  /* What the open section held when it opened: Save stays disabled until it differs, and Discard
+     puts it back (Maryam 17 Dec 2026). */
+  const [snap, setSnap] = useState<{ ind: string[]; int: string[]; specs: string[] } | null>(null);
+  const setEdit = (k: typeof edit) => { setSnap(k ? { ind, int, specs } : null); setEditRaw(k); };
+  const discard = () => { if (snap) { setInd(snap.ind); setInt(snap.int); setSpecs(snap.specs); } setEdit(null); };
+  const acts = (onSave: () => void, changed: boolean) => (
     <Stack row gap={3}>
-      <Button kind="secondary" icon="delete" onClick={() => setEdit(null)}>Discard Changes</Button>
-      <Button kind="primary" icon="check" onClick={onSave}>Save Changes</Button>
+      <Button kind="dangerSoft" size="sm" icon="delete" onClick={discard}>Discard Changes</Button>
+      <Button kind="primary" size="sm" icon="check" disabled={!changed} onClick={onSave}>Save Changes</Button>
     </Stack>
   );
+  const listChanged = (k: "ind" | "int" | "specs") => !!snap && JSON.stringify(snap[k]) !== JSON.stringify({ ind, int, specs }[k]);
   const pen = (k: typeof edit, label?: string) => label
     ? <Button kind="link" icon="add" onClick={() => setEdit(k)}>{label}</Button>
     : <Button kind="ghost" size="sm" icon="edit" label="Edit Specialities" onClick={() => setEdit(k)} />;
@@ -88,28 +95,30 @@ function Mine({ ind, setInd, int, setInt, specs, setSpecs, week, setWeek }: {
   const [name, setName] = useState(split), [draft, setDraft] = useState(split);
   const [calOn, setCalOn] = useState(false);
   const saveDetails = () => { setName(draft); setEdit(null); };
+  /* About is its own edit, out of Edit Details, as on the candidate profile (Maryam 17 Dec 2026). */
+  const [about, setAbout] = useState(PUB.about), [dAbout, setDAbout] = useState(PUB.about);
+  const saveAbout = () => { setAbout(dAbout.trim()); setEdit(null); };
   /* VISIBILITY GATE (Maryam 10 Nov 2026): the agent can list themselves only once their
      Outlook calendar is connected (it replaced the shift editor the same day). */
   const tip = calOn ? "" : "Connect your calendar to get listed.";
   return (
     <>
       <Section kind="block">
-        <Id meta={A.email} name={`${name.first} ${name.last}`.trim()} dot act={edit === "details" ? acts(saveDetails) : <Button kind="ghost" iconEnd="edit" onClick={() => { setDraft(name); setEdit("details"); }}>Edit Details</Button>} />
+        <Id meta={A.email} name={`${name.first} ${name.last}`.trim()} dot act={edit === "details" ? acts(saveDetails, draft.first !== name.first || draft.last !== name.last) : <Button kind="secondary" size="sm" icon="edit" onClick={() => { setDraft(name); setEdit("details"); }}>Edit Details</Button>} />
       </Section>
       {edit === "details" ? (
         <Section kind="block">
           <Form>
             {/* First name, last name and email on one row (Maryam 10 Nov 2026): the candidate
                 profile's three-up grid, stacking below 700px. */}
-            <div className={p.g3}>
+            <FormGrid>
               <Field label="First name"><Input value={draft.first} onChange={(e) => setDraft({ ...draft, first: e.target.value })} /></Field>
               <Field label="Last name"><Input value={draft.last} onChange={(e) => setDraft({ ...draft, last: e.target.value })} /></Field>
               <Field label="Email"><Input defaultValue={A.email} readOnly /></Field>
-            </div>
+            </FormGrid>
             {/* No time zone field (Maryam 10 Nov 2026, removed from the read and edit views). */}
             {/* The three fees are set by TalentNext and cannot be edited, so the edit view
                 leaves them out; they read on the facts band (Maryam 10 Nov 2026). */}
-            <Field label="About"><TextArea rows={5} defaultValue={PUB.about} /></Field>
           </Form>
         </Section>
       ) : (
@@ -117,36 +126,38 @@ function Mine({ ind, setInd, int, setInt, specs, setSpecs, week, setWeek }: {
           {/* One cell per track fee (Maryam 10 Nov 2026). The years of experience and the candidate
               types the Super Admin set on the invite join the band (Maryam 17 Nov 2026), so it is
               eight cells, two rows of four. Both are set by TalentNext, so neither is editable here. */}
-          <Facts cols={4}>
+          {/* Six cells, two rows of three like the candidate's facts; Assesses is gone and Experience
+              takes the candidate's Calendar 03 years mark (Maryam 17 Dec 2026). */}
+          <Facts>
             {FEE_TRACKS.map((t) => <Fact key={t.key} icon="wallet" label={`${t.label} fee`} value={`$${A.fees[t.key]}`} />)}
-            <Fact icon="time" label="Experience" value={`${A.years} years`} />
+            <Fact icon="calendar03" label="Experience" value={`${A.years} years`} />
             <Fact icon="user" label="Who you can interview" value={typeNames(A.types)} />
-            <Fact icon="growth" label="Assesses" value={A.rangeShort} />
             <Fact icon="video" label="Interviews" value={String(A.ivs)} />
-            <Fact icon="starOutline" label="Rating" value={String(A.rating)} />
           </Facts>
         </Section>
       )}
-      {/* The edit form carries its own About field, so the read-only section hides while it is open (Maryam 10 Nov 2026). */}
-      {edit !== "details" && (
-        <Section>
-          <SectionHeader title="About" />
-          <Text role="body" ink="secondary">{PUB.about}</Text>
-        </Section>
-      )}
+      {/* About: its own edit; empty, a plus at the heading's right over one plain line (the candidate's pattern). */}
+      <Section>
+        <SectionHeader title="About" actions={edit === "about" ? acts(saveAbout, dAbout.trim() !== about)
+          : about ? <Button kind="ghost" size="sm" icon="edit" label="Edit About" onClick={() => { setDAbout(about); setEdit("about"); }} />
+          : <Button kind="ghost" size="sm" icon="add" label="Add About" onClick={() => { setDAbout(""); setEdit("about"); }} />} />
+        {edit === "about"
+          ? <Form><TextArea aria-label="About" value={dAbout} placeholder="Two or three sentences on how you interview and what you look for." onChange={(e) => setDAbout(e.target.value)} /></Form>
+          : about ? <Text role="body" ink="secondary">{about}</Text> : <Text role="desc" as="p">No introduction added.</Text>}
+      </Section>
       {/* The zone and the working week come before the calendar they shape (Maryam 20 Nov 2026). */}
       <WorkWeekSection week={week} onChange={setWeek} />
       <CalendarConnect connected={calOn} setConnected={setCalOn} email={A.email} />
       <Section>
-        <SectionHeader title="Specialities" actions={edit === "specs" ? acts(() => setEdit(null)) : pen("specs")} />
+        <SectionHeader title="Specialities" actions={edit === "specs" ? acts(() => setEdit(null), listChanged("specs")) : pen("specs")} />
         {edit === "specs" ? <Editable list={specs} onChange={setSpecs} placeholder="Add a speciality" /> : <Chips items={specs} />}
       </Section>
       <Section>
-        <SectionHeader title="Industries you work with" actions={edit === "ind" ? acts(() => setEdit(null)) : pen("ind", "Add Industry")} />
+        <SectionHeader title="Industries you work with" actions={edit === "ind" ? acts(() => setEdit(null), listChanged("ind")) : pen("ind", "Add Industry")} />
         {edit === "ind" ? <Pick opts={INDUSTRIES} sel={ind} onChange={setInd} /> : <Chips items={ind} />}
       </Section>
       <Section>
-        <SectionHeader title="Intents you work with" actions={edit === "int" ? acts(() => setEdit(null)) : pen("int", "Add Intent")} />
+        <SectionHeader title="Intents you work with" actions={edit === "int" ? acts(() => setEdit(null), listChanged("int")) : pen("int", "Add Intent")} />
         {edit === "int" ? <Pick opts={INTENTS} sel={int} onChange={setInt} /> : <Chips items={int} />}
       </Section>
       <Section>
@@ -196,19 +207,20 @@ function Public({ ind, int, specs }: { ind: string[]; int: string[]; specs: stri
   return (
     <>
       <Section kind="block" noline>
-        <Id meta={<span className={s.rate}><Icon name="star" />{A.rating} · Assesses {A.rangeShort}</span>} />
+        {/* The email under the name, not the assess range (Maryam 17 Dec 2026). */}
+        <Id meta={A.email} />
       </Section>
       <Section kind="block" bare>
         <Stats>
-          <Stat icon="wallet" label="Interview Fee" value={FEE_SPAN} />
+          <Stat icon="wallet" label="Interview fee" value={FEE_SPAN} />
           <Stat icon="calendar" label="Availability" value={PUB.hoursFig} />
-          <Stat icon="time" label="Evaluation Time" value="24 hrs" />
+          <Stat icon="time" label="Evaluation time" value="24 hrs" />
           <Stat icon="work" label="Experience" value={PUB.yrs} />
         </Stats>
       </Section>
       <Section noline>
         <SectionHeader title="About me" />
-        <Text role="body" ink="secondary">{PUB.about}</Text>
+        <Text role="body" ink="secondary">{PUB.about || "No introduction added."}</Text>
       </Section>
       <Section noline><SectionHeader title="Specialities" /><Chips items={specs} /></Section>
       <Section noline><SectionHeader title="Industries" /><Chips items={ind} /></Section>
@@ -218,52 +230,17 @@ function Public({ ind, int, specs }: { ind: string[]; int: string[]; specs: stri
 }
 
 function Privacy() {
-  const { setUi } = useDemo();
-  const [pw, setPw] = useState(false);
-  const [del, setDel] = useState(false);
   return (
     <>
       <Section>
-        <SectionHeader title="Sign-In & Security" />
-        {/* Phase 1 .pf-sr: an 18px mark, the line over its note, no rule between the rows. */}
-        <div className={`${p.srow} ${p.srowIc}`}>
-          <Icon name="email" />
-          <span className={p.srowB}><Text role="h4" as="span">{A.email}</Text><Text role="desc" as="span">Your email address is used to sign in and cannot be changed.</Text></span>
-        </div>
-        <div className={`${p.srow} ${p.srowIc}`}>
-          <Icon name="locked" />
-          <span className={p.srowB}><Text role="h4" as="span">Password</Text><Text role="desc" as="span">Last changed 12 June</Text></span>
-          {!pw && <Button kind="ghost" size="sm" icon="renew" onClick={() => setPw(true)}>Reset Password</Button>}
-        </div>
-        {pw && (
-          <div className={p.pwForm}>
-            <Form>
-              <Field label="Current password"><Input type="password" /></Field>
-              <FormRow>
-                <Field label="New password"><Input type="password" /></Field>
-                <Field label="Confirm new password"><Input type="password" /></Field>
-              </FormRow>
-              <Stack row gap={3}>
-                <Button kind="secondary" onClick={() => setPw(false)}>Cancel</Button>
-                <Button kind="primary" onClick={() => setPw(false)}>Update Password</Button>
-              </Stack>
-            </Form>
-          </div>
-        )}
+        <SectionHeader title="Sign-in & security" />
+        {/* The shared <SettingRow>, as on the candidate's Privacy settings (Maryam 17 Dec 2026). */}
+        <SettingRow title="Email address" desc={A.email} action={<LockTip tip="You can't change your email address" />} />
+        <SettingRow title="Password" desc="Last changed 12 June"
+          action={<Button kind="secondary" size="sm" icon="renew" onClick={() => resetPasswordToast(A.email)}>Reset password</Button>} />
+        {/* No inline password form: the reset link is emailed and a toast says so (Maryam 17 Dec 2026). */}
       </Section>
-      <Section>
-        <SectionHeader title="Close Your Account" />
-        {/* Phase 1 .close-b: the words left, the deep-red button on the right. */}
-        <div className={p.closeB}>
-          <Text role="body" ink="secondary" className={p.closeX}>Closing your account permanently deletes your profile, notes, and interview recordings.</Text>
-          <Button kind="dangerInk" onClick={() => setDel(true)}>Delete Account</Button>
-        </div>
-      </Section>
-      {del && (
-        <Confirm icon="delete" danger title="Delete your account?" ok="Delete My Account"
-          desc="This removes your profile, your notes and your interview recordings. This cannot be undone."
-          onCancel={() => setDel(false)} onOk={() => { setDel(false); setUi({ logout: true }); }} />
-      )}
+      {/* Closing your account removed: no account deletion in Phase 0 (Maryam 17 Dec 2026). */}
     </>
   );
 }

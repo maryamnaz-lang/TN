@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import tt from "../ui/tooltip.module.css";
 import s from "./shell.module.css";
 import c from "./chrome.module.css";
 import { Icon } from "../Icon";
@@ -80,9 +81,11 @@ export function AppShell({ portal, children }: { portal: PortalKey; children: Re
     // An admin parent answers hover with its sub-module flyout, so it carries no tooltip (Phase 1).
     const flyout = portal === "admin" && !!n.subs;
     const link = (
-      <Link href={href(portal, n.key, n.subs?.[0].key ?? "")} onClick={n.subs ? (e) => { e.currentTarget.blur(); setShut(n.key); } : undefined} className={`${s.item} ${on ? s.on : ""}`} title={flyout ? undefined : n.title} aria-label={n.title}>
+      <Link href={href(portal, n.key, n.subs?.[0].key ?? "")} onClick={n.subs ? (e) => { e.currentTarget.blur(); setShut(n.key); } : undefined} className={`${s.item} ${on ? s.on : ""}`} aria-label={n.title}>
         <Icon name={n.icon} />
         <span className={`${s.label} t-compact w-strong`}>{n.title}</span>
+        {/* The shut rail names the module in the shared tooltip, never the browser's (17 Dec 2026). */}
+        {!flyout && <span className={`${tt.tip} ${s.railTip} t-label`} aria-hidden>{n.title}</span>}
         {n.subs && <span className={`${s.chev} ${on ? s.up : ""}`}><Icon name="chevDown" /></span>}
       </Link>
     );
@@ -175,7 +178,7 @@ export function AppShell({ portal, children }: { portal: PortalKey; children: Re
                     ))}
                     <div className={s.menuSep} />
                     <button className={`${s.menuI} t-body`} role="menuitem" onClick={() => { setAcct(false); setLogout(true); }}>
-                      <Icon name="logout" />Sign Out
+                      <Icon name="logout" />Log Out
                     </button>
                   </div>
                 )}
@@ -190,7 +193,8 @@ export function AppShell({ portal, children }: { portal: PortalKey; children: Re
               <ul className={s.railFoot}>
                 {foot.map(railItem)}
                 <li>
-                  <button className={s.item} onClick={() => setLogout(true)} title="Log out" aria-label="Log out">
+                  <button className={s.item} onClick={() => setLogout(true)} aria-label="Log out">
+                    <span className={`${tt.tip} ${s.railTip} t-label`} aria-hidden>Log out</span>
                     <Icon name="logout" />
                     <span className={`${s.label} t-compact w-strong`}>Log out</span>
                   </button>
@@ -208,7 +212,7 @@ export function AppShell({ portal, children }: { portal: PortalKey; children: Re
 
           <div id="p0-modal" className={s.modalLayer} />
           {gate && (
-            <Dialog icon="document" title="Let's Get to Know You Better"
+            <Dialog icon="document" title="Let's get to know you better"
               desc="Complete a short diagnostic quiz to help us uncover your skills, recognize your strengths, and understand your potential."
               onClose={() => setGate(false)}
               actions={<>
@@ -221,7 +225,7 @@ export function AppShell({ portal, children }: { portal: PortalKey; children: Re
             <Confirm
               icon="logout"
               title="Are you sure you want to log out?"
-              desc="If you want to logout please confirm your action below"
+              desc="If you want to log out please confirm your action below"
               ok="Log Out"
               onCancel={() => setLogout(false)}
               onOk={() => { setLogout(false); router.push("/auth/login/"); }}
@@ -277,6 +281,15 @@ export function DemoMenu({ portal }: { portal: PortalKey }) {
               </button>
             ))}
           </div>
+          {portal === "agent" && (
+            <label>
+              <Text role="label" ink="secondary">Stage</Text>
+              <select className={c.select} value={String(ui.agStage ?? "booked")} onChange={(e) => setUi({ agStage: e.target.value, agEnded: [], agLeft: null, agCall: null })}>
+                <option value="booked">Interviews booked</option>
+                <option value="none">No upcoming interviews</option>
+              </select>
+            </label>
+          )}
           {portal === "agent" && (
             <label>
               <Text role="label" ink="secondary">Candidate role</Text>

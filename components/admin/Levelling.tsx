@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { Tooltip } from "../ui/Tooltip";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -74,7 +75,7 @@ export function AdminLevellingLog() {
   };
   return (
     <Page>
-      <PageHeader title="Levelling Log" desc="Every level change that has gone live, across every candidate. Who moved, who proposed it, who approved it and when it happened."
+      <PageHeader title="Levelling log" desc="Every level change that has gone live, across every candidate. Who moved, who proposed it, who approved it and when it happened."
         actions={<Button kind="ghost" size="sm" icon="download" onClick={() => exportToast(rows.length)}>Export</Button>} />
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by candidate name or email" />}
@@ -128,7 +129,7 @@ export function AdminLevelChange({ id }: { id: string }) {
         </div>
         <Facts>
           <Fact icon="growth" label="Levelling" value={r.from ? `${r.from} to ${r.to}` : r.to} />
-          <Fact icon="user" label="Talent Agent" value={r.proposedBy ? <Face name={r.proposedBy} /> : "—"} />
+          <Fact icon="user" label="Talent agent" value={r.proposedBy ? <Face name={r.proposedBy} /> : "—"} />
           <Fact icon="shield" label="Approved by" value={r.approvedBy ? <Face name={r.approvedBy} /> : "—"} />
           <Fact icon="chart" label="Direction" value={r.direction || "—"} />
           <Fact icon="skill" label="Acronyms" value={lettersLabel(r.toLetters) || "—"} />
@@ -173,7 +174,7 @@ export function AdminApprovals() {
     .filter((x) => !q || [x.cand, x.agent, x.kind].some((v) => String(v).toLowerCase().includes(ql)));
   return (
     <Page>
-      <PageHeader title="Level Approvals" desc="Interviews the agent has submitted with a recording, a level recommendation and their notes. Open one to read Tal’s take and approve or override it." />
+      <PageHeader title="Level approvals" desc="Interviews the agent has submitted with a recording, a level evaluation and their notes. Open one to read Tal’s take and approve or override it." />
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by candidate or agent" />}
           filters={<>
@@ -185,11 +186,11 @@ export function AdminApprovals() {
             actions={(x) => [{ icon: "view", label: "Review & decide", onClick: () => router.push(`/admin/levelling/approvals/${x.id}/`) }]} cols={[
             { key: "c", label: "Candidate", cell: (x) => <PersonCell name={x.cand} img={face(x.cand)} sub={candEmail(x.cand)} /> },
             { key: "a", label: "Agent", cell: (x) => <PersonCell name={x.agent} img={face(x.agent)} /> },
-            { key: "w", label: "Interview Date", cell: (x) => x.when },
-            { key: "ap", label: "Agent Proposed", cell: (x) => levelLetters(x.agentLevel, x.agentLetters) },
-            { key: "tp", label: "Tal Proposed", cell: (x) => (x.talLevel ? levelLetters(x.talLevel, x.talLetters) : "—") },
-            { key: "f", label: "Recommendation sent", cell: (x) => x.filed || x.submitted || "—" },
-            { key: "d", label: "Due Time", cell: (x) => <Due iv={x} /> },
+            { key: "w", label: "Interview date", cell: (x) => x.when },
+            { key: "ap", label: "Agent proposed", cell: (x) => levelLetters(x.agentLevel, x.agentLetters) },
+            { key: "tp", label: "Tal proposed", cell: (x) => (x.talLevel ? levelLetters(x.talLevel, x.talLetters) : "—") },
+            { key: "f", label: "Evaluation sent", cell: (x) => x.filed || x.submitted || "—" },
+            { key: "d", label: "Due time", cell: (x) => <Due iv={x} /> },
           ]} />
         ) : <div className={s.empty}><Icon name="checkOutline" /><Text role="h4" as="span">Nothing waiting on you</Text><Text role="desc" as="span">Every submitted interview has a decision.</Text></div>}
       </Section>
@@ -215,7 +216,7 @@ function decide(iv: any, decision: string, level: string, letters: string[], dec
 export function AdminApproval({ id }: { id: string }) {
   useStore();
   const iv = PAST_IVS.find((x) => x.id === id);
-  const [tab, setTab] = useState("recommendation");
+  const [tab, setTab] = useState("evaluation");
   const [ask, setAsk] = useState<null | "agent" | "tal">(null);
   const [ovr, setOvr] = useState(false);
   if (!iv) return null;
@@ -224,19 +225,19 @@ export function AdminApproval({ id }: { id: string }) {
   return (
     <Page>
       <PageHeader back="/admin/levelling/approvals/" title="Level approval" desc={`${iv.cand} · ${iv.agent} · ${iv.when}`} />
-      <Section kind="tabs"><Tabs value={tab} onChange={setTab} items={[{ key: "recommendation", label: "Recommendation" }, { key: "transcript", label: "Transcript" }]} /></Section>
+      <Section kind="tabs"><Tabs value={tab} onChange={setTab} items={[{ key: "evaluation", label: "Evaluation" }, { key: "transcript", label: "Transcript" }]} /></Section>
       {tab === "transcript" ? (
         iv.transcript === "Failed"
-          ? <Section><Text role="desc" as="p">No transcript exists for this interview. Settle the level on the agent’s recommendation in the Recommendation tab.</Text></Section>
+          ? <Section><Text role="desc" as="p">No transcript exists for this interview. Settle the level on the agent’s evaluation in the Evaluation tab.</Text></Section>
           : <Transcript cand={iv.cand} />
       ) : (
         <>
           <Section kind="block">
             <Facts>
               <Fact icon="starOutline" label="Candidate rating" value={Number(iv.rating).toFixed(1)} />
-              <Fact icon="document" label="Recommendation sent" value={iv.filed || iv.submitted || "—"} />
+              <Fact icon="document" label="Evaluation sent" value={iv.filed || iv.submitted || "—"} />
               <Fact icon="flag" label="Source" value={type} />
-              <Fact icon="video" label="Interview" value={isRe(iv.kind) ? "Re-interview" : "First Interview"} />
+              <Fact icon="video" label="Interview" value={isRe(iv.kind) ? "Re-interview" : "First interview"} />
             </Facts>
           </Section>
           <RecSection cand={iv.cand} agent={iv.agent} />
@@ -297,8 +298,10 @@ function OverrideSheet({ title, ok, ctx, level, letters, close, onSave, gate, co
             {LETTERS.map((x) => {
               const on = lt.includes(x.k);
               return (
-                <button key={x.k} type="button" title={`${x.name} — ${x.meaning}`} aria-pressed={on} className={`${l.chip} ${on ? l.on : ""} t-label`}
-                  onClick={() => setLt((a) => (on ? a.filter((k) => k !== x.k) : [...a, x.k]))}><b>{x.ltr}</b>{x.name}</button>
+                <Tooltip key={x.k} tip={`${x.name}: ${x.meaning}`} align="start">
+                  <button type="button" aria-pressed={on} className={`${l.chip} ${on ? l.on : ""} t-label`}
+                    onClick={() => setLt((a) => (on ? a.filter((k) => k !== x.k) : [...a, x.k]))}><b>{x.ltr}</b>{x.name}</button>
+                </Tooltip>
               );
             })}
           </div>

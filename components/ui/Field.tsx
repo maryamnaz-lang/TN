@@ -13,10 +13,12 @@ export function Field({ label, required, help, error, children, group }: {
 }) {
   const Tag = group ? "div" : "label";
   return (
-    <Tag className={s.f} role={group ? "group" : undefined}>
+    <Tag className={error ? `${s.f} ${s.hasErr}` : s.f} role={group ? "group" : undefined}>
       <Text role="label" as="span">{label}{required && <span className={s.req}>*</span>}</Text>
       {children}
-      {error ? <Text role="caption" as="span" className={s.err}>{error}</Text>
+      {/* THE ERROR STATE (Maryam 17 Dec 2026): the field's line turns red and an info mark +
+          the message sit under it, in the error red. */}
+      {error ? <span className={s.err} role="alert"><Icon name="info" className={s.errIc} /><Text role="caption" as="span" className={s.errT}>{error}</Text></span>
         : help && <Text role="caption" as="span" className={s.help}>{help}</Text>}
     </Tag>
   );
@@ -38,6 +40,10 @@ export { PhoneInput, dialFlag } from "./PhoneInput";
 /* <Form> stacks fields 32 apart; <FormRow> puts two side by side from 600px. */
 export const Form = ({ children }: { children: ReactNode }) => <div className={s.form}>{children}</div>;
 export const FormRow = ({ children }: { children: ReactNode }) => <div className={s.row2}>{children}</div>;
+/* <FormGrid> — THE in-place edit grid (Maryam 17 Dec 2026): a fixed three columns, every field one
+   column wide, so a fourth or fifth field wraps to the next line at the same width. One column on
+   a phone. Long text (a TextArea) sits outside it, full width. */
+export const FormGrid = ({ children }: { children: ReactNode }) => <div className={s.grid3}>{children}</div>;
 
 /* <Search> — the toolbar search, with a clear (X) while it holds text. */
 export function Search({ value, onChange, placeholder = "Search" }: { value: string; onChange: (v: string) => void; placeholder?: string }) {

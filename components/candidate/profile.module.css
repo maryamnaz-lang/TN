@@ -15,6 +15,14 @@
 .pencil svg { width: var(--s05); height: var(--s05); }
 .idB { display: flex; flex-direction: column; gap: var(--s02); flex: 1 1 auto; min-width: 0; }
 .idAct { display: flex; gap: var(--s04); margin-left: auto; }
+/* ON A PHONE THE IDENTITY'S ACTION TAKES ITS OWN ROW under the photo and name, starting at the
+   left edge; a primary (Book Priya) spans it (Maryam 17 Dec 2026). Beside a long name it used to
+   wrap and hang alone at the right ("Edit Details" on the agent profile). */
+@container page (max-width: 599.98px) {
+  .idAct { flex-basis: 100%; margin-left: 0; }
+  .idAct > :is([data-kind="ghost"], [data-kind="text"]) { padding-left: 0; }
+  .idAct > :is([data-kind="primary"], [data-kind="accent"]) { flex: 1 1 0; justify-content: center; }
+}
 
 /* ---- CV rows (experience, education, licences) ---- */
 .cv { display: flex; flex-direction: column; }
@@ -34,11 +42,15 @@
 .entry { padding: var(--s05); border: var(--hairline) solid var(--rule); }
 .entry + .entry { margin-top: var(--s05); }
 .entryH { display: flex; align-items: center; justify-content: space-between; gap: var(--s04); margin-bottom: var(--s05); }
-.g3 { display: grid; gap: var(--field-gap); grid-template-columns: minmax(0, 1fr); }
-@container page (min-width: 700px) { .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* .g3 moved to the shared <FormGrid> (ui/Field), 17 Dec 2026. */
 
 /* ---- Interview scenes row (.scv) ---- */
 .scvRow { display: grid; grid-auto-flow: column; grid-auto-columns: var(--scv-w); gap: var(--s05); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: var(--s02); }
+/* The row runs past the right margin to the wall, so the next card reads as "more to the side"
+   (Phase 1 .scv-row: margin-right -pad-x, padding-right pad-x; Phase 0 audit 16 Dec 2026). */
+.scvRow { margin-right: calc(var(--pad-x) * -1); padding-right: var(--pad-x); scroll-padding-left: 0; }
+/* On a phone a 240px portrait card was 320 tall, a whole screen of one face (Maryam 17 Dec 2026). */
+@container page (max-width: 599.98px) { .scvRow { grid-auto-columns: var(--scv-w-m); } }
 .scvArt { position: relative; display: block; }
 .scvStill.scvStill { aspect-ratio: 3 / 4; }
 .scv { scroll-snap-align: start; }
@@ -66,14 +78,17 @@
 .crsH { display: flex; align-items: center; gap: var(--s04); }
 
 /* ---- Privacy ---- */
-.srow { display: flex; align-items: center; justify-content: space-between; gap: var(--s05); padding: var(--s05) 0; border-bottom: var(--hairline) solid var(--rule); flex-wrap: wrap; }
-.srowB { display: flex; flex-direction: column; gap: var(--s01); min-width: 0; }
 .pwForm { padding: var(--s05) 0; border-bottom: var(--hairline) solid var(--rule); }
 
 /* ---- Photo picker ---- */
 .pick { min-height: calc(var(--s12) * 3); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s06); }
 .big { width: var(--avatar-pick); height: var(--avatar-pick); border-radius: var(--radius-pill); object-fit: cover; }
-.bigEmpty { width: var(--avatar-pick); height: var(--avatar-pick); border-radius: var(--radius-pill); background: var(--surface-2); display: grid; place-items: center; color: var(--text-secondary); }
+.bigEmpty { width: var(--avatar-pick); height: var(--avatar-pick); border-radius: var(--radius-pill); background: var(--rule); /* #efefef: #fcfcfc vanished on the white modal (Maryam 17 Dec 2026) */ display: grid; place-items: center; color: var(--text-secondary); }
+/* The picker's disc carries a red delete badge: the profile pencil's format, --accent ground, sat on the
+   160px disc's rim (Maryam 17 Dec 2026). */
+.bigWrap { position: relative; display: inline-flex; }
+.pencilDel { right: var(--s02); bottom: var(--s02); background: var(--accent); }
+.pencilDel:hover { background: var(--accent-2); }
 .bigEmpty svg { width: var(--s08); height: var(--s08); }
 .avs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s04); }
 .av { border-radius: var(--radius-pill); padding: var(--s01); border: var(--tab-mark) solid transparent; }
@@ -83,13 +98,6 @@
 
 /* The last row draws no line of its own: the section's divider or air closes the list, so two lines never stack. */
 .cvRow:last-child { border-bottom: 0; }
-.srow:last-child, .pwForm:last-child { border-bottom: 0; }
-.srowIc { justify-content: flex-start; gap: var(--s05); padding: var(--s04) 0; border-bottom: 0; flex-wrap: nowrap; }
-.srowIc > svg { width: var(--icon-page); height: var(--icon-page); flex: none; color: var(--icon-primary); }
-.srowIc > :last-child:not(.srowB) { margin-left: auto; }
-.closeB { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s05) var(--s06); }
-.closeX { flex: 1 1 calc(var(--s12) * 4); max-width: var(--qa-max); }
-.closeB > :last-child { margin-left: auto; }
 
 /* ---- A CV entry's logo row (24 Nov 2026): the row's own logo square, then Upload / Remove ---- */
 .logoF { position: relative; align-self: flex-start; display: inline-flex; }
@@ -108,3 +116,4 @@
 /* An uploaded logo is a disc with no frame (Maryam 25 Nov 2026), in the edit field and its preview,
    so it is cropped to fill rather than contained; the empty state keeps the framed square + icon. */
 .logoImg { border: 0; border-radius: var(--radius-pill); background-size: cover; }
+

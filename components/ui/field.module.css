@@ -6,7 +6,13 @@
 .f { display: flex; flex-direction: column; gap: var(--label-gap); min-width: 0; }
 .req { color: var(--accent); margin-left: var(--s01); }
 .help { color: var(--text-helper); }
-.err { color: var(--support-error); }
+.err { display: flex; align-items: center; gap: var(--s02); color: var(--support-error); }
+/* the caption role inks itself --text-helper; the message must be the error red */
+.err .errT { color: var(--support-error); }
+.errIc { flex: none; width: var(--s05); height: var(--s05); }
+/* an errored field's line is the error red, 1px at rest and 2px on focus (same no-height-change shadow) */
+.hasErr .inp, .hasErr .inp:focus { border-bottom-color: var(--support-error); }
+.hasErr .inp:focus { box-shadow: inset 0 calc(var(--hairline) * -1) 0 var(--support-error); }
 
 .inp {
   width: 100%;
@@ -65,3 +71,7 @@ textarea.inp { height: auto; min-height: calc(var(--s12) + var(--s06)); padding-
 /* Super Admin forms: the label is book weight in black (Maryam 19 Oct 2026, was the grey). */
 :global([data-portal="admin"]) .f > span:first-child { font-weight: var(--t-w-book); color: var(--text-primary); }
 
+
+/* <FormGrid>: three fixed columns once the page column is 700 wide, one below. */
+.grid3 { display: grid; gap: var(--field-gap); grid-template-columns: minmax(0, 1fr); }
+@container page (min-width: 700px) { .grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

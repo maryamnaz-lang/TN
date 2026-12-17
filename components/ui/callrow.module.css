@@ -16,6 +16,20 @@
 .crow .act > :has(> svg:first-child) { padding-right: calc(var(--s05) + var(--s02)); }
 .crow .act > :has(> svg:last-child) { padding-left: calc(var(--s05) + var(--s02)); }
 .crow .act svg { width: var(--icon-sm); height: var(--icon-sm); }
+/* A wrapper holding a pair (Reschedule + Join) is not a button: it takes no height or
+   padding of its own, and its buttons are the 40-tall ones (audit 16 Dec 2026). */
+.crow .act > :not(a):not(button) { height: auto; padding: 0; }
+.crow .act > :not(a):not(button) > * { height: var(--s08); }
 .crow .act > :has(> svg:first-child) { gap: var(--s02); }
 .when { display: inline-flex; align-items: center; gap: var(--s03); }
 .when svg { width: var(--icon-page); height: var(--icon-page); }
+
+/* ON A PHONE THE ACTIONS SPAN THE CARD (Phase 1 .crow-a: "below 900 it goes full-width"; Phase 0
+   audit 16 Dec 2026). Two actions (Rejoin + End Interview) share the width equally. */
+@container app (max-width: 899.98px) {
+  .act { flex-basis: 100%; }
+  .crow .act > * { flex: 1 1 0; justify-content: center; }
+  /* A pair wrapped in a row (Reschedule + Join) shares the width the same way. */
+  .crow .act > :not(a):not(button) { width: 100%; flex-wrap: nowrap; }
+  .crow .act > :not(a):not(button) > * { flex: 1 1 0; justify-content: center; }
+}

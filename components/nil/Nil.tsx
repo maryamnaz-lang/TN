@@ -55,7 +55,7 @@ function Card({ pill, title, children }: { pill: string; title: string; children
   return (
     <div className={s.wrap}>
       <div className={s.card}>
-        <p className={s.eyebrow}>What’s Next Quiz</p>
+        <p className={s.eyebrow}>What’s next Quiz</p>
         <span className={s.pill}>{pill}</span>
         <h1 className={s.h1}>{title}</h1>
         {children}

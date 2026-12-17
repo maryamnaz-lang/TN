@@ -37,7 +37,7 @@ export function TalLabel({ children = "Tal recommends" }: { children?: ReactNode
 export const DarkCardActions = ({ children }: { children: ReactNode }) => <div className={s.actions}>{children}</div>;
 
 /* <DarkHeadCard> — the black card that is one heading row (Phase 1 aiHead on a
-   .dark-card, e.g. "Your Learning Pulse"): the sparkle + title, the sentence
+   .dark-card, e.g. "Your learning pulse"): the sparkle + title, the sentence
    under it, and ONE action centred on the right. No rule inside. */
 export function DarkHeadCard({ title, desc, act }: { title: string; desc: ReactNode; act?: ReactNode }) {
   return (

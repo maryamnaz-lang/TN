@@ -10,7 +10,14 @@ a.row:hover { background: var(--overlay-hover); }
 .go { width: var(--icon-rail); height: var(--icon-rail); flex: none; color: var(--text-secondary); }
 a.row:hover .go { color: var(--accent); }
 .act { flex: none; margin-left: auto; }
+/* ON A PHONE THE ROW STAYS ONE ROW (Phase 1 .bk-row): the words wrap inside their own column and
+   the arrow stays at the right end. Beside a day/time block the face goes, as Phase 1 drops the
+   row's lead mark below 600, so the name keeps its width. Only a row with an action wraps, the
+   action taking a line of its own (Phase 0 audit 16 Dec 2026). */
 @container page (max-width: 599.98px) {
-  .row { flex-wrap: wrap; }
+  .row:has(> .act) { flex-wrap: wrap; }
+  .row:has(> .day) > .face { display: none; }
   .act { flex-basis: 100%; }
 }
+
+.nameRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s02) var(--s03); }

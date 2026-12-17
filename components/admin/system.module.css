@@ -17,17 +17,11 @@
 .x:hover { color: var(--accent-text); }
 .check { display: inline-flex; align-items: center; gap: var(--s03); color: var(--text-primary); }
 
-/* A list of service / session rows: mark on a light-grey chip, words, action. */
+/* A service / session row is <SettingRow>; .ic is its light-grey mark chip (the `lead`). */
 .list { display: flex; flex-direction: column; }
-.row { display: flex; align-items: center; gap: var(--s05); padding: var(--s06) 0; border-bottom: var(--hairline) solid var(--rule); }
-.row:last-child { border-bottom: 0; }
 .ic { width: var(--s08); height: var(--s08); display: grid; place-items: center; background: var(--layer-02); color: var(--icon-primary); flex: none; }
 .ic svg { width: var(--icon-page); height: var(--icon-page); }
-.rowB { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s01); }
-.rowT { display: inline-flex; align-items: center; gap: var(--s03); flex-wrap: wrap; }
 
-/* A plain setting row with a state on the right (two-factor "Always on"). */
-.tg { display: flex; align-items: center; justify-content: space-between; gap: var(--s06); padding: var(--s05) 0; border-bottom: var(--hairline) solid var(--rule); }
 
 /* Template editor. */
 .lbl { display: block; margin-bottom: var(--s02); }
@@ -43,9 +37,6 @@
   .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* The last row draws no line of its own: the section's divider or air closes the list, so two lines never stack. */
-.row:last-child { border-bottom: 0; }
-.tg:last-child { border-bottom: 0; }
 
 /* TN-77 S-26 (14 Dec 2026): an empty Departments list is a bordered block with its one way forward. */
 .emptyBlock { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s04); padding: var(--s06); border: var(--hairline) solid var(--rule); }

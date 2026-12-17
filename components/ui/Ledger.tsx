@@ -11,7 +11,7 @@ export function Ledger({ head, rows, num = [] }: { head: string[]; rows: ReactNo
     <div className={s.tbl} style={{ "--cols": head.length } as React.CSSProperties}>
       <div className={`${s.r} ${s.head}`}>{head.map((h, i) => <span key={h} className={num.includes(i) ? s.num : ""}>{h}</span>)}</div>
       {rows.map((r, j) => (
-        <div key={j} className={s.r}>{r.map((c, i) => <span key={i} className={num.includes(i) ? s.num : ""}>{c}</span>)}</div>
+        <div key={j} className={s.r}>{r.map((c, i) => <span key={i} data-l={head[i]} className={num.includes(i) ? s.num : ""}>{c}</span>)}</div>
       ))}
     </div>
   );

@@ -62,6 +62,10 @@
 .phBack {
   display: inline-flex; align-items: center; justify-content: center;
   width: var(--s08); height: var(--s08); margin-left: calc(var(--s04) * -1);
+  /* HALF THE GAP to the title (Maryam 17 Dec 2026): the header's 16 gap plus the tap box's own
+     side air read as ~30 from arrow to title. Pulling the title in by 14 leaves ~16, every portal;
+     the 40px tap box itself is unchanged. */
+  margin-right: calc((var(--s04) + var(--s01)) * -1);
   color: var(--text-primary);
 }
 .phBack svg { width: var(--icon-row); height: var(--icon-row); }
@@ -107,9 +111,33 @@
   margin-bottom: var(--sec-h-gap);
 }
 .shText { display: flex; flex-direction: column; gap: var(--sec-desc-gap); min-width: 0; flex: 1 1 calc(var(--s12) * 2); }
+/* On a phone the words keep at least 240px (Phase 0 audit 16 Dec 2026): a button beside a heading +
+   description ("Save Scenes") drops below instead of squeezing the description to three words a
+   line; an icon action (a pencil) still sits on the right. */
+@container page (max-width: 599.98px) {
+  .shText:has(> :global(.sh-desc)) { flex-basis: calc(var(--s12) * 2.5); }
+}
 /* Capped at the column (Maryam 20 Nov 2026): a Discard + Save pair is wider than a phone column,
    and with no cap it ran past the right margin instead of wrapping. */
 .shActs { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s04); flex: none; max-width: 100%; margin-left: auto; }
+/* A QUIET ACTION ENDS ON THE COLUMN EDGE (Maryam 17 Dec 2026). A ghost or text button has no visible
+   box, so its side padding read as the words stopping 16px short of the right margin ("Add a Card",
+   "Availability"), and an icon-only pencil or plus 11px short. The words sit on the edge; the
+   hover wash still shows the full box. */
+/* (Candidate and agent: the admin's ghost already carries no side padding.) */
+:global(:is([data-portal="candidate"], [data-portal="agent"])) :is(.shActs, .shActs > .row:last-child) > :is([data-kind="ghost"], [data-kind="text"]):not(:has(> svg:only-child)):last-child { padding-right: 0; }
+:global([data-portal="agent"]) :is(.shActs, .shActs > .row:last-child) > :is([data-kind="ghost"], [data-kind="text"]):last-child:has(> svg:only-child) { margin-right: calc((var(--icon-page) - var(--s08)) / 2); }
+:global(:is([data-portal="candidate"], [data-portal="agent"])) :is(.shActs, .shActs > .row:last-child) > :is([data-kind="ghost"], [data-kind="text"]):last-child:has(> svg:only-child) { margin-right: calc((var(--icon-page) - var(--filter-h)) / 2); }
+/* Beside a heading + description, an action lines up with the heading, not the middle of the two
+   lines (the Time Zone pencil). */
+.shText:has(> :global(.sh-desc)) + .shActs { align-self: flex-start; }
+/* A header action that drops under its description starts at the left edge with the words above
+   it, rather than hanging alone at the right (Save Scenes on a phone). */
+@container page (max-width: 599.98px) {
+  .shText:has(> :global(.sh-desc)) + .shActs { margin-left: 0; }
+  /* ...but a lone icon action (the pencil) stays at the right beside its heading. */
+  .shText:has(> :global(.sh-desc)) + .shActs:has(> :is([data-kind="ghost"], [data-kind="text"]):only-child > svg:only-child) { margin-left: auto; }
+}
 /* Super Admin heading actions are all 40 tall, an accent link included (Phase 1 §120). */
 :global([data-portal="admin"]) .shActs > * { height: var(--s08); }
 /* SUPER ADMIN HEADING ACTIONS SIT 24 APART (Maryam 26 Oct 2026: "Bulk Import, Export and
@@ -123,11 +151,15 @@
 :global([data-portal="admin"]) .phActs > .row,
 :global([data-portal="admin"]) .shActs > .row { gap: var(--s06); }
 /* The candidate's heading actions sit at 36 (Phase 1 .sec-h-act). */
-:global([data-portal="candidate"]) .shActs > * { height: var(--filter-h); }
+:global(:is([data-portal="candidate"], [data-portal="agent"])) .shActs > * { height: var(--filter-h); }
 /* ...but a <Stack row> of buttons (Discard / Save) wraps to two lines on a phone, and a fixed
    36 let the second line hang over the field below (24 Nov 2026). The row grows; its buttons
    keep their own height. */
-:global([data-portal="candidate"]) .shActs > .row { height: auto; }
+:global(:is([data-portal="candidate"], [data-portal="agent"])) .shActs > .row { height: auto; }
+/* A title-only heading with only icon controls (the profile's plus / pencil) keeps the TITLE's
+   height, so heading → content is the same 16 whether or not the section carries controls
+   (Maryam 17 Dec 2026: About me and the empty CV sections read different gaps). */
+:global(:is([data-portal="candidate"], [data-portal="agent"])) .shText:not(:has(> :global(.sh-desc))) + .shActs:not(:has([data-kind="primary"], [data-kind="secondary"])) { margin-block: calc((var(--t-sec-lh) - var(--filter-h)) / 2); }
 
 /* ---- <Stack> / <Grid> ---- */
 .stack { display: flex; flex-direction: column; }
@@ -146,3 +178,12 @@
 
 /* <Page roomy>: sections 48 apart (24 + 24), a divider sits 24 each side (Maryam 15 Dec 2026, was 56). */
 .roomy { --sec-gap: var(--s06); --sec-pad-y: var(--s06); }
+
+/* A page-end button on its own (Section kind="block") spans the column on a phone,
+   label left and arrow right, as Phase 1's .btn-set does below 900 (Phase 0 audit 16 Dec 2026). */
+@container page (max-width: 599.98px) {
+  .block > :is(a, button):only-child { width: 100%; justify-content: space-between; }
+  /* A page-end pair (Save Draft + Send Recommendation) shares the column, the primary last. */
+  .block > .row:only-child { width: 100%; flex-wrap: nowrap; }
+  .block > .row:only-child > :is(a, button) { flex: 1 1 0; justify-content: center; }
+}

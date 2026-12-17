@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { Tooltip } from "../ui/Tooltip";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
@@ -21,6 +22,7 @@ import { FUNDER, KIND_OPTS, SCOPE_OPTS, discStatus, discUsed, discValue, valueLa
 import { FEE_TRACKS } from "@/data/fees";
 import { COURSE_LIST } from "@/data/level";
 import s from "./admin.module.css";
+import { EmptyResult } from "../ui/EmptyResult";
 import f from "./finance.module.css";
 
 /* ============================================================
@@ -50,7 +52,7 @@ function MethodMark({ method }: { method: string }) {
   if (!b) return <Text role="caption" as="span">—</Text>;
   const img = METHOD[b.toLowerCase()];
   // eslint-disable-next-line @next/next/no-img-element
-  return img ? <span className={f.mk} title={b}><img src={img[0]} alt={b} className={img[1]} /></span> : <Text role="caption" as="span">{b}</Text>;
+  return img ? <Tooltip tip={b} align="center"><span className={f.mk}><img src={img[0]} alt={b} className={img[1]} /></span></Tooltip> : <Text role="caption" as="span">{b}</Text>;
 }
 const PartyCell = ({ t }: { t: any }) => t.party === "Platform"
   ? <PersonCell name={t.who} img="/images/logos/auth-mark.webp" sub="Platform" />
@@ -78,7 +80,7 @@ export function AdminTransactions() {
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by reference, Stripe ref, person or email" />}
           filters={<>
             <Dropdown label="Status" value={st} onChange={setSt} options={[["all", "All"], ["succeeded", "Succeeded"], ["pending", "Pending"], ["failed", "Failed"]].map(([value, label]) => ({ value, label }))} />
-            <Dropdown label="Party type" value={party} onChange={setParty} options={[["all", "All"], ["candidate", "Candidate"], ["agent", "Talent Agent"], ["platform", "Platform"]].map(([value, label]) => ({ value, label }))} />
+            <Dropdown label="Party type" value={party} onChange={setParty} options={[["all", "All"], ["candidate", "Candidate"], ["agent", "Talent agent"], ["platform", "Platform"]].map(([value, label]) => ({ value, label }))} />
             <DateRangeFilter value={[from, to]} onChange={([a, b]) => { setFrom(a); setTo(b); }} />
           </>} />
         {rows.length ? (
@@ -98,7 +100,7 @@ export function AdminTransactions() {
   );
 }
 const Empty = ({ icon, title, desc = "Nothing in this filter yet." }: { icon: "wallet" | "receipt" | "ticket" | "chart"; title: string; desc?: string }) => (
-  <div className={s.empty}><Icon name={icon} /><Text role="h4" as="span">{title}</Text><Text role="desc" as="span">{desc}</Text></div>
+  <EmptyResult icon={icon} title={title} desc={desc} />
 );
 
 /* ---------------- 9.2 One transaction ---------------- */
@@ -171,7 +173,7 @@ export function AdminPayouts() {
   const releases = (p: any) => {
     if (p.state === "paid") return twoLine(dpFmt(p.releasedOn) || "—", "Paid");
     if (p.state === "returned") return <Text role="caption" as="span">—</Text>;
-    if (!p.releases) return <Status tone="warn">Recommendation outstanding</Status>;
+    if (!p.releases) return <Status tone="warn">Evaluation outstanding</Status>;
     return twoLine(dpFmt(p.releases), p.runFailed ? <span className={f.err}>Last run failed: {p.runFailed}</span> : p.noDest ? <span className={f.warn}>No payout destination — the run skips it</span> : undefined);
   };
   return (
@@ -215,7 +217,7 @@ export function AdminFeeSettings() {
     .filter((e) => !q || [e.agent, e.agentEmail, e.changedBy].some((x) => String(x || "").toLowerCase().includes(ql)));
   return (
     <Page>
-      <PageHeader title="Fee Settings" desc="The record of every fee value ever set or changed. It is read-only and cannot be edited or cleared by anyone." actions={<ExportBtn what="Fee Settings" />} />
+      <PageHeader title="Fee settings" desc="The record of every fee value ever set or changed. It is read-only and cannot be edited or cleared by anyone." actions={<ExportBtn what="Fee settings" />} />
       <Section kind="tabs">
         <Tabs value={vt} onChange={setVt} items={[["all", "All"], ["commission", "Agent commission"], ["platform", "Platform fee"], ["delay", "Payout release delay"], ["runday", "Payout run day"]].map(([k, label]) => ({ key: k, label, count: FEE_LOG.filter((e) => k === "all" || e.valueType === k).length }))} />
       </Section>
@@ -230,7 +232,7 @@ export function AdminFeeSettings() {
             { key: "t", label: "To", cell: (e) => e.to },
             { key: "b", label: "Changed by", cell: (e) => twoLine(e.changedBy, e.role) },
             { key: "o", label: "Changed on", cell: (e) => { const iso = feeISO(e); const tail = String(e.on || "").includes(",") ? String(e.on).split(",").slice(1).join(",").trim() : ""; return twoLine(iso ? dpFmt(iso) : e.on, tail); } },
-            { key: "r", label: "Reason", cell: (e) => <span className={f.clamp} title={e.reason}>{e.reason}</span> },
+            { key: "r", label: "Reason", cell: (e) => <Tooltip tip={e.reason} align="start"><span className={f.clamp} tabIndex={0}>{e.reason}</span></Tooltip> },
           ]} />
         ) : <Empty icon="receipt" title="No fee changes match" />}
       </Section>
@@ -274,8 +276,8 @@ export function AdminDiscounts() {
     .sort((a, b) => ORDER[discStatus(a)] - ORDER[discStatus(b)] || String(a.end || "").localeCompare(String(b.end || "")));
   return (
     <Page>
-      <PageHeader title="Discount Codes" desc={`Every discount code and how much it has given away. Discounts are funded by ${FUNDER}.`}
-        actions={<Stack row gap={3}><ExportBtn what="Discount Codes" /><Button kind="primary" size="sm" icon="add" onClick={() => setSheet({ k: "create" })}>Create Discount Code</Button></Stack>} />
+      <PageHeader title="Discount codes" desc={`Every discount code and how much it has given away. Discounts are funded by ${FUNDER}.`}
+        actions={<Stack row gap={3}><ExportBtn what="Discount codes" /><Button kind="primary" size="sm" icon="add" onClick={() => setSheet({ k: "create" })}>Create Discount Code</Button></Stack>} />
       <Section kind="tabs">
         <Tabs value={st} onChange={setSt} items={["all", "scheduled", "live", "expired", "deactivated"].map((k) => ({ key: k, label: k === "all" ? "All" : DISC_TONE[k][1], count: DISCOUNTS.filter((d) => k === "all" || discStatus(d) === k).length }))} />
       </Section>
@@ -497,7 +499,7 @@ export function AdminBatch({ id }: { id: string }) {
   }, b.status === "sent" || b.status === "part" ? `${b.ref} re-checked — now settled` : `${b.ref} re-checked — the difference still stands`);
   return (
     <Page>
-      <PageHeader back="/admin/finance/reconciliation/" title={b.ref} desc={`${b.providerRef} · sent ${dpFmt(b.sent)} · ${BATCH[b.status][1]}`}
+      <PageHeader back="/admin/finance/reconciliation/" title={b.ref} desc={`${b.providerRef} · Sent ${dpFmt(b.sent)} · ${BATCH[b.status][1]}`}
         actions={<Stack row gap={3}>
           {b.status !== "settled" && <Button kind="ghost" size="sm" icon="renew" onClick={recheck}>Re-check With Provider</Button>}
           {["discrepancy", "part", "failed"].includes(b.status) && <Button kind="ghost" size="sm" icon="check" onClick={() => setRev(true)}>Mark Reviewed</Button>}

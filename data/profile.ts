@@ -50,16 +50,16 @@ export const MY_COURSES = [
   { name: "Business Essentials", cover: "/images/covers/cohort-art-e1.webp", status: "Not started", done: 0, avg: 0, mins: 0, tasks: "0 of 0", tasksSub: "not started" },
 ];
 
-/* Notifications. CUT (G8): "Weekly Call Reminders" (cohort calls) and the
-   always-on "Your Cohort" row. */
+/* Notifications. CUT (G8): "Weekly call reminders" (cohort calls) and the
+   always-on "Your cohort" row. */
 export const EMAIL_TOGGLES = [
-  ["Task Deadlines", "Receive a reminder on the morning a task is due."],
-  ["Product and Course Updates", "Receive occasional product and course emails, no more than once a month."],
+  ["Task deadlines", "Receive a reminder on the morning a task is due."],
+  ["Product and course updates", "Receive occasional product and course emails, no more than once a month."],
 ];
 export const ALWAYS_ON = [
   ["Payments", "A payment is processed, fails, or is refunded."],
-  ["Your Level", "Your report is ready, or your level is assigned or updated."],
-  ["Your Booking", "An interview is confirmed, rescheduled, or cancelled."],
+  ["Your level", "Your report is ready, or your level is assigned or updated."],
+  ["Your booking", "An interview is confirmed, rescheduled, or cancelled."],
 ];
 
 /* Legal notices (Phase 1 legalDoc), Version 3.2. Clauses about cut features

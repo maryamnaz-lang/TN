@@ -4,7 +4,10 @@
 .top { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s06); }
 .pct { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s03); }
 .pct small, .dn small { font-size: var(--t-label-size); line-height: var(--t-label-size); letter-spacing: normal; font-weight: var(--t-w-book); color: var(--text-secondary); }
-.day { display: flex; flex-direction: column; gap: var(--s02); text-align: right; }
+.day { display: flex; flex-direction: column; gap: var(--s02); text-align: right; white-space: nowrap; flex: none; }
+/* The right figure's label keeps one line ("Interviews This Month" broke in two on a phone, Maryam
+   17 Dec 2026); the left figure gives way instead. */
+.pct { min-width: 0; }
 .dn { color: var(--link); }
 /* The candidate's "Day N of 90" reads in the accent as ink, the whole figure (Maryam 16 Oct 2026). */
 :global([data-portal="candidate"]) .prog.full .dn, :global([data-portal="candidate"]) .prog.full .dn small { color: var(--accent-text); }

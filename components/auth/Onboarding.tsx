@@ -7,6 +7,7 @@ import { Dropdown } from "../ui/Dropdown";
 import { Input } from "../ui/Field";
 import { Icon } from "../Icon";
 import { Scene } from "../shell/Scene";
+import { AccountLogout } from "../shell/AccountLogout";
 import { TalOrb, TnLoader } from "../ui/TalOrb";
 import { LOGO_SVG } from "@/lib/icons";
 import { useDemo } from "@/lib/demo";
@@ -54,13 +55,13 @@ export function Onboarding() {
           <div className={s.loader}><TnLoader /></div>
         ) : step === 0 ? (
           <>
-            <div className={s.top}><span className={s.logo} dangerouslySetInnerHTML={{ __html: LOGO_SVG }} /></div>
+            <div className={s.top}><span className={s.logo} dangerouslySetInnerHTML={{ __html: LOGO_SVG }} /><AccountLogout /></div>
             <div className={s.welcome}>
               <div className={s.col}>
                 <TalOrb size={144} live className={s.orb} />
                 <p className={s.hello}>{OB_WELCOME.title}</p>
                 {OB_WELCOME.lede.map((l) => <p key={l} className={s.lede}>{l}</p>)}
-                <button type="button" className={`${s.go} t-h3`} onClick={() => load(() => setStep(1))}>Let’s Get Started</button>
+                <button type="button" className={`${s.go} t-h3`} onClick={() => load(() => setStep(1))}>Let’s get started</button>
               </div>
             </div>
           </>
@@ -69,7 +70,10 @@ export function Onboarding() {
             <div className={s.bar}><div className={s.fill} style={{ "--w": `${pct}%` } as React.CSSProperties} /></div>
             <div className={s.top}>
               <span className={s.logo} dangerouslySetInnerHTML={{ __html: LOGO_SVG }} />
-              {q && <Text role="desc" as="span">You’re almost there!</Text>}
+              <span className={s.topR}>
+                {q && <Text role="desc" as="span">You’re almost there!</Text>}
+                <AccountLogout />
+              </span>
             </div>
             <div className={s.main}>
               <div className={s.wrap}>
@@ -104,7 +108,7 @@ export function Onboarding() {
                     <h1 className={s.title}>{OB_DONE.title}</h1>
                     <Text role="desc" className={s.sub}>{OB_DONE.lede}</Text>
                     <div className={s.plan}>
-                      <div className={s.planH}><span className={s.planT}>Your journey</span><span className={s.planN}>Step 2 of 4</span></div>
+                      <div className={s.planH}><span className={s.planT}>Your journey</span><span className={s.planN}>Step {OB_DONE.steps.findIndex(([, , st]) => st === "on") + 1} of {OB_DONE.steps.length}</span></div>
                       {OB_DONE.steps.map(([t, d, st]) => (
                         <div key={t} className={`${s.row} ${st ? s[st] : ""}`}>
                           <Icon name={st === "done" ? "checkFilled" : st === "on" ? "hourglass" : "circle"} />

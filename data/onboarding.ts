@@ -61,14 +61,14 @@ export const OB_WELCOME = {
 };
 
 /* CUT (G8): "Locks in your cohort and your price" → "Locks in your price";
-   "90-Day Cohort Journey" → "Course Journey" (self-paced, Maryam 16 Oct 2026). */
+   "90-Day Cohort Journey" → "Course journey" (self-paced, Maryam 16 Oct 2026). */
+/* NO COURSES IN PHASE 0 (Maryam 17 Dec 2026): the journey is the quiz and the interview only;
+   Course Enrollment and Course Journey are cut. */
 export const OB_DONE = {
   title: "You’re all set",
   lede: "That is everything I needed. Here is where you are, and what comes next.",
   steps: [
     ["Leadership Quiz", "You have taken it. Explorer track.", "done"],
-    ["Interview & Levelling", "You are here. 45 minutes with a talent agent, and it is what sets your level.", "on"],
-    ["Course Enrollment", "Locks in your price.", ""],
-    ["Course Journey", "13 chapters, at your own pace.", ""],
+    ["Interview & levelling", "You are here. 45 minutes with a talent agent, and it is what sets your level.", "on"],
   ] as [string, string, string][],
 };

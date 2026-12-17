@@ -19,14 +19,16 @@ export const levelCard = (stage: string): LevelCard => {
 };
 
 export const LADDER_HOW: [string, string][] = [
-  ["The Three Tracks", "Explorer (E1–E5), Builder (B1–B5), and Trailblazer (T1–T5) form a 15-level progression. Advance one level at a time."],
-  ["Moving Up", "When you finish a course, a re-interview determines whether you advance, maintain your level, or move down one level."],
-  ["Who Determines Your Level", "A talent agent conducts your interview, and TALENTnext assigns your level based on the evaluation. After each course, a re-interview determines your next level."],
+  /* Phase 0 has no courses (Maryam 17 Dec 2026): the "Moving up" row is removed and no row
+     mentions a course. Sentence-case titles (same day). */
+  ["The three tracks", "Explorer (E1–E5), Builder (B1–B5), and Trailblazer (T1–T5) form a 15-level progression. Advance one level at a time."],
+  ["Who determines your level", "A talent agent conducts your interview, and TALENTnext assigns your level based on the evaluation."],
 ];
 
 /* The quiz read (Phase 1 SUMDROP.quiz, drawn by quizModal). */
 export const QUIZ = {
-  lead: "You scored 64/100 on the Leadership Quiz on 12 Aug, placing you on the Explorer track.",
+  /* No quiz score is shown to a candidate (Maryam 17 Dec 2026). */
+  lead: "Your Leadership Quiz placed you on the Explorer track.",
   read: "Your quiz determines your track: Explorer, Builder, or Trailblazer. Your level (E1–E5) will be assigned after your 45-minute interview with an agent.",
   next: "Book an interview to discover your level, strengths, and growth areas.",
 };
@@ -49,7 +51,7 @@ export const recommendedKey = (stage: string) => (stage === "promoted" ? "E4" : 
 /* The course outline. FLAG: Phase 1 draws this one syllabus (CH / CH_SYL) for
    every course; per-course chapters are not in the seed. */
 export const CHAPTERS: { t: string; min: number; learn: string[]; skills: string[] }[] = [
-  { t: "Why We Exist", min: 45, learn: ["Say what the business is for in one sentence other people repeat", "Trace your own work back to the outcome it is paid for", "Tell a value the company lives from a slogan on a wall"], skills: ["Purpose", "Business literacy", "Strategic context", "Storytelling"] },
+  { t: "Why we exist", min: 45, learn: ["Say what the business is for in one sentence other people repeat", "Trace your own work back to the outcome it is paid for", "Tell a value the company lives from a slogan on a wall"], skills: ["Purpose", "Business literacy", "Strategic context", "Storytelling"] },
   { t: "The Operator Mindset", min: 60, learn: ["Take a problem end to end instead of passing it on", "Pick the smallest change that moves the number", "Tell being busy apart from being effective"], skills: ["Ownership", "Prioritisation", "Execution", "Bias to action"] },
   { t: "Reading the Room", min: 50, learn: ["Notice what a room is not saying, and name it safely", "Read when agreement in a meeting is not agreement", "Change how you say a thing for who is in front of you"], skills: ["Situational awareness", "Listening", "Reading stakeholders", "Influence"] },
   { t: "Delegation Without Drop-Off", min: 70, learn: ["Hand work over without it dropping, and without taking it back", "Agree the check-in before the work starts, not after it slips", "Match how closely you follow up to how much is at stake"], skills: ["Delegation", "Accountability", "Trust", "Follow-through"] },

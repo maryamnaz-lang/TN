@@ -62,10 +62,16 @@ function Brand() {
   );
 }
 
+/* The back arrow shares a row with the HEADING only (Maryam 17 Dec 2026); the
+   description sits below that row, on the card's left edge like every other field. */
 const Head = ({ title, desc, back }: { title: string; desc: string; back?: string }) => (
   <div className={s.head}>
-    {back && <Link href={back} className={s.back} aria-label="Back"><Icon name="arrowLeft" /></Link>}
-    <Text role="h1">{title}</Text>
+    {back ? (
+      <div className={s.headRow}>
+        <Link href={back} className={s.back} aria-label="Back"><Icon name="arrowLeft" /></Link>
+        <Text role="h1">{title}</Text>
+      </div>
+    ) : <Text role="h1">{title}</Text>}
     <Text role="desc">{desc}</Text>
   </div>
 );
@@ -77,7 +83,7 @@ function Pw({ label, placeholder, value }: { label: string; placeholder?: string
       <span className={s.pw}>
         <Input type={show ? "text" : "password"} placeholder={placeholder} defaultValue={value} />
         <button type="button" className={s.eye} aria-label={show ? "Hide password" : "Show password"} onClick={() => setShow((x) => !x)}>
-          <Icon name={show ? "viewOff" : "view"} />
+          <Icon name={show ? "view" : "viewOff"} />
         </button>
       </span>
     </Field>
@@ -85,28 +91,24 @@ function Pw({ label, placeholder, value }: { label: string; placeholder?: string
 }
 
 function Create() {
-  const [terms, setTerms] = useState(false);
   const [rec, setRec] = useState(false);
   return (
     <>
-      <Head title="Set Your Password" desc="Create a password to activate your account." />
+      <Head title="Set your password" desc="Create a password to activate your account." />
       <div className={s.id}>
-        <Text role="label" as="span">Your Email Address</Text>
+        <Text role="label" as="span">Your email address</Text>
         <span className={s.idRow}><Text role="body" as="span" strong>{EMAIL}</Text><Link href="/auth/login/" className={`${s.notYou} t-label`}>Not you?</Link></span>
       </div>
       <Pw label="Password" value="Talentnext1!" />
-      <Pw label="Confirm Password" placeholder="Re-enter password" />
+      <Pw label="Confirm password" placeholder="Re-enter password" />
       <div className={s.cbxs}>
-        <label className={`${s.cbx} t-label`}>
-          <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} />
-          <span>I accept the <Link href="/auth/terms/">Terms of Service</Link> and <Link href="/auth/terms/">Privacy Policy</Link>.</span>
-        </label>
+        {/* No Terms of Service / Privacy Policy box (Maryam 17 Dec 2026). */}
         <label className={`${s.cbx} t-label`}>
           <input type="checkbox" checked={rec} onChange={(e) => setRec(e.target.checked)} />
           <span>I consent to my interviews being recorded and transcribed.</span>
         </label>
       </div>
-      <div><Button kind="primary" go disabled={!terms || !rec} href={terms && rec ? "/auth/login/" : undefined}>Set Password</Button></div>
+      <div className={s.cta}><Button kind="primary" go disabled={!rec} href={rec ? "/auth/login/" : undefined}>Set Password</Button></div>
     </>
   );
 }
@@ -116,15 +118,15 @@ function Login() {
   const { setStage } = useDemo();
   return (
     <>
-      <Head title="Log In" desc="Enter your credentials to access your account." />
-      <Field label="Email Address"><Input type="email" placeholder="Enter your email address" defaultValue={EMAIL} /></Field>
+      <Head title="Log in" desc="Enter your credentials to access your account." />
+      <Field label="Email address"><Input type="email" placeholder="Enter your email address" defaultValue={EMAIL} /></Field>
       <div>
         <Pw label="Password" placeholder="Enter your password" value="Talentnext1!" />
-        <Link href="/auth/forgot/" className={`${s.link} t-label`}>Forgot Password?</Link>
+        <Link href="/auth/forgot/" className={`${s.link} t-label`}>Forgot password?</Link>
       </div>
       {/* No "Remember me" box (Maryam 26 Oct 2026). */}
       {/* Log In → the 2s loader → the Tal onboarding (restored 26 Oct 2026; 19 Oct went straight to the dashboard). */}
-      <div><Button kind="primary" go onClick={() => { setStage("onboard"); router.push("/onboarding/?load=1"); }}>Log In</Button></div>
+      <div className={s.cta}><Button kind="primary" go onClick={() => { setStage("onboard"); router.push("/onboarding/?load=1"); }}>Log in</Button></div>
       <Text role="body" className={s.alt}>New to TALENTnext? <a href="https://web-puce-six-27.vercel.app/new/get-started" target="_blank" rel="noopener">Sign up</a></Text>
     </>
   );
@@ -133,12 +135,20 @@ function Login() {
 function Forgot() {
   const router = useRouter();
   const [sending, setSending] = useState(false);
+  const [email, setEmail] = useState(EMAIL);
+  const [err, setErr] = useState("");
+  /* Empty or not an email address: refuse on Continue and show the field's error state
+     (Maryam 17 Dec 2026). Typing again clears it. */
+  const go = () => {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setErr("Please enter a valid email address."); return; }
+    setSending(true); setTimeout(() => router.push("/auth/reset/"), 900);
+  };
   return (
     <>
-      <Head title="Reset Password" desc="Enter your email address to receive instructions to reset your password." back="/auth/login/" />
-      <Field label="Email address"><Input type="email" defaultValue={EMAIL} /></Field>
-      <div>
-        <Button kind="primary" go disabled={sending} onClick={() => { setSending(true); setTimeout(() => router.push("/auth/reset/"), 900); }}>
+      <Head title="Reset password" desc="Enter your email address to receive instructions to reset your password." back="/auth/login/" />
+      <Field label="Email address" error={err}><Input type="email" value={email} onChange={(e) => { setEmail(e.target.value); if (err) setErr(""); }} /></Field>
+      <div className={s.cta}>
+        <Button kind="primary" go disabled={sending} onClick={go}>
           {sending ? "Sending..." : "Continue"}
         </Button>
       </div>
@@ -149,10 +159,10 @@ function Forgot() {
 function Reset() {
   return (
     <>
-      <Head title="Set New Password" desc="Create a new password for your account." back="/auth/login/" />
+      <Head title="Set new password" desc="Create a new password for your account." back="/auth/login/" />
       <Pw label="Password" placeholder="Enter new password" />
-      <Pw label="Confirm Password" placeholder="Re-enter new password" />
-      <div><Button kind="primary" go href="/auth/login/">Update Password</Button></div>
+      <Pw label="Confirm password" placeholder="Re-enter new password" />
+      <div className={s.cta}><Button kind="primary" go href="/auth/login/">Update Password</Button></div>
     </>
   );
 }

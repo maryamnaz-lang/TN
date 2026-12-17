@@ -34,3 +34,12 @@
 
 /* The last row draws no line of its own: the section's divider or air closes the list, so two lines never stack. */
 .row:last-child { border-bottom: 0; }
+
+/* On a phone "View Scores" drops under the insight and starts with its words, not 12px further
+   in under the sparkle (Maryam 17 Dec 2026). */
+@container page (max-width: 599.98px) {
+  /* The average-score callout sits on the line at this size and its words are 6px; the
+     figure grid above already states the average, so the chart drops it on a phone. */
+  .cal { display: none; }
+  .foot > button { padding-left: 0; margin-left: calc(var(--s05) + var(--s04)); }
+}

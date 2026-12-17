@@ -77,7 +77,7 @@
   },
   {
    "k": "agent",
-   "name": "Talent Agent",
+   "name": "Talent agent",
    "short": "Agent",
    "kind": "external",
    "desc": "Interviews candidates, sets own fee, holds a public marketplace listing."
@@ -204,7 +204,7 @@
   ],
   [
    "support",
-   "Support Requests",
+   "Support requests",
    [
     "view",
     "edit"
@@ -222,14 +222,14 @@
   ],
   [
    "audit",
-   "Audit Log",
+   "Audit log",
    [
     "view"
    ]
   ],
   [
    "onboarding",
-   "Onboarding Questions",
+   "Onboarding questions",
    [
     "view",
     "edit"
@@ -253,7 +253,7 @@
  "PERM_SENSITIVE": [
   [
    "approvelevel",
-   "Candidate Level",
+   "Candidate level",
    "Approving, denying or overriding a level (5.2, 5.3), and Override level on the candidate detail (3.7)",
    [
     "view",
@@ -289,7 +289,7 @@
   ],
   [
    "dataexport",
-   "Data Export",
+   "Data export",
    "Every export on the platform",
    [
     "view"
@@ -305,7 +305,7 @@
   ],
   [
    "setrange",
-   "Assessment Range",
+   "Assessment range",
    "Setting an agent’s assessment range (3.8, 6.1)",
    [
     "view",
@@ -637,7 +637,7 @@
    "status": "active",
    "joined": "03/12/2026",
    "origin": "individual",
-   "last": "just now"
+   "last": "Just now"
   },
   {
    "id": "u40",
@@ -721,7 +721,7 @@
    "status": "active",
    "joined": "01/02/2026",
    "origin": "internal",
-   "last": "just now",
+   "last": "Just now",
    "internal": true,
    "job": "Founder & Platform Owner",
    "dept": "",
@@ -1250,7 +1250,7 @@
    "status": "active",
    "joined": "04/03/2026",
    "origin": "individual",
-   "last": "just now"
+   "last": "Just now"
   },
   {
    "id": "u27",
@@ -1424,7 +1424,7 @@
     "vis": 1
    },
    "status": "active",
-   "last": "just now",
+   "last": "Just now",
    "letters": [
     "L",
     "A",
@@ -1681,7 +1681,7 @@
     "vis": 1
    },
    "status": "active",
-   "last": "just now",
+   "last": "Just now",
    "letters": [
     "E",
     "L"
@@ -2475,7 +2475,7 @@
    "party": "Talent agent",
    "email": "marcus.ozoro@gmail.com",
    "kind": "Payout — interview with Sophia Ali",
-   "desc": "Payout · interview with Sophia Ali",
+   "desc": "Payout · Interview with Sophia Ali",
    "amt": 150,
    "dir": "out",
    "method": "Bank ••2231",
@@ -2563,7 +2563,7 @@
    "party": "Talent agent",
    "email": "liam.foster@gmail.com",
    "kind": "Payout — interview with Nathan Brooks",
-   "desc": "Payout · interview with Nathan Brooks",
+   "desc": "Payout · Interview with Nathan Brooks",
    "amt": 165,
    "dir": "out",
    "method": "Bank ••3390",
@@ -2651,7 +2651,7 @@
    "party": "Talent agent",
    "email": "priya.raman@gmail.com",
    "kind": "Payout — interview with Emma Novak",
-   "desc": "Payout · interview with Emma Novak",
+   "desc": "Payout · Interview with Emma Novak",
    "amt": 225,
    "dir": "out",
    "method": "Bank ••5540",
@@ -2707,7 +2707,7 @@
    "party": "Talent agent",
    "email": "marcus.ozoro@gmail.com",
    "kind": "Payout — first interview with Grace Kim",
-   "desc": "Payout · first interview with Grace Kim",
+   "desc": "Payout · First interview with Grace Kim",
    "amt": 95,
    "dir": "out",
    "method": "Bank ••2231",
@@ -2886,7 +2886,7 @@
    "bookingRef": "BKG-3199",
    "net": 180,
    "status": "held",
-   "when": "Recommendation outstanding",
+   "when": "Evaluation outstanding",
    "date": "—",
    "period": "—",
    "interviews": 1,
@@ -3232,7 +3232,7 @@
    "changedBy": "Reed Castellano",
    "role": "Super Admin",
    "on": "2026-09-01, 11:00 AM",
-   "reason": "Set the release delay after a recommendation is sent, per the settlement model."
+   "reason": "Set the release delay after an evaluation is sent, per the settlement model."
   },
   {
    "id": "fl6",
@@ -3771,7 +3771,7 @@
    "role": "Super Admin",
    "obj": "Marcus Ozoro → T3",
    "act": "Adjusted agent level",
-   "mod": "Talent Agents",
+   "mod": "Talent agents",
    "cat": "Level change",
    "sev": "high",
    "ip": "10.2.14.2"
@@ -3815,7 +3815,7 @@
    "role": "Supervisor",
    "obj": "Reviewer role — +AI raw score",
    "act": "Edited role permissions",
-   "mod": "Users & Roles",
+   "mod": "Users & roles",
    "cat": "Configuration",
    "sev": "high",
    "ip": "10.2.14.31"
@@ -4050,11 +4050,11 @@
   ],
   [
    "agent",
-   "Talent Agent"
+   "Talent agent"
   ],
   [
    "leader",
-   "Cohort Leader"
+   "Cohort leader"
   ],
   [
    "admin",
@@ -4139,7 +4139,7 @@
    "agent"
   ],
   [
-   "No Role",
+   "No role",
    "Here",
    "norole@acme.io",
    ""
@@ -4887,7 +4887,7 @@
  ],
  "COURSE_CH": [
   [
-   "Why We Exist",
+   "Why we exist",
    45
   ],
   [
@@ -5493,11 +5493,11 @@
    "fields": [
     {
      "k": "autoSignout",
-     "l": "Auto sign-out period",
+     "l": "Auto log-out period",
      "unit": "minutes",
      "min": 5,
      "max": 240,
-     "hint": "Internal accounts only. Candidates and agents have no inactivity sign-out."
+     "hint": "Internal accounts only. Candidates and agents have no inactivity log-out."
     }
    ]
   },
@@ -5517,15 +5517,15 @@
   },
   "interviews": {
    "title": "Interviews",
-   "desc": "The recommendation clock and the rebooking window. A change applies to interviews held / credits issued after it; one already running does not move.",
+   "desc": "The evaluation clock and the rebooking window. A change applies to interviews held / credits issued after it; one already running does not move.",
    "fields": [
     {
      "k": "reportDeadline",
-     "l": "Recommendation deadline",
+     "l": "Evaluation deadline",
      "unit": "hours",
      "min": 1,
      "max": 168,
-     "hint": "FN:() => `How long an agent has to send a recommendation after an interview is held. The candidate's report-ready promise is this plus the fixed ${REVIEW_WINDOW_HRS}-hour review window — currently ${SETTINGS.reportDeadline + REVIEW_WINDOW_HRS} hours.`"
+     "hint": "FN:() => `How long an agent has to send an evaluation after an interview is held. The candidate's report-ready promise is this plus the fixed ${REVIEW_WINDOW_HRS}-hour review window — currently ${SETTINGS.reportDeadline + REVIEW_WINDOW_HRS} hours.`"
     },
     {
      "k": "rebookWindow",
@@ -5603,9 +5603,9 @@
  },
  "NT_RCP": {
   "staff": "Admin",
-  "agent": "Talent Agent",
+  "agent": "Talent agent",
   "candidate": "Candidate",
-  "leader": "Cohort Leader"
+  "leader": "Cohort leader"
  },
  "NT_SAMPLE": {
   "name": "Jordan Blake",
@@ -5666,7 +5666,7 @@
    "type": "I",
    "sentWhen": "Your password is changed",
    "title": "Your password was changed",
-   "body": "Your password was changed. Every other session was signed out.",
+   "body": "Your password was changed. Every other session was logged out.",
    "ph": [],
    "on": true,
    "by": null,
@@ -5746,11 +5746,11 @@
   {
    "id": "nt8",
    "recipient": "staff",
-   "name": "Recommendation overdue",
+   "name": "Evaluation overdue",
    "type": "C",
-   "sentWhen": "A recommendation passes its deadline",
-   "title": "A recommendation is overdue",
-   "body": "{agent}’s recommendation for their interview with {name} is past its deadline.",
+   "sentWhen": "An evaluation passes its deadline",
+   "title": "An evaluation is overdue",
+   "body": "{agent}’s evaluation for their interview with {name} is past its deadline.",
    "ph": [
     "agent",
     "name"
@@ -6049,11 +6049,11 @@
   {
    "id": "nt28",
    "recipient": "agent",
-   "name": "Recommendation due",
+   "name": "Evaluation due",
    "type": "C",
-   "sentWhen": "A recommendation is still outstanding",
-   "title": "A recommendation is due",
-   "body": "Your recommendation for {name}’s interview is due within {count} hours.",
+   "sentWhen": "An evaluation is still outstanding",
+   "title": "An evaluation is due",
+   "body": "Your evaluation for {name}’s interview is due within {count} hours.",
    "ph": [
     "name",
     "count"
@@ -6065,11 +6065,11 @@
   {
    "id": "nt29",
    "recipient": "agent",
-   "name": "Recommendation overdue",
+   "name": "Evaluation overdue",
    "type": "C",
-   "sentWhen": "Your recommendation passes its deadline",
-   "title": "A recommendation is overdue",
-   "body": "Your recommendation for {name}’s interview is past its deadline.",
+   "sentWhen": "Your evaluation passes its deadline",
+   "title": "An evaluation is overdue",
+   "body": "Your evaluation for {name}’s interview is past its deadline.",
    "ph": [
     "name"
    ],
@@ -6703,7 +6703,7 @@
   ],
   [
    "templates",
-   "Notification Templates"
+   "Notification templates"
   ],
   [
    "notifications",
@@ -6711,7 +6711,7 @@
   ],
   [
    "security",
-   "Login & Security"
+   "Login & security"
   ]
  ],
  "PW_RULE_LIST": [
@@ -6757,7 +6757,7 @@
   "status": "active",
   "joined": "01/02/2026",
   "origin": "internal",
-  "last": "just now",
+  "last": "Just now",
   "internal": true,
   "job": "Founder & Platform Owner",
   "dept": "Operations",
@@ -6846,7 +6846,7 @@
  "PERM_ROWS": [
   [
    "approvelevel",
-   "Candidate Level",
+   "Candidate level",
    [
     "view",
     "edit"
@@ -6878,7 +6878,7 @@
   ],
   [
    "dataexport",
-   "Data Export",
+   "Data export",
    [
     "view"
    ]
@@ -6892,7 +6892,7 @@
   ],
   [
    "setrange",
-   "Assessment Range",
+   "Assessment range",
    [
     "view",
     "edit"
@@ -6973,7 +6973,7 @@
   ],
   [
    "support",
-   "Support Requests",
+   "Support requests",
    [
     "view",
     "edit"
@@ -6991,14 +6991,14 @@
   ],
   [
    "audit",
-   "Audit Log",
+   "Audit log",
    [
     "view"
    ]
   ],
   [
    "onboarding",
-   "Onboarding Questions",
+   "Onboarding questions",
    [
     "view",
     "edit"

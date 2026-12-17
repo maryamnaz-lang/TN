@@ -11,7 +11,7 @@ export type QuickAction = { icon: IconName; title: string; desc: string; href?: 
    STATIC line about the destination, never the queue's data. */
 export function QuickActions({ items, onPick }: { items: QuickAction[]; onPick?: (q: QuickAction) => boolean }) {
   return (
-    <div className={`${s.qa} ${items.length === 3 ? s.three : ""}`}>
+    <div className={s.qa}>
       {items.map((q) => (
         <Link key={q.title} href={q.href ?? "#"} className={s.c} onClick={(e) => { if (onPick?.(q)) e.preventDefault(); }}>
           {q.ring !== undefined ? <Ring pct={q.ring} /> : <span className={s.ic}><Icon name={q.icon} /></span>}

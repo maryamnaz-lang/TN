@@ -43,7 +43,9 @@
 .mobLogo svg { width: 100%; height: auto; display: block; }
 @container app (min-width: 900px) { .mobLogo { display: none; } }
 .head { display: flex; flex-direction: column; gap: var(--s03); }
-.back { align-self: flex-start; width: var(--s08); height: var(--s08); margin-left: calc(var(--s04) * -1); display: grid; place-items: center; color: var(--text-primary); }
+.headRow { display: flex; align-items: center; gap: var(--s03); }
+/* negative block margin = (heading line - box) / 2, so the row is exactly one heading line tall */
+.back { flex: none; width: var(--s08); height: var(--s08); margin-left: calc(var(--s04) * -1); margin-block: calc((var(--t-h1-lh) - var(--s08)) / 2); display: grid; place-items: center; color: var(--text-primary); }
 .back svg { width: var(--icon-row); height: var(--icon-row); }
 
 /* The email banner: a neutral grey chip with black text (Phase 1 §57.4). */
@@ -69,3 +71,9 @@
 .link { display: inline-block; margin-top: var(--s04); color: var(--accent-text); align-self: flex-start; }
 .alt { color: var(--text-secondary); }
 .alt a { color: var(--accent-text); font-weight: var(--t-w-strong); text-decoration: underline; }
+
+/* ON A PHONE THE FORM'S ONE ACTION SPANS THE COLUMN (Phase 1 auth card below 900: Log In is a
+   full-width black bar, the words left and the arrow at the right end; Phase 0 audit 16 Dec 2026). */
+@container app (max-width: 899.98px) {
+  .cta > * { width: 100%; justify-content: space-between; }
+}

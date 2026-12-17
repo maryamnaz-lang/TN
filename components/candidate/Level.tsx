@@ -1,4 +1,5 @@
 "use client";
+import { Badge } from "../ui/Badge";
 import { Chips, Chip } from "../ui/Chip";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -28,17 +29,17 @@ import e from "./enrollment.module.css";
 
 /* ============================================================
    /candidate/level/ — My Level (Phase 1 V.level): the level card, then
-   "How the Ladder Works". CUT (G9): the Ranking board and the
+   "How the ladder works". CUT (G9): the Ranking board and the
    certificate banner.
    ============================================================ */
 export function LevelPage() {
   const { stage } = useDemo();
   return (
     <Page>
-      <PageHeader title="My Level" desc="Where you sit on the 15-level ladder and how you move up it." />
+      <PageHeader title="My level" desc="Where you sit on the 15-level ladder and how you move up." />
       <LevelCard card={levelCard(stage)} />
       <Section tint>
-        <SectionHeader title="How the Ladder Works" />
+        <SectionHeader title="How the ladder works" />
         <Accordion items={LADDER_HOW.map(([title, body]) => ({ title, body: <Text role="body" ink="secondary">{body}</Text> }))} />
       </Section>
     </Page>
@@ -55,12 +56,12 @@ export function ResultPage() {
         <SectionHeader title="Your track" desc="Your latest quiz put you on the Explorer track." />
         <Text role="body" ink="secondary">Your track is the band you start in. Your level is set at your interview, not by the quiz.</Text>
       </Section>
-      <Section kind="block"><Button kind="primary" go href={bookHref(stage)}>Book Your Interview</Button></Section>
+      <Section kind="block"><Button kind="primary" go href={bookHref(stage)}>Book your interview</Button></Section>
     </Page>
   );
 }
 
-/* The quiz read, opened from the dashboard's "Open Quiz Results". */
+/* The quiz read, opened from the dashboard's "Open Quiz results". */
 export function QuizModal({ onClose }: { onClose: () => void }) {
   return (
     <Modal label="Quiz results" onClose={onClose} footer={<Button kind="secondary" onClick={onClose}>Close</Button>}>
@@ -68,7 +69,7 @@ export function QuizModal({ onClose }: { onClose: () => void }) {
         <Text role="body" strong>{QUIZ.lead}</Text>
         <Text role="body" ink="secondary">{QUIZ.read}</Text>
         <div className={s.next}>
-          <Text role="h4" as="span">Your Next Step</Text>
+          <Text role="h4" as="span">Your next step</Text>
           <Text role="body" ink="secondary">{QUIZ.next}</Text>
         </div>
       </div>
@@ -86,7 +87,7 @@ export function CoursesPage() {
   const rec = recommendedKey(stage);
   return (
     <Page>
-      <PageHeader title="Course Enrollment" desc="Browse courses in your track, with your recommended course highlighted." />
+      <PageHeader title="Course enrollment" desc="Browse courses in your track, with your recommended course highlighted." />
       <Section kind="block">
         <div className={`${t.agt} ${e.crsT}`}>
           <div className={`${t.agtH} ${e.crs}`}>
@@ -95,7 +96,7 @@ export function CoursesPage() {
           {COURSE_LIST.map((c) => (
             <div key={c.key} className={`${t.agtR} ${e.crs}`}>
               <div className={t.wb}>
-                <span className={t.nm}><Text role="h4" as="span">{c.name}</Text>{c.key === rec && <Text role="caption" as="span" className={t.recTag}>Recommended</Text>}</span>
+                <span className={t.nm}><Text role="h4" as="span">{c.name}</Text>{c.key === rec && <Badge>Recommended</Badge>}</span>
                 <span className={t.rate}><span className={t.stars}>{[1, 2, 3, 4, 5].map((i) => <Icon key={i} name={i <= Math.round(c.rating) ? "star" : "starOutline"} />)}</span><Text role="label" as="span">{c.rating}</Text></span>
                 <Text role="caption" as="span">{c.reviews} reviews</Text>
               </div>
@@ -113,7 +114,7 @@ export function CoursesPage() {
 
 /* /candidate/enrollment/course/<key>/ — the course page (Phase 1 V.enrol):
    the course card with "Continue to payment", then the Course Outline.
-   CUT (G9): "Earn your Explorer Track – E3 certificate". */
+   CUT (G9): "Earn your Explorer track – E3 certificate". */
 export function CoursePage({ k }: { k: string }) {
   const { stage } = useDemo();
   const c = courseByKey(k);
@@ -123,7 +124,7 @@ export function CoursePage({ k }: { k: string }) {
       <CourseOffer course={c} recommended={c.key === recommendedKey(stage)}
         slot={<Button kind="accent" go href={`/candidate/enrollment/pay/${c.key}/`}>Continue to payment</Button>} />
       <Section>
-        <SectionHeader title="Course Outline" />
+        <SectionHeader title="Course outline" />
         <Accordion items={CHAPTERS.map((ch, i) => ({
           title: ch.t, sub: `Chapter ${i + 1} · ${ch.min} min`,
           body: <>
@@ -141,7 +142,7 @@ export function CoursePage({ k }: { k: string }) {
 /* /candidate/enrollment/pay/<key>/ — course payment (Phase 1 V.payment):
    the course card, Pay with (saved cards), "Pay $690 and start". The full
    $690, no interview credit (Phase 1, 8 Oct 2026). Paying enrols: stage →
-   Week 1 (the cohort-not-started stage is cut) and "Enrollment Confirmed". */
+   Week 1 (the cohort-not-started stage is cut) and "Enrollment confirmed". */
 export function CoursePayPage({ k }: { k: string }) {
   const { stage, setStage, ui, setUi } = useDemo();
   const router = useRouter();
@@ -185,7 +186,7 @@ export function CoursePayPage({ k }: { k: string }) {
   );
 }
 
-/* "Enrollment Confirmed", raised on the dashboard after paying. */
+/* "Enrollment confirmed", raised on the dashboard after paying. */
 export function EnrolledDialog() {
   const { ui, setUi } = useDemo();
   const k = ui.enrolled as Course["key"] | undefined;
@@ -196,8 +197,8 @@ export function EnrolledDialog() {
   const bought = ((ui.purchases as Payment[] | undefined) ?? []).find((p) => p.id === k.toLowerCase());
   const paid = bought ? Number(bought.amount.replace(/[^\d.]/g, "")) : undefined;
   return (
-    <Dialog icon="checkFilled" title="Enrollment Confirmed" onClose={close}
-      fee={{ label: "Course Fee", value: <Price amount={courseByKey(k).fee} paid={paid} /> }}
+    <Dialog icon="checkFilled" title="Enrollment confirmed" onClose={close}
+      fee={{ label: "Course fee", value: <Price amount={courseByKey(k).fee} paid={paid} /> }}
       desc="Your payment was successful, and your enrollment is confirmed. You’re ready to begin your learning journey on TALENTnext."
       actions={<Button kind="secondary" onClick={close}>Close</Button>} />
   );

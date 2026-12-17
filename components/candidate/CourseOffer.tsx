@@ -22,7 +22,7 @@ export function CourseOffer({ course, recommended, slot, cta, opens }: {
     <section className={`${d.card} on-dark`}>
       <div className={s.eoHd}>
         <div className={s.eoHdB}>
-          <Text role="sec" as="h2">Your Next Step: Course Enrollment</Text>
+          <Text role="sec" as="h2">Your next step: course enrollment</Text>
           {opens && <span className={s.eoWhen}><Icon name="calendar" /><Text role="label" as="span" className={s.eoWhenT}>{opens}</Text></span>}
         </div>
         {slot && <div className={s.eoHdA}>{slot}</div>}
@@ -33,7 +33,7 @@ export function CourseOffer({ course, recommended, slot, cta, opens }: {
         <Text role="body" as="p" ink="secondary" className={s.eoDesc}>{course.desc}</Text>
       </div>
       <div className={`${s.eoFacts} ${cta ? s.eoHasCta : ""}`}>
-        <EoFact icon="wallet" l="Course Fee" v={<span className={s.acc}><Price amount={course.fee} /></span>} />
+        <EoFact icon="wallet" l="Course fee" v={<span className={s.acc}><Price amount={course.fee} /></span>} />
         <EoFact icon="book" l="Chapters" v="13" />
         <EoFact icon="starOutline" star l="Rating" v={`${course.rating} · ${course.reviews} reviews`} />
         {cta && <div className={s.cta}>{cta}</div>}

@@ -40,7 +40,8 @@
 .asIs { text-transform: none; }
 
 .primary { background: var(--brand-primary); color: var(--on-brand); }
-.primary:hover { background: var(--brand-primary-hover); }
+/* A black button turns the brand red on hover (Maryam 17 Dec 2026), every portal. */
+.primary:hover { background: var(--accent); }
 .primary[disabled] { background: var(--layer-02); color: var(--text-disabled); }
 
 .accent { background: var(--accent); color: var(--on-accent); }
@@ -64,6 +65,10 @@
 .link svg { width: var(--icon-page); height: var(--icon-page); }
 
 .danger { background: var(--accent); color: var(--on-accent); }
+/* DISCARD (Maryam 17 Dec 2026): the in-place edit's Discard Changes. Accent ink and mark on a light
+   accent wash, one step deeper on hover. */
+.dangerSoft { background: var(--accent-soft); color: var(--accent); }
+.dangerSoft:hover { background: var(--accent-tint); }
 /* Phase 1 .btn-p.danger: the deep danger red (the agent's Delete Account). */
 .dangerInk { background: var(--danger-ink); color: var(--on-accent); }
 /* A quiet destructive word in a row (Phase 1 session "Sign Out"): no box, the danger ink. */
@@ -115,6 +120,7 @@
 .sheet:has([aria-expanded="true"]) { overflow: visible; }
 .sheetH { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--s04); padding: var(--s06) var(--s05) var(--s04) var(--s06); }
 .sheetH::after { content: ""; position: absolute; left: var(--s06); right: var(--s06); bottom: 0; height: var(--hairline); background: var(--rule); }
+.sheetHBare::after { content: none; }
 .sheetX { width: var(--s07); height: var(--s07); display: grid; place-items: center; color: var(--text-primary); }
 .sheetX svg { width: var(--icon-row); height: var(--icon-row); }
 .sheetB { padding: var(--s06); display: flex; flex-direction: column; gap: var(--s05); }

@@ -1,4 +1,4 @@
-/* Saved cards (Phase 1 .cardrow, measured): rows with no lines between
+/* Saved cards (Phase 1 .cardrow, measured): rows with a hairline between
    them, 12 by --pad-x inside, bleeding to the column edges; a 20px radio
    (the picked one a black disc with a white centre dot), the brand mark in a 40px box with a
    hairline, the title 14 Medium with an accent "Default" pill, the expiry
@@ -6,12 +6,15 @@
 .stack { margin: 0 calc(var(--pad-x) * -1); }
 .row { display: flex; align-items: center; gap: var(--s05); width: 100%; padding: var(--s04) var(--pad-x); text-align: left; background: transparent; }
 .row[role="radio"] { cursor: pointer; }
+/* A hairline between two rows, inset to the gutter, as Phase 1's card list draws (audit 16 Dec 2026). */
+.row { position: relative; }
+.row + .row::before { content: ""; position: absolute; top: 0; left: var(--pad-x); right: var(--pad-x); border-top: var(--hairline) solid var(--rule); }
 /* Phase 1 .rad .box: a 20px ring; picked = black disc with a white 8px dot at its centre. */
 .rad { width: var(--icon-rail); height: var(--icon-rail); border-radius: var(--radius-pill); border: var(--hairline) solid var(--border-strong-01); flex: none; display: grid; place-items: center; }
 .rad.on { background: var(--text-primary); border-color: var(--text-primary); }
 .rad.on::after { content: ""; width: var(--s03); height: var(--s03); border-radius: var(--radius-pill); background: var(--on-brand); }
 .ic { width: var(--s09); height: var(--s09); display: grid; place-items: center; border: var(--hairline) solid var(--rule); flex: none; }
-.ic svg { width: var(--icon-row); height: auto; }
+.ic svg { width: var(--s07); height: auto; }  /* the brand fills the box, not a speck in it (Maryam 17 Dec 2026) */
 .b { display: flex; flex-direction: column; gap: var(--s01); min-width: 0; flex: 1 1 auto; }
 .t { display: flex; align-items: center; gap: var(--s03); flex-wrap: wrap; font-size: var(--t-h4-size); line-height: var(--t-h4-lh); letter-spacing: var(--t-h4-ls); font-weight: var(--t-w-strong); color: var(--text-primary); }
 .def { padding: var(--s01) var(--s04); border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font-size: var(--t-label-size); line-height: var(--t-label-lh); letter-spacing: var(--t-label-ls); font-weight: var(--t-w-strong); }

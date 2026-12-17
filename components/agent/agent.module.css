@@ -11,17 +11,15 @@
 .statLink svg { width: var(--s04); height: var(--s04); }
 
 /* ---- The recording card (Phase 1 .iv-rec, 480 wide) ---- */
-.rec { display: flex; align-items: center; gap: var(--s04); max-width: var(--rec-card-w); padding: var(--s03) var(--s04) var(--s03) 0; border: var(--hairline) solid var(--rule); background: transparent; }
-.rec:hover { background: var(--overlay-hover); }
-.recThumb { width: var(--rec-thumb-w); height: var(--rec-thumb-h); flex: none; margin-left: var(--s03); background: var(--surface-dark) url(/images/art/iv-rec-still.webp) center / cover no-repeat; }
-.recB { display: flex; flex-direction: column; gap: var(--s01); min-width: 0; flex: 1 1 auto; }
-.recOpen { width: var(--s08); height: var(--s08); display: grid; place-items: center; flex: none; color: var(--text-primary); }
-.recOpen svg { width: var(--icon-rail); height: var(--icon-rail); }
+/* Moved to the shared ui/RecCard (17 Dec 2026). */
 
 /* ---- Tal's read: highlighted phrases (Phase 1 .tal-eval b) ---- */
 .talEval { display: flex; flex-direction: column; gap: var(--s05); }
 .talEval > div { display: flex; flex-direction: column; gap: var(--s05); }
 .talEval p { line-height: var(--t-body-lh); }
+/* The three labelled parts under the summary: 16 between parts, 4 heading to text (17 Dec 2026). */
+.talParts { display: flex; flex-direction: column; gap: var(--s05); }
+.talPart { display: flex; flex-direction: column; gap: var(--s02); }
 .evalLede b { font-weight: var(--t-w-book); }
 .talEval b { color: var(--accent-text); font-weight: var(--t-w-strong); background: var(--ai-hl-bg); border-radius: var(--radius-cbx); padding: var(--hairline) var(--s02); margin: 0 calc(var(--hairline) * -1); }
 
@@ -70,3 +68,6 @@
 .avOn { position: absolute; right: var(--s01); bottom: var(--s01); width: 18%; height: 18%; border-radius: var(--radius-pill); background: var(--support-success); border: var(--tab-mark) solid var(--background); z-index: 2; }
 .rate { display: inline-flex; align-items: center; gap: var(--s01); }
 .rate svg { width: var(--s04); height: var(--s04); color: var(--star); }
+
+/* The "Due" figure on an overdue report: the overdue words in the accent ink (17 Dec 2026). */
+.overdue { color: var(--accent-text); }

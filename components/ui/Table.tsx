@@ -114,7 +114,7 @@ export function Table<R>({
                     </td>
                   )}
                   {cols.map((c, i) => (
-                    <td key={c.key} className={`t-compact ${i === 0 ? "w-strong" : ""}`}>{c.cell(r)}</td>
+                    <td key={c.key} data-l={typeof c.label === "string" ? c.label : ""} className={`t-compact ${i === 0 ? "w-strong" : ""}`}>{c.cell(r)}</td>
                   ))}
                   {actions && <td className={s.act} onClick={(e) => e.stopPropagation()}><RowMenu items={actions(r)} /></td>}
                 </tr>
