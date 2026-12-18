@@ -17,3 +17,5 @@ node_modules/
 # respcheck's "have I already measured this build?" state — a per-machine
 # record of the last clean sweep, not a fact about the product
 .respcheck-state.json
+.vercel
+.env*
