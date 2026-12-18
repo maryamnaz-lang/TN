@@ -1,4 +1,5 @@
 {
+  "buildCommand": null,
   "rewrites": [
     { "source": "/", "destination": "/tn-portals.html" },
     { "source": "/candidate", "destination": "/hifi/talentnext-candidate-portal-v24.html" },
