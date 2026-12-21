@@ -17,8 +17,8 @@ import { PersonDetail, AgentInterviewDetail } from "@/components/admin/People";
 import { AdminRoles, AdminImport } from "@/components/admin/Roles";
 import { AdminInterviews, AdminBooking, AdminRecordings, AdminRecording } from "@/components/admin/Interviews";
 import { AdminCatalogue, AdminCourse } from "@/components/admin/Catalogue";
-import { AdminTransactions, AdminTransaction, AdminPayouts, AdminFeeSettings, AdminDiscounts, AdminDiscount, AdminReconciliation, AdminBatch } from "@/components/admin/Finance";
-import { AdminOnboarding, AdminIntegrations, AdminSettings, AdminProfile, AdminGeneral } from "@/components/admin/System";
+import { AdminDiscounts, AdminDiscount } from "@/components/admin/Finance";
+import { AdminOnboarding, AdminSettings, AdminProfile, AdminGeneral } from "@/components/admin/System";
 import { AdminLevellingLog, AdminLevelChange, AdminApprovals, AdminApproval } from "@/components/admin/Levelling";
 import { AgentInterviews, AgentInterview, AgentTranscript } from "@/components/agent/Interviews";
 
@@ -64,19 +64,10 @@ export default async function Route({ params }: { params: Promise<{ portal: stri
   if (p === "admin" && slug[0] === "users" && slug[1] === "roles") return <AdminRoles />;
   if (p === "admin" && slug[0] === "catalogue") return slug[1] ? <AdminCourse id={slug[1]} /> : <AdminCatalogue />;
   if (p === "admin" && slug[0] === "onboarding") return <AdminOnboarding />;
-  if (p === "admin" && slug[0] === "integrations") return <AdminIntegrations />;
   if (p === "admin" && slug[0] === "settings") return <AdminSettings tab={slug[1]} />;
   if (p === "admin" && slug[0] === "my-profile") return <AdminProfile tab={slug[1]} />;
   if (p === "admin" && slug[0] === "general") return <AdminGeneral />;
-  if (p === "admin" && slug[0] === "finance") {
-    const id = slug[2];
-    if (slug[1] === "transactions") return id ? <AdminTransaction id={id} /> : <AdminTransactions />;
-    if (slug[1] === "payouts") return <AdminPayouts />;
-    if (slug[1] === "fees") return <AdminFeeSettings />;
-    if (slug[1] === "discounts") return id ? <AdminDiscount id={id} /> : <AdminDiscounts />;
-    if (slug[1] === "reconciliation") return id ? <AdminBatch id={id} /> : <AdminReconciliation />;
-    return <AdminTransactions />;
-  }
+  if (p === "admin" && slug[0] === "discounts") return slug[1] ? <AdminDiscount id={slug[1]} /> : <AdminDiscounts />;
   if (p === "admin" && slug[0] === "interviews") {
     if (slug[1] === "recordings") return slug[2] ? <AdminRecording id={slug[2]} /> : <AdminRecordings />;
     return slug[2] ? <AdminBooking id={slug[2]} /> : <AdminInterviews />;

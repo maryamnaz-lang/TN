@@ -85,25 +85,13 @@ export function AdminUsers() {
   const st = (u: U) => { const [t, l] = userStatus(u); return <Status tone={t}>{l}</Status>; };
   const dash = <Text role="caption" as="span">—</Text>;
   const name = { key: "u", label: "User", cell: (u: U) => <PersonCell name={u.name} img={face(u.name)} sub={u.email} /> };
-  const cols = g === "candidate" ? [name,
-      { key: "l", label: "Level", cell: (u: U) => userCand(u)?.level ?? candLevel(u) },
-      { key: "t", label: "Track", cell: (u: U) => userTrack(u) },
-      { key: "s", label: "Status", cell: st }, { key: "a", label: "Last active", cell: (u: U) => u.last }]
-    : g === "agent" ? [name,
-      { key: "r", label: "Rank", cell: (u: U) => (u.rank ? String(u.rank) : "—") },
-      { key: "sc", label: "Agent Score", cell: (u: U) => (u.status === "invited" ? "—" : <span className={s.score}><Icon name="star" />{agScore(u)?.toFixed(1) ?? "—"}</span>) },
-      { key: "i", label: "Interviews", cell: (u: U) => String(u.interviewed || 0) },
-      { key: "tr", label: "Training", cell: (u: U) => { if (u.status === "invited") return "—"; const [t, l] = agTrainTone(u); return <Status tone={t}>{l}</Status>; } },
-      { key: "as", label: "Assesses", cell: (u: U) => rangeLabel(agRange(u)) },
-      { key: "fe", label: "Fee", cell: (u: U) => (u.fee || u.fees ? feeRange(u) : "—") },
-      { key: "sa", label: "State", cell: (u: U) => { if (u.status === "invited") return st(u); const [t, l] = agStateTone(u); return <Status tone={t}>{l}</Status>; } }]
-    : g === "internal" ? [name,
-      { key: "j", label: "Job title", cell: (u: U) => u.job || "—" }, { key: "d", label: "Department", cell: (u: U) => u.dept || "—" },
-      { key: "s", label: "Status", cell: st }, { key: "ls", label: "Last signed in", cell: (u: U) => u.last || "Never" }, { key: "ad", label: "Added", cell: (u: U) => u.joined }]
-    : [name,
-      { key: "ty", label: "Type", cell: (u: U) => userTypeName(u) },
-      { key: "l", label: "Level", cell: (u: U) => (u.roles.includes("candidate") ? candLevel(u) : dash) },
-      { key: "s", label: "Status", cell: st }, { key: "j", label: "Joined", cell: (u: U) => u.joined }, { key: "a", label: "Last active", cell: (u: U) => u.last }];
+  /* ONE column set for every role filter (Maryam 18 Dec 2026): User, Roles, Status, Last active,
+     Joined, then Actions. A role's own details (level, score, department…) live on the detail page. */
+  const cols = [name,
+    { key: "ty", label: "Roles", cell: (u: U) => userTypeName(u) },
+    { key: "s", label: "Status", cell: st },
+    { key: "a", label: "Last active", cell: (u: U) => u.last || "Never" },
+    { key: "j", label: "Joined", cell: (u: U) => u.joined }];
 
   const selUsers = sel.map((id) => USER_BY_ID[id]).filter(Boolean);
   const anyActive = selUsers.some((u) => u.status === "active" || u.status === "ok");
@@ -116,11 +104,7 @@ export function AdminUsers() {
     <Page>
       <PageHeader title="All users" desc="Everyone with an account on the platform. Pick a role to filter by what matters for it. A row opens the full record."
         actions={
-          <Stack row gap={3}>
-            <Button kind="ghost" size="sm" icon="download" href="/admin/users/import/">Bulk import</Button>
-            <Button kind="ghost" size="sm" icon="download" onClick={() => toast(rows.length ? `Exporting ${rows.length} row${rows.length === 1 ? "" : "s"}. A download link will reach your notifications, valid 7 days.` : "Nothing to export in this filter", rows.length ? "ok" : "warn")}>Export</Button>
-            <Button kind="primary" size="sm" icon="add" onClick={() => setSheet({ k: "adduser" })}>Invite User</Button>
-          </Stack>
+          <Button kind="primary" size="sm" icon="add" onClick={() => setSheet({ k: "adduser" })}>Invite User</Button>
         } />
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder={g === "candidate" ? "Search by name, email or level" : "Search by name or email"} />} filters={<>{filters}</>} />
@@ -146,17 +130,12 @@ export function rowActs(u: U, open: (s: SheetKey) => void, go?: (href: string) =
   const off: RowAction = active
     ? { icon: "deactivate", label: "Deactivate", onClick: () => open({ k: u.internal ? "deactivate" : "deactext", id: u.id }) }
     : { icon: "play", label: "Reactivate", onClick: () => open({ k: u.internal ? "reactivate" : "reactext", id: u.id }) };
-  /* The agent's own steps, shared by an agent and by a staff member who is also one. */
-  const agentActs = (editLabel: string): RowAction[] => {
-    const stt = agState(u);
-    return [
-      { icon: "edit", label: editLabel, onClick: () => open({ k: "editagent", id: u.id }) },
-      ...(stt === "listed" ? [{ icon: "pause", label: "Pause Listing", onClick: () => open({ k: "agpause", id: u.id }) } as RowAction] : []),
-      ...(stt === "paused" ? [{ icon: "play", label: "Restore Listing", onClick: () => open({ k: "agrestore", id: u.id }) } as RowAction] : []),
-      { icon: "flag", label: "Set Assessment Range", onClick: () => open({ k: "agrange", id: u.id }) },
-      ...(agTraining(u) === "notcomplete" ? [{ icon: "check", label: "Override Training Gate", onClick: () => open({ k: "agoverride", id: u.id }) } as RowAction] : []),
-    ];
-  };
+  /* A talent agent's menu is Edit and Deactivate only (Maryam 18 Dec 2026): pause / restore
+     listing, assessment range, training gate and invite-as-candidate are out of scope, so
+     they are not drawn. Their sheets stay defined. */
+  const agentActs = (editLabel: string): RowAction[] => [
+    { icon: "edit", label: editLabel, onClick: () => open({ k: "editagent", id: u.id }) },
+  ];
   if (u.internal) {
     if (!active) return [...view, off];
     const prot = u.orig ? "The original Super Admin account is protected" : null;
@@ -167,13 +146,7 @@ export function rowActs(u: U, open: (s: SheetKey) => void, go?: (href: string) =
       ...(both ? agentActs("Edit Agent Details") : [{ icon: "verified", label: "Mark as Talent Agent", onClick: () => open({ k: "markagent", id: u.id }) } as RowAction]),
       ...(prot ? [] : [off])];
   }
-  /* INVITE AS CANDIDATE (Maryam 16 Dec 2026): an existing talent agent can be invited to the
-     candidate journey. The role is added at once (so their switcher offers it) and starts when
-     they take the TalentNext quiz. Once sent, the item re-sends instead. */
-  const candInv: RowAction[] = active ? [u.candInvited
-    ? { icon: "renew", label: "Resend Candidate Invite", onClick: () => commit(() => { u.candInvited = mdy(new Date()); }, `Candidate invite re-sent to ${u.email}`) }
-    : { icon: "user", label: "Invite as Candidate", onClick: () => open({ k: "candinvite", id: u.id }) }] : [];
-  if (u.roles.includes("agent") && !u.roles.includes("candidate")) return [...view, ...agentActs("Edit"), ...candInv, off];
+  if (u.roles.includes("agent") && !u.roles.includes("candidate")) return [...view, ...agentActs("Edit"), off];
   return [...view, ...(userCand(u) ? [{ icon: "edit", label: "Edit", onClick: () => open({ k: "editcand", id: u.id }) } as RowAction] : []), off];
 }
 const mdy = (d: Date) => `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}/${d.getFullYear()}`;
@@ -194,7 +167,7 @@ export function UserSheets({ sheet, close, sel = [], clearSel }: { sheet: SheetK
     case "deactext": case "deactivate":
       return u ? <Reason title={`Deactivate ${u.name}`} ok="Deactivate" danger close={close} reasons={DEACT_REASONS}
         ph={sheet.k === "deactext" ? "Type the reason. Internal only." : "Type the reason. Internal only, they never see it."}
-        help={sheet.k === "deactivate" ? "They are logged out immediately and can’t log in again. The record, role and history stay intact so the account can be reactivated later." : undefined}
+        help={DEACT_HELP}
         onOk={() => commit(() => { u.status = "inactive"; u.deactivatedOn = mdy(new Date()); }, `${u.name} deactivated`)} /> : null;
     case "reactext": case "reactivate":
       return u ? <Reason title={`Reactivate ${u.name}`} ok="Reactivate" close={close} ph="Why access is being restored. Internal only."
@@ -204,6 +177,7 @@ export function UserSheets({ sheet, close, sel = [], clearSel }: { sheet: SheetK
     case "bulkdeact":
       return <Reason title={`Deactivate ${sel.length} account${sel.length === 1 ? "" : "s"}`} ok={sel.length > 1 ? "Deactivate All" : "Deactivate"} danger close={close} reasons={DEACT_REASONS}
         ph="Type the reason. Internal only."
+        help={DEACT_HELP}
         onOk={() => commit(() => { sel.forEach((x) => { x.status = "inactive"; x.deactivatedOn = mdy(new Date()); }); clearSel?.(); }, `${sel.length} account${sel.length === 1 ? "" : "s"} deactivated`)} />;
     case "agpause":
       return u ? <Reason title={`Pause ${u.name}’s listing`} ok="Pause Listing" close={close} ph="Required — written to the audit log; never shown to the agent"
@@ -226,6 +200,8 @@ export function UserSheets({ sheet, close, sel = [], clearSel }: { sheet: SheetK
   return null;
 }
 
+/* The line under the Reason on every Deactivate modal (Maryam 18 Dec 2026, supplied copy, kept exactly). */
+const DEACT_HELP = "They are signed out immediately and can’t sign in again. The record, role and history stay intact so the account can be reactivated.";
 const Foot = ({ ok, onOk, disabled, danger, close }: { ok: string; onOk: () => void; disabled?: boolean; danger?: boolean; close: () => void }) => (
   <><Button kind="secondary" onClick={close}>Cancel</Button><Button kind={danger ? "danger" : "primary"} disabled={disabled} onClick={onOk}>{ok}</Button></>
 );
@@ -259,9 +235,11 @@ function AgRange({ u, close }: { u: U; close: () => void }) {
   const r = agRange(u);
   const [from, setFrom] = useState(r[0]), [to, setTo] = useState(r[1]), [why, setWhy] = useState("");
   const lv = LVL_CODES.map((l) => ({ value: l, label: l }));
+  /* Save stays disabled until something changes (Maryam 18 Dec 2026). */
+  const changed = from !== r[0] || to !== r[1];
   return (
     <Sheet title={`Set assessment range — ${u.name}`} onClose={close}
-      footer={<Foot ok="Save Range" disabled={!why.trim()} close={close} onOk={() => { commit(() => { u.range = [from, to]; }, `${u.name} now assesses ${rangeLabel([from, to])}`); close(); }} />}>
+      footer={<Foot ok="Save Range" disabled={!changed || !why.trim()} close={close} onOk={() => { commit(() => { u.range = [from, to]; }, `${u.name} now assesses ${rangeLabel([from, to])}`); close(); }} />}>
       <KV rows={[["Agent", u.name], ["Current range", rangeLabel(r)]]} />
       <Field label="From level"><Dropdown variant="form" value={from} onChange={setFrom} options={lv} /></Field>
       <Field label="To level"><Dropdown variant="form" value={to} onChange={setTo} options={lv} /></Field>
@@ -277,7 +255,7 @@ function ChangeRole({ u, close }: { u: U; close: () => void }) {
   const names = andList(roles.map((k) => ROLE_BY_K[k].name));
   return (
     <Sheet title={`Change ${u.name}’s roles`} onClose={close}
-      footer={<Foot ok="Confirm" disabled={!roles.length} close={close} onOk={() => { commit(() => { u.roles = [...u.roles.filter((r: string) => !STAFF_ROLE_KEYS.includes(r) || r === "admin"), ...roles]; }, `${u.name} is now ${names}`); close(); }} />}>
+      footer={<Foot ok="Confirm" disabled={!roles.length || [...roles].sort().join() === staffRoles(u).filter((k) => k !== "admin").sort().join()} close={close} onOk={() => { commit(() => { u.roles = [...u.roles.filter((r: string) => !STAFF_ROLE_KEYS.includes(r) || r === "admin"), ...roles]; }, `${u.name} is now ${names}`); close(); }} />}>
       <Field label="User"><Input value={`${u.name} · ${u.email}`} readOnly /></Field>
       <Field label="Current roles"><Input value={staffRoleName(u)} readOnly /></Field>
       <Field label="Roles" required><MultiDropdown value={roles} onChange={setRoles} options={INTERNAL_ROLES.map(opt)} placeholder="Select roles" /></Field>
@@ -474,9 +452,12 @@ function EditAgent({ u, close }: { u: U; close: () => void }) {
   const [v, setV] = useState({ ...split(u.name), com: String(commissionPct(u)), from: r[0], to: r[1] });
   const [fees, setFees] = useState<FeeStr>(() => feeStr(u));
   const lv = LVL_CODES.map((l) => ({ value: l, label: l }));
+  /* Save stays disabled until something changes (Maryam 18 Dec 2026). */
+  const [init] = useState(() => JSON.stringify([v, fees]));
+  const changed = JSON.stringify([v, fees]) !== init;
   return (
     <Slider title={`Edit talent agent — ${u.name}`} open onClose={close}
-      footer={<Foot ok="Save Changes" disabled={!v.first.trim() || !v.last.trim() || !feesReady(fees, v.com)} close={close} onOk={() => { commit(() => { u.name = `${v.first.trim()} ${v.last.trim()}`; Object.assign(u, feeSave(fees, v.com)); u.range = [v.from, v.to]; }, `${u.name} updated`); close(); }} />}>
+      footer={<Foot ok="Save Changes" disabled={!changed || !v.first.trim() || !v.last.trim() || !feesReady(fees, v.com)} close={close} onOk={() => { commit(() => { u.name = `${v.first.trim()} ${v.last.trim()}`; Object.assign(u, feeSave(fees, v.com)); u.range = [v.from, v.to]; }, `${u.name} updated`); close(); }} />}>
       <Stack gap={6}>
         <Field label="First name" required><Input value={v.first} onChange={(e) => setV({ ...v, first: e.target.value })} /></Field>
         <Field label="Last name" required><Input value={v.last} onChange={(e) => setV({ ...v, last: e.target.value })} /></Field>
@@ -492,16 +473,16 @@ function EditAgent({ u, close }: { u: U; close: () => void }) {
 /* CUT (G8): the Cohort field. The course is read-only (it follows enrolment). */
 function EditCand({ u, close }: { u: U; close: () => void }) {
   const c = userCand(u);
-  const [v, setV] = useState({ ...split(u.name), level: c?.level || "E1", status: u.status === "inactive" ? "inactive" : "active" });
+  /* First and last name only: level, course and status are not editable here (Maryam 18 Dec 2026). */
+  const [v, setV] = useState(split(u.name));
+  /* Save stays disabled until something changes (Maryam 18 Dec 2026). */
+  const changed = `${v.first.trim()} ${v.last.trim()}` !== u.name;
   return (
     <Slider title={`Edit candidate — ${u.name}`} open onClose={close}
-      footer={<Foot ok="Save Changes" disabled={!v.first.trim() || !v.last.trim()} close={close} onOk={() => { commit(() => { u.name = `${v.first.trim()} ${v.last.trim()}`; if (c) { c.level = v.level; c.name = u.name; } u.status = v.status; }, `${u.name} updated`); close(); }} />}>
+      footer={<Foot ok="Save Changes" disabled={!changed || !v.first.trim() || !v.last.trim()} close={close} onOk={() => { commit(() => { u.name = `${v.first.trim()} ${v.last.trim()}`; if (c) c.name = u.name; }, `${u.name} updated`); close(); }} />}>
       <Stack gap={6}>
         <Field label="First name" required><Input value={v.first} onChange={(e) => setV({ ...v, first: e.target.value })} placeholder="e.g. Ava" /></Field>
         <Field label="Last name" required><Input value={v.last} onChange={(e) => setV({ ...v, last: e.target.value })} placeholder="e.g. Stone" /></Field>
-        <Field label="Level"><Dropdown variant="form" value={v.level} onChange={(x) => setV({ ...v, level: x })} options={LVL_CODES.map((l) => ({ value: l, label: l }))} /></Field>
-        <Field label="Course"><Input value="Communicating with Impact" readOnly /></Field>
-        <Field label="Status"><Dropdown variant="form" value={v.status} onChange={(x) => setV({ ...v, status: x })} options={[{ value: "active", label: "Active" }, { value: "inactive", label: "Deactivated" }]} /></Field>
       </Stack>
     </Slider>
   );
@@ -509,9 +490,12 @@ function EditCand({ u, close }: { u: U; close: () => void }) {
 
 function EditStaff({ u, close }: { u: U; close: () => void }) {
   const [v, setV] = useState({ ...split(u.name), phone: u.phone || "", job: u.job || "", dept: u.dept || "" });
+  /* Save stays disabled until something changes (Maryam 18 Dec 2026). */
+  const [init] = useState(() => JSON.stringify(v));
+  const changed = JSON.stringify(v) !== init;
   return (
     <Slider title={`Edit ${u.name}`} open onClose={close}
-      footer={<Foot ok="Save Changes" disabled={!v.first.trim() || !v.last.trim() || !v.job.trim() || !v.dept || !v.phone.trim()} close={close} onOk={() => { commit(() => { u.name = `${v.first.trim()} ${v.last.trim()}`; u.phone = v.phone; u.job = v.job; u.dept = v.dept; }, `${u.name} updated`); close(); }} />}>
+      footer={<Foot ok="Save Changes" disabled={!changed || !v.first.trim() || !v.last.trim() || !v.job.trim() || !v.dept || !v.phone.trim()} close={close} onOk={() => { commit(() => { u.name = `${v.first.trim()} ${v.last.trim()}`; u.phone = v.phone; u.job = v.job; u.dept = v.dept; }, `${u.name} updated`); close(); }} />}>
       <Stack gap={6}>
         <Field label="First name" required><Input value={v.first} onChange={(e) => setV({ ...v, first: e.target.value })} /></Field>
         <Field label="Last name" required><Input value={v.last} onChange={(e) => setV({ ...v, last: e.target.value })} /></Field>

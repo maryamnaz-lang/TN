@@ -112,14 +112,10 @@ export const PORTALS: Record<PortalKey, Portal> = {
         { key: "approvals", title: "Level approvals" },
       ] },
       { key: "onboarding", title: "Onboarding questions", icon: "document" },
-      { key: "finance", title: "Finance & settlement", icon: "wallet", subs: [
-        { key: "transactions", title: "Transactions" },
-        { key: "payouts", title: "Payouts" },
-        { key: "fees", title: "Fee settings" },
-        { key: "discounts", title: "Discount codes" },
-        { key: "reconciliation", title: "Reconciliation" },
-      ] },
-      { key: "integrations", title: "Integrations", icon: "link" },
+      /* Finance & settlement reduced to one module, Discount codes (Maryam 18 Dec 2026). Transactions, Payouts,
+         Fee settings and Reconciliation are off the rail and unrouted; their views stay defined in Finance.tsx. */
+      { key: "discounts", title: "Discount codes", icon: "discount" },
+      /* Integrations removed from the Super Admin (Maryam 18 Dec 2026); AdminIntegrations stays defined, unrouted. */
       { key: "settings", title: "Settings", icon: "settings", foot: true },
     ],
   },
@@ -164,9 +160,7 @@ export const EXTRA_ROUTES: { portal: PortalKey; slug: string[] }[] = [
   { portal: "admin", slug: ["users", "import"] },
   ...["platform"].map((k) => ({ portal: "admin" as PortalKey, slug: ["settings", k] })),
   ...["general", "security"].map((k) => ({ portal: "admin" as PortalKey, slug: ["my-profile", k] })),
-  ...(adminSeed.TXNS as { id: string; type: string }[]).filter((x) => x.type !== "rbcredit").map((x) => ({ portal: "admin" as PortalKey, slug: ["finance", "transactions", x.id] })),
-  ...(adminSeed.DISCOUNTS as { id: string }[]).map((x) => ({ portal: "admin" as PortalKey, slug: ["finance", "discounts", x.id] })),
-  ...(adminSeed.SETTLEMENTS as { id: string }[]).map((x) => ({ portal: "admin" as PortalKey, slug: ["finance", "reconciliation", x.id] })),
+  ...(adminSeed.DISCOUNTS as { id: string }[]).map((x) => ({ portal: "admin" as PortalKey, slug: ["discounts", x.id] })),
   ...(adminSeed.COURSES as { id: string }[]).map((x) => ({ portal: "admin" as PortalKey, slug: ["catalogue", x.id] })),
   ...(adminSeed.BOOKINGS as { id: string; recExists?: boolean }[]).flatMap((b) => [
     { portal: "admin" as PortalKey, slug: ["interviews", "all", b.id] },

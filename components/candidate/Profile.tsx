@@ -229,7 +229,7 @@ function MyProfile() {
             <Fact icon="user" label="Current role" value={g.role} />
             <Fact icon="factory" label="Industry" value={g.industry} />
             <Fact icon="calendar03" label="Years of experience" value={yearsLabel(g.years)} />
-            <Fact icon="target" label="Aspiration" value={g.intent} />
+            <Fact icon="target" label="Intent" value={g.intent} />
           </Facts>
         </Section>
       )}
@@ -345,7 +345,7 @@ function GeneralForm({ g, onChange, nameError }: { g: typeof PF.general; onChang
           <Input type="number" inputMode="numeric" min={0} max={60} step={1} value={g.years} placeholder="e.g. 5"
             onChange={(e) => { const n = Math.min(60, Math.max(0, Math.floor(Number(e.target.value.replace(/\D/g, "")) || 0))); onChange({ ...g, years: n }); }} />
         </Field>
-        <Field label="Intent aspiration">
+        <Field label="Intent">
           <Dropdown variant="form" value={g.intent} onChange={(v) => onChange({ ...g, intent: v })} options={INTENTS.map((i) => ({ value: i, label: i }))} />
         </Field>
       </FormGrid>
@@ -377,7 +377,7 @@ function LogoSheet({ current, icon, what, onClose, onSave }: {
   return (
     <Modal label={`Change ${what} logo`} onClose={onClose} footer={<>
       <Button kind="secondary" onClick={onClose}>Cancel</Button>
-      <Button kind="primary" onClick={() => onSave(img)}>Update Logo</Button>
+      <Button kind="primary" disabled={img === current} onClick={() => onSave(img)}>Update Logo</Button>
     </>}>
       <div className={s.pick}>
         <span className={`${s.bigSq} ${img ? s.logoImg : ""}`} style={img ? ({ "--art": `url(${img})` } as CSSProperties) : undefined}>{!img && <Icon name={icon} />}</span>

@@ -68,7 +68,9 @@
 .chTodo { width: var(--s06); height: var(--s06); color: var(--gray-20); flex: none; }
 .ivFound { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s05); padding: var(--s04) 0; border-bottom: var(--hairline) solid var(--rule); }
 .ivFound > div { flex: 1 1 auto; min-width: 0; }
-.txLink { flex: none; color: var(--accent-text); font-weight: var(--t-w-strong); }
+/* The interview table's two actions: black, underlined so they read as clickable (Maryam 18 Dec 2026). */
+.txLink { flex: none; display: inline-flex; align-items: center; gap: var(--s02); color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
+.txLink svg { width: var(--s05); height: var(--s05); flex: none; }
 .scenes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s05); margin-top: var(--s05); }
 .scenes > div { display: flex; flex-direction: column; gap: var(--s03); }
 .quiz { display: flex; flex-direction: column; gap: var(--s07); }

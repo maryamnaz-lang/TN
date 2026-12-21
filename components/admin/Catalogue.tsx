@@ -177,7 +177,9 @@ function CourseForm({ id, close }: { id?: string; close: () => void }) {
   const [f, setF] = useState({ name: x?.name ?? "", desc: x?.desc ?? "", track: x?.track ?? "", levels: (x?.levels ?? []) as string[], intent: x?.intent ?? "",
     lsvt: x?.lsvt ?? "", price: String(x?.price ?? ""), status: x?.status === "live" ? "live" : "draft" });
   const set = (k: string, v: any) => setF((o) => ({ ...o, [k]: v }));
-  const ok = f.track && f.levels.length && f.intent && f.lsvt && (x || f.price !== "");
+  /* Save stays disabled until something changes (Maryam 18 Dec 2026). */
+  const [init] = useState(() => JSON.stringify(f));
+  const ok = f.track && f.levels.length && f.intent && f.lsvt && (x || f.price !== "") && (!x || JSON.stringify(f) !== init);
   const save = () => {
     commit(() => {
       const name = x ? x.name : f.lsvt.replace(/ \(LSVT\)$/, "");

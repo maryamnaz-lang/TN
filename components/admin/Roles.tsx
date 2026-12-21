@@ -137,7 +137,8 @@ function RoleSheet({ sheet, close }: { sheet: { k: "new" } | { k: "edit"; id: st
   const cur = sheet.k === "edit" ? ROLE_BY_K[sheet.id] : null;
   const [name, setName] = useState(cur?.name ?? ""), [desc, setDesc] = useState(cur?.desc ?? ""), [perms, setPerms] = useState<string[]>([]);
   const taken = ROLES.some((r) => r.name.toLowerCase() === name.trim().toLowerCase() && r.k !== cur?.k);
-  const ok = name.trim() && desc.trim() && !taken;
+  /* Save stays disabled until something changes (Maryam 18 Dec 2026). */
+  const ok = name.trim() && desc.trim() && !taken && (!cur || name.trim() !== cur.name || desc.trim() !== cur.desc);
   const save = () => {
     commit(() => {
       if (cur) { cur.name = name.trim(); cur.short = name.trim(); cur.desc = desc.trim(); }

@@ -20,7 +20,7 @@ export const AGENT = {
   rating: 4.6, ivs: 164, month: 9,
   rank: 12, pool: 38,
   manager: { name: "Nadia Rahman", img: PEOPLE.lena.img },
-  approvedScore: 4.5, rubric: 4.5, scoreAt: "1 July", reviewNext: "1 October",
+  approvedScore: 4.5, rubric: 4.5, scoreAt: "07/01/2026", reviewNext: "10/01/2026",
   ivsQ: 47, cancels: 2, lateCancels: 1,
   earned: 612,
   /* Set by the Super Admin on the invite (Users.tsx AgentProfileFields, Maryam 6 Nov 2026) and
@@ -331,12 +331,9 @@ export const relDay = (day: string) => {
   const n = daysOut(day);
   return n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`;
 };
-const ord = (n: number) => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
-/* The schedule's day block: the weekday alone within a week, else "Thursday, 27th". */
-export const schedDay = (day: string) => {
-  const wd = day.split(" ")[0];
-  return daysOut(day) <= 7 ? wd : `${wd}, ${ord(ivDate(day).getDate())}`;
-};
+/* The schedule's day block: the US date, MM/DD/YYYY, always (Maryam 18 Dec 2026; was the weekday
+   within a week, else "Thursday, 27th"). */
+export const schedDay = (day: string) => dayDate(day);
 /* The level line a card prints: "Explorer track predicted by quiz" for a first
    interview, "Builder – B1 · Level set 4 March" for a re-interview. */
 export const levelLine = (x: Iv) =>

@@ -180,7 +180,7 @@ export function AdminDashboard() {
       )}
 
       {EARNINGS_ON && has("finance.view") && (
-        <Panel title="Platform earnings" desc={`Revenue from talent agents ${word}.`} actions={link("View Transactions", "/admin/finance/transactions/")} mode={mode} rows={2}>
+        <Panel title="Platform earnings" desc={`Revenue from talent agents ${word}.`} mode={mode} rows={2}>
           <div className={s.figRow}><span className={s.total}>{money(feeTotal + commission)}</span></div>
           <div className={s.earn}>
             <div className={s.earnRow}>

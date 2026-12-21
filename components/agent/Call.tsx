@@ -2,7 +2,7 @@
 import { useRouter, usePathname } from "next/navigation";
 import { CallScreen, type CallSpec } from "../ui/Call";
 import { useDemo } from "@/lib/demo";
-import { AGENT as A, IVS, levelLine, kindLabel, type Iv } from "@/data/agent";
+import { AGENT as A, IVS, levelLine, kindLabel, dayDate, type Iv } from "@/data/agent";
 
 /* ============================================================
    THE AGENT'S LIVE CALL FLOW (Maryam 2 Dec 2026), Phase 1 tn-agent-portal.html:
@@ -49,7 +49,7 @@ function spec(x: Iv): CallSpec {
       ["Session details", [
         ["Candidate", x.n],
         ["Type", kindLabel(x)],
-        ["Scheduled", `${x.day} · ${x.time}`],
+        ["Scheduled", `${dayDate(x.day)} · ${x.time}`],
         ["Recording", "On, both sides"],
         ["Transcript", "Generating live"],
       ], "The recording and transcript are what the level is set from. Nothing here is shared with an employer."],

@@ -116,7 +116,7 @@ export function AdminLevelChange({ id }: { id: string }) {
     <Page>
       <PageHeader back="/admin/levelling/log/" title="Level change" desc="One level decision: what was proposed, by whom, and what was approved." />
       <Section kind="block">
-        <div className={p.idhead}>
+        <div className={`${p.idhead} ${p.fit}`}>
           <span className={p.photo}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={face(r.cand)} alt="" />

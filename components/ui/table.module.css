@@ -45,7 +45,9 @@
 .sortMk .sortMkOn { stroke: var(--text-primary); }
 .clk { cursor: pointer; }
 .clk:hover td:first-child { color: var(--accent-text); }
-.act { width: var(--s09); text-align: left; padding-right: 0; }
+/* The actions column is at least 48 but grows to its "Actions" header (50px): a fixed width let
+   the header spill 2px past the table, which gave every table a sideways scroll (18 Dec 2026). */
+.act { min-width: var(--s09); width: max-content; text-align: left; padding-right: 0; }
 
 /* A person cell: a round face beside the name, optional sub-line. */
 .pcell { display: flex; align-items: center; gap: var(--s03); min-width: 0; }

@@ -10,11 +10,14 @@
 /* `.fit`: the photo is as tall as the name + email beside it (Maryam 16 Oct 2026,
    Super Admin My Profile), not the 72px identity disc. */
 .idhead.fit .photo img { width: var(--avatar-id-fit); height: var(--avatar-id-fit); }
+/* A fit head sits the photo 12px from its text, not the 72px disc's 16 (Maryam 18 Dec 2026). */
+.idhead.fit { gap: var(--s04); }
 .pencil { position: absolute; right: calc(var(--s01) * -1); bottom: calc(var(--s01) * -1); width: var(--s07); height: var(--s07); border-radius: var(--radius-pill); background: var(--link); color: var(--on-accent); border: var(--tab-mark) solid var(--background); display: grid; place-items: center; }
 .pencil:hover { background: var(--link-hover); }
 .pencil svg { width: var(--s05); height: var(--s05); }
 .idB { display: flex; flex-direction: column; gap: var(--s02); flex: 1 1 auto; min-width: 0; }
-.idAct { display: flex; gap: var(--s04); margin-left: auto; }
+/* Items centred on one line, so a status word sits level with the kebab (Maryam 18 Dec 2026). */
+.idAct { display: flex; align-items: center; gap: var(--s04); margin-left: auto; }
 /* ON A PHONE THE IDENTITY'S ACTION TAKES ITS OWN ROW under the photo and name, starting at the
    left edge; a primary (Book Priya) spans it (Maryam 17 Dec 2026). Beside a long name it used to
    wrap and hang alone at the right ("Edit Details" on the agent profile). */

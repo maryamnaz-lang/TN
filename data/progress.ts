@@ -75,7 +75,7 @@ export const PROGRESS: Record<string, ProgressView> = {
 PROGRESS.promoted = { ...PROGRESS.day90, rating: false, offer: true };
 export const PAST_RECORD = {
   title: "Your Explorer track – E3 record",
-  line: "Explorer track – E3, closed November 21, 2026 and signed by Priya Nair.",
+  line: "Explorer track – E3, closed 11/21/2026 and signed by Priya Nair.",
   growthNote: "Delegation Without Drop-Off and Coaching vs Fixing (chapters 4 and 12) are the two your report names as growth areas.",
 };
 

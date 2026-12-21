@@ -16,10 +16,10 @@ import { Icon } from "../Icon";
 import { SigCard } from "../candidate/Interviews";
 import { Rich } from "../agent/Interviews";
 import { rowActs, UserSheets, type SheetKey } from "./Users";
-import { commit, useStore } from "@/lib/store";
+import { commit, useStore, toast } from "@/lib/store";
 import {
   RAW, USER_BY_ID, BOOKINGS, PAST_IVS, PAYOUTS, TXNS, userCand, userTrack, staffRoleName, staffRoles,
-  userStatus, agRange, rangeLabel, face, money, agScore, toneOf, userByName, feeRange, priceRange, type U,
+  userStatus, agRange, rangeLabel, face, money, agScore, toneOf, userByName, feeRange, priceRange, dpFmt, bkWhen, candEmail, trackFees, type U,
 } from "@/data/admin";
 import p from "../candidate/profile.module.css";
 import iv from "../candidate/interviews.module.css";
@@ -37,41 +37,54 @@ import s from "./admin.module.css";
 const LEVEL_NAME = (c: string) => ({ E: "Explorer", B: "Builder", T: "Trailblazer" } as Record<string, string>)[c?.[0]] + " – " + c;
 const COVER = (lvl: string) => `/images/covers/cohort-art-${["e1", "e2", "e3"].includes(lvl) ? lvl : "e1"}.webp`;
 const hash = (n: string) => { let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+/* AUTHORED PLACEHOLDER contact details for the candidate facts (Maryam 18 Dec 2026). */
+const phoneOf = (n: string) => { const h = hash(n); return `+1 (${200 + (h % 700)}) 555-${String(1000 + (h % 9000)).padStart(4, "0")}`; };
+const postalOf = (n: string) => String(10000 + (hash(n + "zip") % 89999));
 
 export function PersonDetail({ id }: { id: string }) {
   useStore();
   const u = USER_BY_ID[id];
   const [sheet, setSheet] = useState<SheetKey>(null);
   if (!u) return null;
-  const menu = <RowMenu items={rowActs(u, setSheet)} />;
+  /* An internal account cannot be deactivated for now, so its detail menu is Edit only (Maryam 18 Dec 2026). */
+  const acts = rowActs(u, setSheet);
+  const menu = <RowMenu items={u.internal ? acts.filter((a) => a.label === "Edit" || a.label === "Edit Staff Details") : acts} />;
   const body = u.internal ? <Staff u={u} menu={menu} /> : u.roles.includes("candidate") && userCand(u) ? <Candidate u={u} menu={menu} /> : <Agent u={u} menu={menu} />;
   return (
     <Page>
       <PageHeader back="/admin/users/all/" title={u.internal ? "User details" : u.roles.includes("candidate") && userCand(u) ? "Candidate details" : "Talent agent details"}
-        desc={u.internal ? "The account, its role and its permissions." : u.roles.includes("candidate") && userCand(u) ? "The candidate's profile, interviews, courses and CV." : "The agent's profile, marketplace standing and interviews."} />
+        desc={u.internal ? "The account, its role and its permissions." : u.roles.includes("candidate") && userCand(u) ? "The candidate's profile, interviews and CV." : "The agent's profile, marketplace standing and interviews."} />
       {body}
       <UserSheets sheet={sheet} close={() => setSheet(null)} />
     </Page>
   );
 }
 
-function IdHead({ u, meta, menu, rate }: { u: U; meta: string; menu: React.ReactNode; rate?: number }) {
+function IdHead({ u, meta, menu, rate, rated, status }: { u: U; meta: string; menu: React.ReactNode; rate?: number; rated?: number; status?: boolean }) {
   const [t, l] = userStatus(u);
+  /* `status`: the candidate head always names the account state beside the menu, Active in
+     green or Deactivated in red, at the email's 13.5px size (Maryam 18 Dec 2026). */
+  const on = u.status === "active" || u.status === "ok";
   return (
-    <div className={p.idhead}>
+    <div className={`${p.idhead} ${p.fit}`}>
       <span className={p.photo}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={face(u.name)} alt="" />
       </span>
       <span className={p.idB}>
         <span className={s.nameRow}>
-          <Text role="sec" as="span">{u.name}</Text>
+          <Text role="h3" as="span">{u.name}</Text>
           <Icon name="verified" className={s.verify} />
-          {rate !== undefined && <span className={s.score}><Icon name="star" />{rate}</span>}
+          {rate !== undefined && <span className={s.score}><Icon name="star" />{rate.toFixed(1)}{rated !== undefined && <Text role="desc" as="span">· {rated} candidate{rated === 1 ? "" : "s"}</Text>}</span>}
         </span>
         <Text role="desc" as="span">{meta}</Text>
       </span>
-      <span className={p.idAct}>{u.status !== "active" && u.status !== "ok" && <Status tone={t}>{l}</Status>}{menu}</span>
+      <span className={p.idAct}>
+        {status
+          ? <Text role="compact" as="span" strong><Status tone={on ? "green" : "red"}>{on ? "Active" : "Deactivated"}</Status></Text>
+          : !on && <Status tone={t}>{l}</Status>}
+        {menu}
+      </span>
     </div>
   );
 }
@@ -82,93 +95,46 @@ function Candidate({ u, menu }: { u: U; menu: React.ReactNode }) {
   const pr = RAW.CAND_PROFILE[u.id] ?? (() => { const h = hash(u.name); return { role: RAW.CAND_ROLES[h % 6], industry: RAW.CAND_INDS[h % 5], years: `${3 + (h % 9)} years`, aspiration: RAW.CAND_ASP[h % 3] }; })();
   const letters = (c?.letters ?? []).join(", ");
   const ivs = BOOKINGS.filter((b) => b.cand === u.name);
-  const pays = TXNS.filter((t) => t.who === u.name);
   const cv = RAW.CAND_CV;
   return (
     <>
+      {/* The email alone under the name; the status beside the menu (Maryam 18 Dec 2026). */}
       <Section kind="block">
-        <IdHead u={u} menu={menu} meta={`${userTrack(u)} · ${c?.level ?? "—"} · ${u.email}`} />
+        <IdHead u={u} menu={menu} meta={u.email} status />
       </Section>
+      {/* Nine facts, three to a row, three rows (Maryam 18 Dec 2026): Total courses taken gave way to
+          Member since, and the phone number and postal code joined. Phone and postal code are
+          AUTHORED PLACEHOLDER (the seed holds neither), stable per candidate. */}
       <Section kind="block">
-        <Facts>
+        <Facts cols={3}>
           <Fact icon="stairs" label="Track" value={`${userTrack(u)} track`} />
           <Fact icon="growth" label="Current level" value={c?.level ? `${LEVEL_NAME(c.level)}${letters ? ` (${letters})` : ""}` : "Not yet levelled"} />
-          <Fact icon="book" label="Total courses taken" value={String(pr.courses ?? 0)} />
+          <Fact icon="calendar" label="Member since" value={u.joined || "—"} />
           <Fact icon="user" label="Current role" value={pr.role} />
           <Fact icon="factory" label="Industry" value={pr.industry} />
           <Fact icon="calendar03" label="Years of experience" value={pr.years} />
-          <Fact icon="target" label="Aspiration" value={pr.aspiration} />
+          <Fact icon="target" label="Intent" value={pr.aspiration} />
+          <Fact icon="phone" label="Phone number" value={phoneOf(u.name)} />
+          <Fact icon="location" label="Postal code" value={postalOf(u.name)} />
         </Facts>
       </Section>
-      <Section>
-        <SectionHeader title="Courses" />
-        <Accordion items={RAW.CAND_COURSE_LIST.filter((x: { status: string }) => x.status !== "Not started").map((x: any) => ({
-          title: x.name, sub: x.status,
-          body: x.status === "Completed" ? (
-            <Facts>
-              <Fact icon="book" label="Chapters done" value={x.chapters} />
-              <Fact icon="chart" label="Assessment average" value={x.avg} />
-              <Fact icon="time" label="Time invested" value={x.time} />
-              <Fact icon="flag" label="Tasks on time" value={x.tasks} />
-            </Facts>
-          ) : (
-            <div className={s.crsProg}>
-              <SectionHeader title="Performance" desc="Assessment average across 13 chapters." />
-              <PerfChart scores={x.series} count={13} avg={x.cohort} avgLabel={`Course average ${x.cohort}%`} average={x.avg} insight={x.insight}
-                names={RAW.COURSE_CH.map((ch: [string, number]) => ch[0])} />
-              <SectionHeader title="Progress by chapter" />
-              <div className={s.chList}>
-                {RAW.COURSE_CH.map(([n, min]: [string, number], i: number) => {
-                  const done = i < x.assessed;
-                  return (
-                    <div key={n} className={s.ch}>
-                      <span className={s.chB}>
-                        <Text role="h4" as="span">{n}</Text>
-                        <Text role="desc" as="span">{done ? `${min} min · ${x.series[i]}% assessment` : i === x.assessed ? `In progress · ${min} min` : `Not started · ${min} min`}</Text>
-                      </span>
-                      <Icon name={done ? "checkFilled" : "circle"} className={done ? s.chDone : s.chTodo} />
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ),
-          lead: (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img className={s.crsThumb} src={COVER(x.lvl)} alt="" />
-          ),
-        }))} />
-      </Section>
+      {/* Courses, Payments, Linked accounts and Quiz results are off this page (Maryam 18 Dec 2026). */}
+      {/* Interviews are a table like the old Payments one: type, agent, fee, when, the transcript,
+          and a download of the recording. No scenes, no video banner (Maryam 18 Dec 2026). */}
+      {/* A text section, so it closes with the divider like the sections around it (Maryam 18 Dec 2026). */}
       <Section>
         <SectionHeader title="Interviews" />
-        {ivs.length ? ivs.map((b) => (
-          <div key={b.id} className={s.ivFound}>
-            <Disclosure title={b.agent}>
-              <Text role="desc" as="p">{b.kind} · {b.fee ? money(b.fee) : "Free"} · {b.slot}</Text>
-              <div className={s.scenes}>
-                {RAW.ADM_SCENE_SET.slice(0, 3).map(([t, at]: [string, string]) => (
-                  <div key={t} className={iv.scene}>
-                    <span className={iv.still} style={{ "--still": `url(${face(u.name)})` } as CSSProperties}>
-                      <span className={iv.play}><Icon name="play" /></span>
-                      <Text role="caption" as="span" className={`${iv.len} ${iv.lenScv}`}>{at}</Text>
-                    </span>
-                    <Text role="h4" as="span">{t}</Text>
-                  </div>
-                ))}
-              </div>
-            </Disclosure>
-            <Link className={s.txLink} href={`/admin/interviews/recordings/${b.id}/`}>View Transcript</Link>
-          </div>
-        )) : <Text role="desc">No interviews yet.</Text>}
-      </Section>
-      <Section kind="block">
-        <SectionHeader title="Payments" />
-        <Table rows={pays} rowKey={(t) => t.id} cols={[
-          { key: "d", label: "Date", cell: (t) => t.when },
-          { key: "i", label: "Item", cell: (t) => t.kind },
-          { key: "a", label: "Amount", cell: (t) => money(t.amt) },
-          { key: "s", label: "Status", cell: (t) => { const m = RAW.TX_STATUS_META[t.status] ?? ["", t.status]; return <Status tone={toneOf(m[0] || "")}>{m[1]}</Status>; } },
-        ]} />
+        {ivs.length ? (
+          <Table rows={ivs} rowKey={(b) => b.id} cols={[
+            { key: "t", label: "Type", cell: (b) => (/re-?interview/i.test(b.kind) ? "Re-interview" : "First interview") },
+            { key: "a", label: "Talent agent", cell: (b) => b.agent },
+            { key: "p", label: "Price", cell: (b) => (b.fee ? money(b.fee) : "Free") },
+            { key: "w", label: "When", cell: (b) => dpFmt(b.date) },
+            { key: "x", label: "Transcript", cell: (b) => <Link className={s.txLink} href={`/admin/interviews/recordings/${b.id}/`}>View Transcript</Link> },
+            { key: "d", label: "Recording", cell: (b) => <button type="button" className={s.txLink} aria-label={`Download the recording of the interview with ${b.agent}`}
+                onClick={() => toast(`Interview with ${u.name}.mp4: a download link will reach your notifications, valid 7 days.`, "ok", true)}><Icon name="download" />Download</button> },
+          ]} />
+        ) : <Text role="desc">No interviews yet.</Text>}
       </Section>
       <Section>
         <SectionHeader title="Experience" />
@@ -186,19 +152,6 @@ function Candidate({ u, menu }: { u: U; menu: React.ReactNode }) {
         <SectionHeader title="Skills" />
         <Chips>{cv.skills.map((k: string) => <Chip key={k}>{k}</Chip>)}</Chips>
       </Section>
-      <Section kind="block">
-        <SectionHeader title="Linked accounts" />
-        <div className={p.lacc}>
-          {RAW.SOCIAL_ADM.filter((x: { k: string }) => RAW.CAND_LINKED[x.k]).map((x: Record<string, string>) => (
-            <div key={x.k} className={p.la} style={{ "--brand": x.color } as CSSProperties}>
-              <span className={p.laMk} dangerouslySetInnerHTML={{ __html: x.svg }} />
-              <span className={p.laB}><Text role="h4" as="span">{x.n}</Text><Text role="desc" as="span">{x.handle}</Text></span>
-              <Text role="label" as="span" ink="primary">Linked</Text>
-            </div>
-          ))}
-        </div>
-      </Section>
-      <Quiz first={u.name.split(" ")[0]} />
     </>
   );
 }
@@ -236,65 +189,72 @@ export function Quiz({ first }: { first: string }) {
    and the figure blocks row stay blocks: no line after the blocks (Maryam 19 Oct 2026). */
 function Agent({ u, menu }: { u: U; menu: React.ReactNode }) {
   const pays = PAYOUTS.filter((x) => x.agent === u.name);
-  const held = pays.filter((x) => x.status === "held");
-  const paid = pays.filter((x) => x.status === "settled").reduce((n, x) => n + x.net, 0);
   const upcoming = BOOKINGS.filter((b) => b.agent === u.name);
   const past = PAST_IVS.filter((x) => x.agent === u.name);
   /* The agent is paid for every interview, first included: the first is free to the
      candidate only, so this page always shows the agent's fee, never "Free". */
   const fee = (f: number) => money(f || u.fee || 0);
   const kind = (k: string) => (/re-?interview/i.test(k) ? "Re-interview" : "First interview");
+  /* A rating always reads to one decimal: "5.0", never "5" (Maryam 18 Dec 2026). */
+  const rating = (r: number | undefined) => (r ? <span className={s.score}><Icon name="star" />{Number(r).toFixed(1)}</span> : <Text role="caption" as="span">—</Text>);
+  const who = (n: string) => <PersonCell name={n} img={face(n)} sub={candEmail(n)} />;
+  const tf = trackFees(u);
   return (
     <>
+      {/* The email alone under the name; beside the rating, how many candidates gave it; the
+          account state by the menu (Maryam 18 Dec 2026). */}
       <Section kind="block">
-        <IdHead u={u} menu={menu} rate={u.rating} meta={[u.job, u.email].filter(Boolean).join(" · ")} />
+        <IdHead u={u} menu={menu} rate={u.rating} rated={past.filter((x) => x.rating).length} meta={u.email} status />
       </Section>
+      {/* Six blocks, three to a row (Maryam 18 Dec 2026, content off her reference, our own icons). */}
       <Section kind="block">
-        <Stats>
+        <Stats cols={3}>
           <Stat icon="wallet" label="Total earnings" value={money((u.interviewed || 0) * (u.fee || 0))} desc="Fees paid in full" />
           <Stat icon="video" label="Interviewed" value={String(u.interviewed || 0)} desc="Sessions conducted" />
-          {/* Per-track fees (26 Oct 2026): the range across Explorer / Builder / Trailblazer. */}
-          <Stat icon="creditCard" label="Talent agent fee" value={u.fee || u.fees ? feeRange(u) : "—"} desc={u.fee || u.fees ? `Candidates pay ${priceRange(u)}` : "Not set"} />
-          <Stat icon="growth" label="Assessment range" value={rangeLabel(agRange(u))} desc={`Agent Score ${agScore(u)?.toFixed(1) ?? "—"}`} />
+          <Stat icon="calendar" label="Member since" value={u.joined || "—"} desc="Account created" />
+          <Stat icon="creditCard" label="Explorer fee" value={tf.explorer ? money(tf.explorer) : "—"} desc="Per interview" />
+          <Stat icon="creditCard" label="Builder fee" value={tf.builder ? money(tf.builder) : "—"} desc="Per interview" />
+          <Stat icon="creditCard" label="Trailblazer fee" value={tf.trailblazer ? money(tf.trailblazer) : "—"} desc="Per interview" />
         </Stats>
       </Section>
       <Section>
-        <SectionHeader title="Upcoming interviews" desc="On this agent’s diary. Open one for the candidate and fee." />
+        <SectionHeader title="Upcoming interviews" desc="Interviews scheduled with this talent agent." />
         <Table rows={upcoming} rowKey={(b) => b.id} href={(b) => `/admin/users/all/${u.id}/${b.id}/`} cols={[
-          { key: "c", label: "Candidate", cell: (b) => <PersonCell name={b.cand} img={face(b.cand)} /> },
+          { key: "c", label: "Candidate", cell: (b) => who(b.cand) },
           { key: "t", label: "Type", cell: (b) => kind(b.kind) },
           { key: "f", label: "Fee", cell: (b) => fee(b.fee) },
-          { key: "w", label: "When", cell: (b) => b.slot },
-          { key: "s", label: "Status", cell: () => <Status tone="green">Active</Status> },
+          { key: "w", label: "When", cell: (b) => dpFmt(b.date) },
         ]} />
       </Section>
       <Section>
-        <SectionHeader title="Past interviews" desc="Completed interviews. Open one for the transcript, evaluations and the candidate’s review." />
+        <SectionHeader title="Past interviews" desc="Interviews this talent agent has conducted." />
         <Table rows={past} rowKey={(x) => x.id} href={(x) => `/admin/users/all/${u.id}/${x.id}/`} cols={[
-          { key: "c", label: "Candidate", cell: (x) => <PersonCell name={x.cand} img={face(x.cand)} /> },
+          { key: "c", label: "Candidate", cell: (x) => who(x.cand) },
           { key: "t", label: "Type", cell: (x) => kind(x.kind) },
           { key: "f", label: "Fee", cell: (x) => fee(x.fee) },
           { key: "w", label: "When", cell: (x) => x.when },
-          { key: "r", label: "Candidate rating", cell: (x) => <span className={s.score}><Icon name="star" />{x.rating}</span> },
+          { key: "r", label: "Candidate rating", cell: (x) => rating(x.rating) },
         ]} />
       </Section>
       <Section>
-        <SectionHeader title="Evaluations sent" desc="The evaluations this agent has sent: the level they proposed and the candidate’s rating." />
+        <SectionHeader title="Evaluations sent" desc="Evaluations this talent agent has submitted, with the proposed level." />
         <Table rows={past} rowKey={(x) => x.id} href={(x) => `/admin/users/all/${u.id}/${x.id}/`} cols={[
-          { key: "c", label: "Candidate", cell: (x) => <PersonCell name={x.cand} img={face(x.cand)} /> },
+          { key: "c", label: "Candidate", cell: (x) => who(x.cand) },
           { key: "l", label: "Proposed level", cell: (x) => x.agentLevel },
           { key: "f", label: "Sent", cell: (x) => x.submitted },
-          { key: "r", label: "Candidate rating", cell: (x) => <span className={s.score}><Icon name="star" />{x.rating}</span> },
+          { key: "r", label: "Candidate rating", cell: (x) => rating(x.rating) },
         ]} />
       </Section>
       <Section>
-        <SectionHeader title="Earnings" desc="Funds held, payouts to date, and the destination they settle to." />
-        <Stats>
-          <Stat icon="locked" label="Funds held" value={money(held.reduce((n, x) => n + x.net, 0))} desc="Awaiting release" />
-          <Stat icon="verified" label="Paid to date" value={money(paid)} desc="Net, released" />
-          <Stat icon="calendar" label="Next payout" value={money(held.reduce((n, x) => n + x.net, 0))} desc="Payable on the next run" />
-          <Stat icon="wallet" label="Payout destination" value={u.payoutMethod ? "On file" : "Missing"} desc={u.payoutMethod || "No destination"} />
-        </Stats>
+        <SectionHeader title="Earnings" desc="What this talent agent has earned per interview, and who funded it." />
+        {/* One row per interview, off the payout record (Maryam 18 Dec 2026): no Recorded column. */}
+        <Table rows={pays} rowKey={(x) => x.id} cols={[
+          { key: "c", label: "Candidate", cell: (x) => who(x.candidate) },
+          { key: "d", label: "Interview date", cell: (x) => dpFmt(x.ivDate) },
+          { key: "a", label: "Amount", cell: (x) => money(x.agentShare) },
+          /* Candidates pay nothing for now, so every interview is platform-funded (Maryam 18 Dec 2026). */
+          { key: "f", label: "Funded by", cell: () => "Platform" },
+        ]} />
       </Section>
     </>
   );
@@ -303,31 +263,27 @@ function Agent({ u, menu }: { u: U; menu: React.ReactNode }) {
 /* ---------------- Internal staff ---------------- */
 function Staff({ u, menu }: { u: U; menu: React.ReactNode }) {
   const [t, l] = userStatus(u);
-  const perms = (RAW.PERM_ROWS_FLAT as string[] | undefined) ?? ["Take quiz / interview", "Set Interview Fee", "Conduct Interviews", "Assign Candidate Level", "Candidate database", "View AI Raw Scores", "Manage Payouts", "Manage Users & Roles", "Configure Fees & Payouts", "System settings & overrides", "Delete Account", "Export Data", "Audit Log: View"];
-  const acts = (RAW.AUDIT as Record<string, string>[]).filter((x) => x.who === u.name && !/cohort/i.test(x.act + x.obj));
+  /* The admin detail follows the other person pages (Maryam 18 Dec 2026): photo head with the
+     email beneath, the menu (Edit only), then the eight facts as blocks, four to a row. The
+     permissions chips and recent activity are gone. */
+  /* Invited by names the inviting account, never a raw id, and carries no photo (Maryam 18 Dec 2026). */
+  const inviter = u.invitedBy ? USER_BY_ID[u.invitedBy]?.name || "—" : "—";
   return (
     <>
-      <Section>
-        <SectionHeader title={u.name} desc={u.email} actions={menu} />
-        <KV rows={[
-          [staffRoles(u).length > 1 ? "Roles" : "Role", staffRoleName(u)], ["Status", <Status key="s" tone={t}>{l}</Status>], ["Job title", u.job || "—"], ["Department", u.dept || "—"],
-          ["Phone", u.phone || "—"], ["Added", u.joined], ["Invited by", u.invitedBy || "You"], ["Last signed in", u.last || "Never"],
-        ]} />
+      <Section kind="block">
+        <IdHead u={u} menu={menu} meta={u.email} />
       </Section>
-      <Section>
-        <SectionHeader title={staffRoles(u).length > 1 ? "What these roles can do" : `What a ${staffRoleName(u)} can do`}
-          desc={`The permissions ${staffRoles(u).length > 1 ? "these roles carry" : "this role carries"}. Change them in the Roles module, not here.`} />
-        <Chips>{perms.map((k) => <Chip key={k}>{k}</Chip>)}</Chips>
-      </Section>
-      <Section>
-        <SectionHeader title="Recent activity" />
-        {acts.length ? acts.map((x, i) => (
-          <div key={i} className={s.act}>
-            <span className={s.actAv}>{u.name.split(" ").map((w: string) => w[0]).join("")}</span>
-            <span className={s.actB}><Text role="h4" as="span">{u.name}</Text><Text role="desc" as="span">{x.act} · {x.obj}</Text></span>
-            <Text role="caption" as="span">{x.when}</Text>
-          </div>
-        )) : <Text role="desc">No recent activity.</Text>}
+      <Section kind="block">
+        <Facts cols={4}>
+          <Fact icon="shield" label={staffRoles(u).length > 1 ? "Roles" : "Role"} value={staffRoleName(u)} />
+          <Fact icon="verified" label="Status" value={<Status tone={t}>{l}</Status>} />
+          <Fact icon="work" label="Job title" value={u.job || "—"} />
+          <Fact icon="group" label="Department" value={u.dept || "—"} />
+          <Fact icon="phone" label="Phone" value={u.phone || "—"} />
+          <Fact icon="calendar" label="Added" value={u.joined || "—"} />
+          <Fact icon="user" label="Invited by" value={inviter} />
+          <Fact icon="time" label="Last signed in" value={u.last || "Never"} />
+        </Facts>
       </Section>
     </>
   );
@@ -347,7 +303,7 @@ export function AgentInterviewDetail({ agentId, id }: { agentId: string; id: str
     const first = b.cand.split(" ")[0];
     return (
       <Page>
-        <PageHeader back={back} title={`Interview with ${b.cand}`} desc={`${b.agent} · ${/re-?interview/i.test(b.kind) ? "Re-interview" : "First interview"} · ${b.slot}`} />
+        <PageHeader back={back} title={`Interview with ${b.cand}`} desc={`${b.agent} · ${/re-?interview/i.test(b.kind) ? "Re-interview" : "First interview"} · ${bkWhen(b)}`} />
         <UpcomingBody b={b} />
       </Page>
     );
@@ -430,10 +386,10 @@ export function UpcomingBody({ b }: { b: any }) {
           <Fact icon="user" label="Candidate" value={b.cand} />
           <Fact icon="wallet" label="Interview fee" value={agentFee(b.fee, b.agent)} />
           <Fact icon="video" label="Type" value={/re-?interview/i.test(b.kind) ? "Re-interview" : "First interview"} />
-          <Fact icon="calendar" label="When" value={b.slot} />
+          <Fact icon="calendar" label="When" value={bkWhen(b)} />
         </Facts>
       </Section>
-      <Quiz first={first} />
+      {/* No Quiz results anywhere (Maryam 18 Dec 2026); the talk-about note stays. */}
       <Section>
         <SectionHeader title={`What ${first} wants to talk about`} />
         <Text role="body" as="p" className={s.quote}><span>“</span>{RAW.IV_TOPICS[hash(b.cand) % RAW.IV_TOPICS.length]}<span>”</span></Text>

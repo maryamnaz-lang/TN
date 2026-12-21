@@ -24,12 +24,12 @@ export const candPrice = (fees: TrackFees) => priceFor(fees[CAND_TRACK], COMMISS
 /* Samuel and Hana list NO expertise (Maryam 17 Dec 2026): an agent may leave it empty, and the
    list shows a hyphen in its place. */
 const ROWS: Omit<Agent, "price">[] = [
-  { key: "priya", name: "Priya Nair", email: "priya.nair@northbridgeleadership.com", img: PEOPLE.priya.img, rating: 4.8, range: "E1–E3", ivs: 210, slot: "Thu, Aug 20 · 6:30 PM", fees: { explorer: 76, builder: 96, trailblazer: 116 }, yrs: "3", tags: ["Leadership", "Strategy", "Communication", "Operations"], recommended: true },
-  { key: "owen", name: "Owen Clarke", email: "owen.clarke@fieldstoneadvisory.com", img: PEOPLE.owen.img, rating: 4.6, range: "E2–B1", ivs: 164, slot: "Fri, Aug 21 · 5:00 PM", fees: { explorer: 88, builder: 100, trailblazer: 120 }, yrs: "2.5", tags: ["Technical", "Problem Solving", "Systems", "Retail Operations"] },
-  { key: "lena", name: "Lena Fischer", email: "lena.fischer@brightpathconsulting.com", img: PEOPLE.lena.img, rating: 4.5, range: "E1–E4", ivs: 98, slot: "Mon, Aug 24 · 7:00 PM", fees: { explorer: 64, builder: 80, trailblazer: 96 }, yrs: "4", tags: ["Product", "Communication", "Leadership", "Engineering Management"] },
-  { key: "samuel", name: "Samuel Adeyemi", email: "samuel.adeyemi@clearviewanalytics.com", img: PEOPLE.samuel.img, rating: 4.4, range: "E3–B2", ivs: 143, slot: "Wed, Sep 2 · 6:00 PM", fees: { explorer: 72, builder: 88, trailblazer: 104 }, yrs: "2", tags: [] },
-  { key: "hana", name: "Hana Kim", email: "hana.kim@designforwardstudio.com", img: "/images/people/av-hana.jpg", rating: 4.3, range: "B1–B4", ivs: 121, slot: "Thu, Sep 3 · 5:30 PM", fees: { explorer: 88, builder: 104, trailblazer: 120 }, yrs: "3", tags: [] },
-  { key: "camila", name: "Camila Rocha", email: "camila.rocha@growthlinepartners.com", img: "/images/people/call-art-facew.webp", rating: 4.7, range: "E4–B1", ivs: 176, slot: "Tue, Aug 25 · 5:30 PM", fees: { explorer: 80, builder: 96, trailblazer: 112 }, yrs: "3", tags: ["Product", "Growth", "Communication", "Go-to-Market"] },
+  { key: "priya", name: "Priya Nair", email: "priya.nair@northbridgeleadership.com", img: PEOPLE.priya.img, rating: 4.8, range: "E1–E3", ivs: 210, slot: "08/20/2026 · 6:30 PM", fees: { explorer: 76, builder: 96, trailblazer: 116 }, yrs: "3", tags: ["Leadership", "Strategy", "Communication", "Operations"], recommended: true },
+  { key: "owen", name: "Owen Clarke", email: "owen.clarke@fieldstoneadvisory.com", img: PEOPLE.owen.img, rating: 4.6, range: "E2–B1", ivs: 164, slot: "08/21/2026 · 5:00 PM", fees: { explorer: 88, builder: 100, trailblazer: 120 }, yrs: "2.5", tags: ["Technical", "Problem Solving", "Systems", "Retail Operations"] },
+  { key: "lena", name: "Lena Fischer", email: "lena.fischer@brightpathconsulting.com", img: PEOPLE.lena.img, rating: 4.5, range: "E1–E4", ivs: 98, slot: "08/24/2026 · 7:00 PM", fees: { explorer: 64, builder: 80, trailblazer: 96 }, yrs: "4", tags: ["Product", "Communication", "Leadership", "Engineering Management"] },
+  { key: "samuel", name: "Samuel Adeyemi", email: "samuel.adeyemi@clearviewanalytics.com", img: PEOPLE.samuel.img, rating: 4.4, range: "E3–B2", ivs: 143, slot: "09/02/2026 · 6:00 PM", fees: { explorer: 72, builder: 88, trailblazer: 104 }, yrs: "2", tags: [] },
+  { key: "hana", name: "Hana Kim", email: "hana.kim@designforwardstudio.com", img: "/images/people/av-hana.jpg", rating: 4.3, range: "B1–B4", ivs: 121, slot: "09/03/2026 · 5:30 PM", fees: { explorer: 88, builder: 104, trailblazer: 120 }, yrs: "3", tags: [] },
+  { key: "camila", name: "Camila Rocha", email: "camila.rocha@growthlinepartners.com", img: "/images/people/call-art-facew.webp", rating: 4.7, range: "E4–B1", ivs: 176, slot: "08/25/2026 · 5:30 PM", fees: { explorer: 80, builder: 96, trailblazer: 112 }, yrs: "3", tags: ["Product", "Growth", "Communication", "Go-to-Market"] },
 ];
 export const AGENTS: Agent[] = ROWS.map((a) => ({ ...a, price: candPrice(a.fees) }));
 export const agentByKey = (k: string) => AGENTS.find((a) => a.key === k) ?? AGENTS[0];
@@ -144,8 +144,8 @@ export const SCENE_STILL = PEOPLE.maryam.img; // Phase 1 draws every still from 
    card over the FIRST interview's details (Aug 20, "an E3, not an E2"). Copied
    as Phase 1 has it; needs a real re-interview write-up. */
 export const REPORT = {
-  level: { level: "Explorer – E3", rung: 3, when: "Confirmed August 21 · Assigned by TALENTnext" },
-  re: { level: "Explorer – E4", rung: 4, when: "Promoted November 21 · Assigned by TALENTnext" },
+  level: { level: "Explorer – E3", rung: 3, when: "Confirmed 08/21/2026 · Assigned by TALENTnext" },
+  re: { level: "Explorer – E4", rung: 4, when: "Promoted 11/21/2026 · Assigned by TALENTnext" },
   details: {
     agent: "Priya Nair · Talent Agent",
     date: "08/20/2026",

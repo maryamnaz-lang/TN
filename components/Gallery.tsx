@@ -64,7 +64,7 @@ export function Gallery() {
           <Fact icon="user" label="Current role" value="Operations coordinator" />
           <Fact icon="factory" label="Industry" value="Retail" />
           <Fact icon="time" label="Years working" value="3 to 7" />
-          <Fact icon="target" label="Aspiration" value="Develop in my current role" />
+          <Fact icon="target" label="Intent" value="Develop in my current role" />
         </Facts>
       </Section>
 

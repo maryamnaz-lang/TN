@@ -91,4 +91,4 @@ export const LEGAL: { key: string; title: string; short?: string; sections: [str
     ["2. What We Don’t Use", "We don’t use advertising cookies or cross-site trackers, and we don’t sell tracking data to third parties."],
   ] },
 ];
-export const LEGAL_META = "Version 3.2 · Effective September 15, 2026 · 4 min read";
+export const LEGAL_META = "Version 3.2 · Effective 09/15/2026 · 4 min read";

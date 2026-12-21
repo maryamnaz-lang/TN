@@ -14,8 +14,8 @@ export const levelCard = (stage: string): LevelCard => {
   if (["new", "booked", "resched", "nil", "signup", "onboard"].includes(stage))
     return { kind: "track", desc: "Your level will be assigned after your interview." };
   if (stage === "held") return { kind: "track", desc: "Your report is on its way" };
-  if (stage === "promoted") return { kind: "level", level: "Explorer – E4", rung: 4, when: "Promoted November 21 · Assigned by TALENTnext" };
-  return { kind: "level", level: "Explorer – E3", rung: 3, when: "Confirmed August 21 · Assigned by TALENTnext" };
+  if (stage === "promoted") return { kind: "level", level: "Explorer – E4", rung: 4, when: "Promoted 11/21/2026 · Assigned by TALENTnext" };
+  return { kind: "level", level: "Explorer – E3", rung: 3, when: "Confirmed 08/21/2026 · Assigned by TALENTnext" };
 };
 
 export const LADDER_HOW: [string, string][] = [

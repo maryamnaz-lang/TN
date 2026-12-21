@@ -136,7 +136,7 @@ function Upcoming({ x }: { x: Iv }) {
   const level = x.kind === "First interview" ? levelLine(x) : (x.band ?? "").replace(", set ", " · Set ");
   return (
     <Page>
-      <PageHeader back={`${BASE}/`} title={x.n} desc={`${x.kind} · ${x.day} · ${x.time}`} />
+      <PageHeader back={`${BASE}/`} title={x.n} desc={`${x.kind} · ${dayDate(x.day)} · ${x.time}`} />
       <AgentCall />
       <DarkCard title={`Upcoming ${x.kind === "First interview" ? "first interview" : "re-interview"}`} slot={<When>{dayDate(x.day)} · {x.time}</When>}>
         {/* Join only (Maryam 17 Dec 2026): an agent cannot cancel a booked interview, and a booking
@@ -195,7 +195,7 @@ function Recommend({ x }: { x: Iv }) {
   const diff = LVL_CODES.indexOf(pick) - LVL_CODES.indexOf(talCode);
   return (
     <Page>
-      <PageHeader back={`${BASE}/?tab=eval`} title={x.n} desc={`${x.kind} · ${x.day} · ${x.time}`} />
+      <PageHeader back={`${BASE}/?tab=eval`} title={x.n} desc={`${x.kind} · ${dayDate(x.day)} · ${x.time}`} />
       <Section kind="block" noline>
         <SectionHeader title="The interview" />
         <Stats>
@@ -291,7 +291,7 @@ function Recommend({ x }: { x: Iv }) {
 function Done({ x }: { x: Iv }) {
   return (
     <Page>
-      <PageHeader back={`${BASE}/?tab=done`} title={x.n} desc={`${x.kind} · ${x.day} · ${x.time}`} />
+      <PageHeader back={`${BASE}/?tab=done`} title={x.n} desc={`${x.kind} · ${dayDate(x.day)} · ${x.time}`} />
       <Section>
         <SectionHeader title="The outcome" />
         <KV rows={[

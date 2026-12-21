@@ -27,7 +27,7 @@ export const AGENT_PRIYA = {
   expertise: agentByKey("priya").tags.join(", "),
   /* Names her real expertise (her agent record), not "Architecture" (Maryam 17 Dec 2026). */
   why: "Priya’s expertise in Leadership and Strategy fits what your Leadership Quiz showed.",
-  nextSlot: "Thu, Aug 20 · 6:30 PM",
+  nextSlot: "08/20/2026 · 6:30 PM",
 };
 
 
@@ -66,7 +66,7 @@ export const STAGE: Record<string, StageView> = {
     qa: [],
   },
   booked: {
-    desc: "Explorer track · Interview 20 August · No level yet",
+    desc: "Explorer track · Interview 08/20/2026 · No level yet",
     journeyStep: 1,
     /* Inside the join window (Maryam 17 Dec 2026): Join opens 10 minutes before the start, and
        from then on there is no Reschedule. Was "In 5 minutes". */
@@ -74,7 +74,7 @@ export const STAGE: Record<string, StageView> = {
     qa: [{ icon: "video", title: "Your session, step by step", desc: "Understand your interview process.", href: "/candidate/interviews/" }],
   },
   resched: {
-    desc: "Explorer track · Interview 20 August · No level yet",
+    desc: "Explorer track · Interview 08/20/2026 · No level yet",
     journeyStep: 1,
     card: { kind: "call", when: "In 2 days", resched: true },
     qa: [{ icon: "video", title: "Your session, step by step", desc: "Understand your interview process.", href: "/candidate/interviews/" }],
@@ -136,9 +136,10 @@ export const STAGE: Record<string, StageView> = {
    "View your profile" carries the person mark, no completion ring (off the dev build). */
 export const QA_ALWAYS: QA[] = [
   { icon: "user", title: "View your profile", desc: "Update your profile details.", href: "/candidate/profile/" },
-  { icon: "document", title: "Open Quiz results", desc: "View your quiz results.", href: "/candidate/level/result/" },
 ];
+/* No Quiz results anywhere (Maryam 18 Dec 2026): the quick action is gone from every stage;
+   the /candidate/level/result/ page stays defined, unlinked. */
 export const stageView = (k: string): StageView => {
   const v = STAGE[k] ?? STAGE.new;
-  return { ...v, qa: [...QA_ALWAYS, ...v.qa.filter((q) => !QA_ALWAYS.some((x) => x.title === q.title))] };
+  return { ...v, qa: [...QA_ALWAYS, ...v.qa.filter((q) => q.title !== "Open Quiz results" && !QA_ALWAYS.some((x) => x.title === q.title))] };
 };

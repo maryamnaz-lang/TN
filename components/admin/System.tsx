@@ -105,7 +105,9 @@ function QuestionEditor({ id, close }: { id: string; close: () => void }) {
   const setType = (t: string) => setQ((o) => ({ ...o, type: t as ObType, feeds: feedFits(o.feeds, t as ObType) ? o.feeds : "quiz",
     options: t === "text" ? o.options : o.options.length ? o.options : [{ label: "" }, { label: "" }] }));
   const opts = q.options.filter((o) => o.label.trim());
-  const ok = q.text.trim() && (text || (opts.length >= 2 && (!intent || opts.every((o) => o.intent))));
+  /* Save stays disabled until something changes (Maryam 18 Dec 2026). */
+  const [init] = useState(() => JSON.stringify(q));
+  const ok = q.text.trim() && (text || (opts.length >= 2 && (!intent || opts.every((o) => o.intent)))) && (!src || JSON.stringify(q) !== init);
   const save = () => {
     commit(() => {
       const rec: ObQuestion = { ...q, text: q.text.trim(),
@@ -415,7 +417,7 @@ function NameSheet({ title, label, ph, ok, init, taken, invalid, close, onSave }
   const bad = n.trim() && invalid ? invalid(n.trim()) : null;
   const dup = !bad && !!n.trim() && taken(n.trim());
   return (
-    <Sheet title={title} onClose={close} footer={<><Button kind="secondary" onClick={close}>Cancel</Button><Button kind="primary" disabled={!n.trim() || dup || !!bad} onClick={() => { onSave(n.trim()); close(); }}>{ok}</Button></>}>
+    <Sheet title={title} onClose={close} footer={<><Button kind="secondary" onClick={close}>Cancel</Button><Button kind="primary" disabled={!n.trim() || dup || !!bad || (!!init && n.trim() === init)} onClick={() => { onSave(n.trim()); close(); }}>{ok}</Button></>}>
       <Field label={label} required error={bad || (dup ? "That name already exists." : undefined)}><Input value={n} maxLength={100} onChange={(e) => setN(e.target.value)} placeholder={ph} /></Field>
     </Sheet>
   );
@@ -450,7 +452,7 @@ function HolidaySheet({ H, date, close }: { H: { date: string; name: string }[];
   const err = !d ? "" : wd === 0 || wd === 6 ? "Weekends are already excluded and cannot be added." : H.some((h) => h.date === d && d !== date) ? "That date is already in the calendar." : "";
   return (
     <Sheet title={cur ? `Edit ${dpFmt(cur.date)}` : "Add holiday"} onClose={close}
-      footer={<><Button kind="secondary" onClick={close}>Cancel</Button><Button kind="primary" disabled={!d || !n.trim() || !!err} onClick={() => {
+      footer={<><Button kind="secondary" onClick={close}>Cancel</Button><Button kind="primary" disabled={!d || !n.trim() || !!err || (!!cur && d === cur.date && n.trim() === cur.name)} onClick={() => {
         commit(() => { if (cur) { cur.date = d; cur.name = n.trim(); } else H.push({ date: d, name: n.trim() }); }, `${cur ? "Updated" : "Added"} ${n.trim()}, ${dpFmt(d)}`); close();
       }}>{cur ? "Save Changes" : "Add Holiday"}</Button></>}>
       <Stack gap={6}>
@@ -501,7 +503,8 @@ function TemplateEditor({ id, close }: { id: string; close: () => void }) {
   const [e, setE] = useState({ title: t.title, body: t.body, on: t.on });
   const tokens = [...`${e.title} ${e.body}`.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
   const bad = tokens.find((w) => !t.ph.includes(w));
-  const ok = e.title.trim() && e.title.length <= 60 && e.body.trim() && e.body.length <= 500 && !bad;
+  /* Save stays disabled until something changes (Maryam 18 Dec 2026). */
+  const ok = e.title.trim() && e.title.length <= 60 && e.body.trim() && e.body.length <= 500 && !bad && (e.title !== t.title || e.body !== t.body || e.on !== t.on);
   return (
     <Slider open title="Edit template" onClose={close}
       footer={<><Button kind="secondary" onClick={close}>Cancel</Button><Button kind="primary" disabled={!ok} onClick={() => {

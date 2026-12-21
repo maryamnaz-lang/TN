@@ -141,7 +141,7 @@ export function AdminTransaction({ id }: { id: string }) {
           {/* A code used on this purchase (Maryam 26 Oct 2026): the gap is funded by Next in
               Leadership, so the agent's fee and TalentNext's share above are untouched. */}
           <KV rows={[
-            ["Code", <Link key="c" className={f.link} href={`/admin/finance/discounts/${disc.d.id}/`}>{codeLabel(disc.d)}</Link>],
+            ["Code", <Link key="c" className={f.link} href={`/admin/discounts/${disc.d.id}/`}>{codeLabel(disc.d)}</Link>],
             ["Price before discount", money(disc.r.original)], ["Discount", `−${money(disc.r.discounted)}`],
             ["Candidate paid", money(disc.r.paid)], ["Funded by", FUNDER],
           ]} />
@@ -255,7 +255,7 @@ const COURSE_OPTS = COURSE_LIST.map((c) => ({ value: c.key, label: c.name }));
 type DSheet = null | { k: "create" } | { k: "edit" | "deact"; id: string };
 function discActs(d: any, open: (x: DSheet) => void, go?: (h: string) => void): RowAction[] {
   const st = discStatus(d);
-  const a: RowAction[] = go ? [{ icon: "view", label: "View", onClick: () => go(`/admin/finance/discounts/${d.id}/`) }] : [];
+  const a: RowAction[] = go ? [{ icon: "view", label: "View", onClick: () => go(`/admin/discounts/${d.id}/`) }] : [];
   /* No system-owned first-interview code: the first interview is simply free, never a
      discount (Maryam 26 Oct 2026). Every code here is one an admin created. */
   if (st === "scheduled" || st === "live") {
@@ -287,7 +287,7 @@ export function AdminDiscounts() {
             <Dropdown label="Applies to" value={ap} onChange={setAp} options={[{ value: "all", label: "All" }, ...SCOPE_OPTS.map(([value, label]) => ({ value, label }))]} />
           </>} />
         {rows.length ? (
-          <Table rows={rows} rowKey={(d) => d.id} href={(d) => `/admin/finance/discounts/${d.id}/`} actions={(d) => discActs(d, setSheet, router.push)} cols={[
+          <Table rows={rows} rowKey={(d) => d.id} href={(d) => `/admin/discounts/${d.id}/`} actions={(d) => discActs(d, setSheet, router.push)} cols={[
             /* A whole-platform discount has no code: it applies on its own (Maryam 26 Oct 2026). */
             { key: "c", label: "Code", cell: (d) => (isPlatform(d) ? <Text role="compact" as="span" ink="secondary">Automatic, no code</Text> : d.code.toUpperCase()) },
             { key: "n", label: "Name", cell: (d) => d.name },
@@ -313,7 +313,7 @@ export function AdminDiscount({ id }: { id: string }) {
   const acts = discActs(d, setSheet);
   return (
     <Page>
-      <PageHeader back="/admin/finance/discounts/" title={codeLabel(d)} desc={`${isPlatform(d) ? "Automatic" : d.name} · ${valueLabel(d)} · ${appliesLabel(d)}`}
+      <PageHeader back="/admin/discounts/" title={codeLabel(d)} desc={`${isPlatform(d) ? "Automatic" : d.name} · ${valueLabel(d)} · ${appliesLabel(d)}`}
         actions={<span className={s.headAct}><DiscSt d={d} />{acts.length > 0 && <RowMenu items={acts} />}</span>} />
       <Section>
         <SectionHeader title="Summary" />
@@ -330,7 +330,7 @@ export function AdminDiscount({ id }: { id: string }) {
       <Section kind="block">
         <SectionHeader title="Redemptions" />
         {d.red?.length ? (
-          <Table rows={d.red as any[]} rowKey={(r) => r.ref} href={(r) => (r.txId && TXNS.some((t) => t.id === r.txId) ? `/admin/finance/transactions/${r.txId}/` : undefined)} cols={[
+          <Table rows={d.red as any[]} rowKey={(r) => r.ref} cols={[
             { key: "c", label: "Candidate", cell: (r) => <PersonCell name={r.cand} img={face(r.cand)} sub={candEmail(r.cand)} /> },
             // No Reference or Funding source columns (Maryam 11 Nov 2026); a row still opens its transaction.
             { key: "d", label: "Date", cell: (r) => dpFmt(r.date) },
@@ -386,6 +386,9 @@ function DiscForm({ id, close }: { id?: string; close: () => void }) {
      Courses picks courses; the others need nothing more. */
   const platform = isPlatform(shape), forTrack = v.scope === "track", forCourse = v.scope === "course";
   const code = v.code.trim().toUpperCase(), value = Number(v.value);
+  /* Save stays disabled until something changes (Maryam 18 Dec 2026). */
+  const [init] = useState(() => JSON.stringify([v, tracks, courses]));
+  const changed = JSON.stringify([v, tracks, courses]) !== init;
   const err =
     !d && !platform && !code ? "A code is required" : !d && !platform && DISCOUNTS.some((x) => x.code.toUpperCase() === code) ? "That code already exists"
     : !v.name.trim() ? "A name is required" : !v.kind ? "Choose a discount type"
@@ -405,7 +408,7 @@ function DiscForm({ id, close }: { id?: string; close: () => void }) {
   const ro = (x: string) => <Input value={x} readOnly />;
   return (
     <Slider open title={d ? `Edit discount — ${codeLabel(d)}` : "Create discount code"} onClose={close}
-      footer={<><Button kind="secondary" onClick={close}>Cancel</Button><Button kind="primary" disabled={!!err} onClick={() => (d ? setAsk(true) : (save(), close()))}>{d ? "Continue" : "Create Discount Code"}</Button></>}>
+      footer={<><Button kind="secondary" onClick={close}>Cancel</Button><Button kind="primary" disabled={!!err || (!!d && !changed)} onClick={() => (d ? setAsk(true) : (save(), close()))}>{d ? "Continue" : "Create Discount Code"}</Button></>}>
       <Stack gap={6}>
         {!platform && <Field label="Code" required={!d}><Input value={d ? d.code.toUpperCase() : v.code} readOnly={!!d} maxLength={24} onChange={(e) => set("code", e.target.value.toUpperCase())} placeholder="The string a candidate enters, e.g. WELCOME20" /></Field>}
         <Field label="Name" required={!live} help={platform ? "Candidates see this name beside every discounted price." : undefined}><Input value={v.name} readOnly={live} onChange={(e) => set("name", e.target.value)} placeholder={platform ? "e.g. Black Friday sale" : "Internal name for the promotion"} /></Field>
