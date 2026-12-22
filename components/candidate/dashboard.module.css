@@ -46,6 +46,18 @@
   .step:not(:last-child) .stepTx { padding-bottom: 0; padding-right: var(--s05); }
   .stepTx { padding-top: 0; }
 }
+/* The name + status sit to the RIGHT of each mark, then the joining line (Maryam 22 Dec 2026):
+   mark · words · line on one row. stepTop dissolves so its mark and line join the row, and the
+   line rides at the mark's centre. */
+@container page (min-width: 600px) {
+  .step { flex-direction: row; align-items: flex-start; gap: 0; }
+  .step:not(:last-child) { flex: 1 1 0; }
+  .stepTop { display: contents; }
+  .stepMk { order: 0; margin-right: var(--s04); }
+  .stepTx { order: 1; flex: none; white-space: nowrap; }
+  .step:not(:last-child) .stepTx { padding-right: 0; }
+  .stepLine { order: 2; flex: 1 1 auto; min-width: var(--s07); margin: calc(var(--jrn-mark) / 2) var(--s06) 0 var(--s05); }
+}
 /* Once the column is wide (desktop), the row stops short of its right edge: shorter joining
    lines, so the last step does not reach the end of the container (Maryam 16 Oct 2026).
    Narrower, the row needs the whole column to keep every label on one line. */
