@@ -410,6 +410,27 @@ export function RecSection({ cand, agent, len = "48:00", title = "Interview reco
   );
 }
 
+/* The interview's assets as a one-row table (Maryam 22 Dec 2026, replacing the Interview assets
+   card on the levelling detail pages): When · Transcript (an underlined "View Transcript") ·
+   Recording (an underlined "Download"), the same cells the candidate detail's Interviews table uses.
+   The transcript opens in place (`onTranscript`) or at the recording's Transcript tab (`txHref`);
+   a failed transcript reads "Not available". */
+export function IvAssetsTable({ cand, when, txHref, onTranscript, failed }: { cand: string; when: string; txHref?: string; onTranscript?: () => void; failed?: boolean }) {
+  return (
+    <Section>
+      <SectionHeader title="Interview" />
+      <Table rows={[{ id: "iv" }]} rowKey={(r) => r.id} cols={[
+        { key: "w", label: "When", cell: () => when },
+        { key: "x", label: "Transcript", cell: () => failed ? "Not available"
+          : txHref ? <Link className={s.txLink} href={txHref}>View Transcript</Link>
+          : <button type="button" className={s.txLink} onClick={onTranscript}>View Transcript</button> },
+        { key: "d", label: "Recording", cell: () => <button type="button" className={s.txLink} aria-label={`Download the recording of the interview with ${cand}`}
+            onClick={() => downloadRecording(cand)}><Icon name="download" />Download</button> },
+      ]} />
+    </Section>
+  );
+}
+
 /* Tal's Evaluation (Phase 1 .tal-eval) — kept on the admin per the plan. */
 export function TalEval({ x, kv }: { x: any; kv?: boolean }) {
   const first = x.cand.split(" ")[0];

@@ -54,7 +54,8 @@ export function AdminOnboarding() {
   return (
     <Page>
       <PageHeader title="Onboarding questions" desc="The questions a candidate answers when they create an account, in the order they are asked, and what each answer feeds."
-        actions={<Button kind="primary" size="sm" icon="add" onClick={() => setEdit("new")}>Add Question</Button>} />
+ />
+      {/* No Add Question in Phase 0 (Maryam 22 Dec 2026): the question set is fixed; existing questions can still be edited. */}
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search questions" />} />
         {rows.length ? (

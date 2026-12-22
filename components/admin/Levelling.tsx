@@ -17,10 +17,10 @@ import { Slider } from "../ui/Slider";
 import { Confirm } from "../ui/Confirm";
 import { Icon } from "../Icon";
 import { TalOrb } from "../ui/TalOrb";
-import { RecSection, TalEval, AgentEval, Transcript } from "./People";
+import { RecSection, TalEval, AgentEval, Transcript, IvAssetsTable } from "./People";
 import { commit, toast, useStore } from "@/lib/store";
 import {
-  RAW, PAST_IVS, LEVEL_LOG, CANDS, BOOKINGS, LVL_CODES, AGENTS, face, emailOf, candEmail, candByName, isRe, USER_BY_ID,
+  RAW, PAST_IVS, LEVEL_LOG, CANDS, BOOKINGS, LVL_CODES, AGENTS, face, emailOf, candEmail, candByName, isRe, USER_BY_ID, dpFmt,
 } from "@/data/admin";
 import s from "./admin.module.css";
 import p from "../candidate/profile.module.css";
@@ -123,7 +123,8 @@ export function AdminLevelChange({ id }: { id: string }) {
             <span className={s.nameRow}><Text role="h3" as="span">{r.cand}</Text><Icon name="verified" className={s.verify} /></span>
             <Text role="desc" as="span">{r.email || candEmail(r.cand)}</Text>
           </span>
-          <span className={p.idAct} />
+          {/* Override stays on the DETAIL pages; only the log's row menu lost it (Maryam 22 Dec 2026). */}
+          <span className={p.idAct}>{live && <RowMenu items={[{ icon: "edit", label: "Override", onClick: () => setOvr(true) }]} />}</span>
         </div>
         {/* No Direction (Maryam 22 Dec 2026). Two full rows of three: the letters ride the level move
             ("E1 (A, L) to E2 (A, L, E)", the log's own From/To format), so there is no separate Acronyms
@@ -145,7 +146,7 @@ export function AdminLevelChange({ id }: { id: string }) {
         </Section>
       ) : (
         <>
-          {bk && <RecSection cand={r.cand} agent={r.proposedBy} />}
+          {bk && <IvAssetsTable cand={r.cand} when={dpFmt(bk.date)} txHref={`/admin/interviews/recordings/${bk.id}/?tab=transcript`} failed={bk.transcript === "Failed"} />}
           {r.tal && <TalEval x={{ ...r, agent: r.proposedBy }} kv />}
           {r.agentLevel && <AgentEval x={{ ...r, agent: r.proposedBy }} />}
           {r.reason && (
@@ -174,7 +175,7 @@ export function AdminApprovals() {
     .filter((x) => !q || [x.cand, x.agent, x.kind].some((v) => String(v).toLowerCase().includes(ql)));
   return (
     <Page>
-      <PageHeader title="Level approvals" desc="Interviews the agent has submitted with a recording, a level evaluation and their notes. Open one to read Tal’s take and approve the agent’s or Tal’s evaluation." />
+      <PageHeader title="Level approvals" desc="Interviews the agent has submitted with a recording, a level evaluation and their notes. Open one to read Tal’s take and approve the agent’s or Tal’s evaluation, or override it." />
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by candidate or agent" />}
           filters={<>
@@ -238,11 +239,7 @@ export function AdminApproval({ id }: { id: string }) {
               <Fact icon="document" label="Recommendation sent" value={iv.filed || iv.submitted || "—"} />
             </Facts>
           </Section>
-          <RecSection cand={iv.cand} agent={iv.agent} title="Interview assets"
-            desc={iv.transcript === "Failed"
-              ? `The recorded 48 minutes interview of ${iv.cand} with ${iv.agent}. No transcript exists for this interview.`
-              : `The recorded 48 minutes interview of ${iv.cand} with ${iv.agent}, and its transcript.`}
-            onTranscript={iv.transcript === "Failed" ? undefined : () => setTx(true)} />
+          <IvAssetsTable cand={iv.cand} when={iv.when} failed={iv.transcript === "Failed"} onTranscript={() => setTx(true)} />
           <TalEval x={iv} kv />
           <AgentEval x={iv} />
           <Section kind="block" noline>
@@ -252,6 +249,7 @@ export function AdminApproval({ id }: { id: string }) {
               <Stack row gap={5}>
                 <Button kind="primary" icon="checkFilled" onClick={() => setAsk("agent")}>Approve agent’s evaluation</Button>
                 {iv.talLevel && <span className={l.apprOut}><Button kind="ghost" onClick={() => setAsk("tal")}><TalOrb size={18} className={l.orb} />Approve Tal’s evaluation</Button></span>}
+                <span className={l.apprOut}><Button kind="ghost" icon="edit" onClick={() => setOvr(true)}>Reviewer override</Button></span>
               </Stack>
             )}
           </Section>
@@ -265,8 +263,10 @@ export function AdminApproval({ id }: { id: string }) {
         onCancel={() => setAsk(null)} onOk={() => { decide(iv, "approved", iv.talLevel, [...iv.talLetters], "Tal proposal"); setAsk(null); }} />}
       {tx && <Slider open title={`Transcript — ${iv.cand} with ${iv.agent}`} onClose={() => setTx(false)}><Transcript cand={iv.cand} /></Slider>}
       {ovr && <OverrideSheet title={`Reviewer override for ${iv.cand}`} ok="Set Level"
-        ctx={[["Agent’s proposal", levelLetters(iv.agentLevel, iv.agentLetters)], ["Tal’s proposal", iv.talLevel ? levelLetters(iv.talLevel, iv.talLetters) : "—"]]}
-        level={iv.agentLevel} letters={iv.agentLetters} close={() => setOvr(false)}
+        /* Off Maryam's reference (22 Dec 2026): only the agent's proposal for context; level and
+           letters start EMPTY so the reviewer picks them, the reason reads "Required". */
+        ctx={[["Agent’s proposal", levelLetters(iv.agentLevel, iv.agentLetters)]]}
+        level="" letters={[]} close={() => setOvr(false)}
         onSave={(lv, lt, why) => decide(iv, "override", lv, lt, "Reviewer override", why)} />}
     </Page>
   );
@@ -293,7 +293,7 @@ function OverrideSheet({ title, ok, ctx, level, letters, close, onSave, gate, co
       <Stack gap={6}>
         <KV rows={ctx} />
         <Field label="Set level to" required>
-          <Dropdown variant="form" value={lv} onChange={setLv} options={LVL_CODES.map((c) => ({ value: c, label: c }))} />
+          <Dropdown variant="form" value={lv} onChange={setLv} placeholder="Select" options={LVL_CODES.map((c) => ({ value: c, label: c }))} />
         </Field>
         <Field group label="TALENT letters" required>
           <div className={l.pick}>
@@ -308,7 +308,7 @@ function OverrideSheet({ title, ok, ctx, level, letters, close, onSave, gate, co
             })}
           </div>
         </Field>
-        <Field label="Reason" required><TextArea rows={3} maxLength={500} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Required — written to the audit log" /></Field>
+        <Field label="Reason" required><TextArea rows={3} maxLength={500} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Required" /></Field>
       </Stack>
     </Sheet>
   );
