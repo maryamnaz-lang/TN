@@ -10,6 +10,8 @@ import { COMMISSION_PCT, priceFor, type TrackFees, type TrackKey } from "./fees"
 export type Agent = {
   key: string; name: string; email: string; img: string; rating: number; range: string; ivs: number;
   slot: string; fees: TrackFees; price: number; yrs: string; tags: string[]; recommended?: boolean;
+  /* false = the agent turned their availability off on their profile (22 Dec 2026). */
+  available?: boolean;
 };
 
 /* Every Phase 0 candidate stage is on the Explorer track (STAGE descs in data/candidate.ts). */
@@ -28,7 +30,7 @@ const ROWS: Omit<Agent, "price">[] = [
   { key: "owen", name: "Owen Clarke", email: "owen.clarke@fieldstoneadvisory.com", img: PEOPLE.owen.img, rating: 4.6, range: "E2–B1", ivs: 164, slot: "08/21/2026 · 5:00 PM", fees: { explorer: 88, builder: 100, trailblazer: 120 }, yrs: "2.5", tags: ["Technical", "Problem Solving", "Systems", "Retail Operations"] },
   { key: "lena", name: "Lena Fischer", email: "lena.fischer@brightpathconsulting.com", img: PEOPLE.lena.img, rating: 4.5, range: "E1–E4", ivs: 98, slot: "08/24/2026 · 7:00 PM", fees: { explorer: 64, builder: 80, trailblazer: 96 }, yrs: "4", tags: ["Product", "Communication", "Leadership", "Engineering Management"] },
   { key: "samuel", name: "Samuel Adeyemi", email: "samuel.adeyemi@clearviewanalytics.com", img: PEOPLE.samuel.img, rating: 4.4, range: "E3–B2", ivs: 143, slot: "09/02/2026 · 6:00 PM", fees: { explorer: 72, builder: 88, trailblazer: 104 }, yrs: "2", tags: [] },
-  { key: "hana", name: "Hana Kim", email: "hana.kim@designforwardstudio.com", img: "/images/people/av-hana.jpg", rating: 4.3, range: "B1–B4", ivs: 121, slot: "09/03/2026 · 5:30 PM", fees: { explorer: 88, builder: 104, trailblazer: 120 }, yrs: "3", tags: [] },
+  { key: "hana", name: "Hana Kim", email: "hana.kim@designforwardstudio.com", img: "/images/people/av-hana.jpg", rating: 4.3, range: "B1–B4", ivs: 121, slot: "09/03/2026 · 5:30 PM", fees: { explorer: 88, builder: 104, trailblazer: 120 }, yrs: "3", tags: [], available: false },
   { key: "camila", name: "Camila Rocha", email: "camila.rocha@growthlinepartners.com", img: "/images/people/call-art-facew.webp", rating: 4.7, range: "E4–B1", ivs: 176, slot: "08/25/2026 · 5:30 PM", fees: { explorer: 80, builder: 96, trailblazer: 112 }, yrs: "3", tags: ["Product", "Growth", "Communication", "Go-to-Market"] },
 ];
 export const AGENTS: Agent[] = ROWS.map((a) => ({ ...a, price: candPrice(a.fees) }));

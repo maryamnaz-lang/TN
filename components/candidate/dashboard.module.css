@@ -52,18 +52,18 @@
    line rides at the mark's centre. */
 @container page (min-width: 600px) {
   .step { flex-direction: row; align-items: flex-start; gap: 0; }
-  /* A short fixed joining line (Maryam 22 Dec 2026): the row hugs its content, not the column. */
-  .step:not(:last-child) { flex: 0 0 auto; }
+  /* The row fills the whole width: the joining line stretches (Maryam 22 Dec 2026, last word). */
+  .step:not(:last-child) { flex: 1 1 auto; }
   .stepTop { display: contents; }
   .stepMk { order: 0; margin-right: var(--s04); }
   .stepTx { order: 1; flex: none; white-space: nowrap; }
   .step:not(:last-child) .stepTx { padding-right: 0; }
-  .stepLine { order: 2; flex: none; width: calc(var(--s11) * 2); margin: calc(var(--jrn-mark) / 2) var(--s06) 0 var(--s05); }
+  .stepLine { order: 2; flex: 1 1 auto; min-width: var(--s07); margin: calc(var(--jrn-mark) / 2) var(--s06) 0 var(--s05); }
 }
 /* Once the column is wide (desktop), the row stops short of its right edge: shorter joining
    lines, so the last step does not reach the end of the container (Maryam 16 Oct 2026).
    Narrower, the row needs the whole column to keep every label on one line. */
-@container page (min-width: 780px) { .steps { max-width: var(--jrn-max); } }
+/* No width cap: the steps row fills the column (Maryam 22 Dec 2026). */
 
 
 

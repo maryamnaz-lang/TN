@@ -24,9 +24,11 @@ import { useDemo } from "@/lib/demo";
 import { atLeast } from "@/lib/demo";
 import { AGENTS, agentPublic, HOW_IT_WORKS, PAST, REPORT, SAVED_CARDS, SCENES, SCENES_PRICE, SCENE_STILL, SHARE_NETS, CAND_TRACK, agentByKey, isReinterview, type Agent } from "@/data/interviews";
 import { CallRow, When } from "./CallRow";
+import { BookingCalendar } from "./BookingCalendar";
 import s from "./interviews.module.css";
 import pf from "./profile.module.css";
 import Link from "next/link";
+import { setCrumb } from "@/lib/crumb";
 import { Stats, Stat } from "../ui/Figures";
 import { Chips, Chip } from "../ui/Chip";
 
@@ -219,6 +221,11 @@ function AgentHead({ a, charged, fixed }: { a: Agent; charged: boolean; fixed?: 
    redrawn. "Confirm booking" books: stage → booked (a reschedule keeps
    its stage), then the dashboard opens on "Interview booked!".
    ============================================================ */
+/* Names the page in the header trail ("Interviews › Book <agent>") without drawing a heading. */
+function Unavailable({ title }: { title: string }) {
+  useEffect(() => { setCrumb({ title, back: `${BASE}/` }); return () => setCrumb(null); }, [title]);
+  return null;
+}
 export function BookPage({ agent }: { agent: string }) {
   const { stage, setStage, setUi } = useDemo();
   /* With a booking standing this page is a RESCHEDULE, always with the booked agent, whatever
@@ -228,6 +235,18 @@ export function BookPage({ agent }: { agent: string }) {
   const router = useRouter();
   const charged = isReinterview(stage);
   const first = a.name.split(" ")[0];
+  const [slot, setSlot] = useState<string | null>(null);
+  /* An agent who has turned their availability off can't be booked (Maryam 22 Dec 2026): the
+     page keeps its crumb ("Book <name>") and shows only the empty state with a way back to the
+     agents. Seed: Hana Kim (authored placeholder). */
+  if (a.available === false && !resched) return (
+    <Page>
+      <Unavailable title={`Book ${a.name}`} />
+      <EmptyResult icon="group" title="This agent is not available any more."
+        desc="Choose another Talent Agent to book your interview."
+        action={<Button kind="primary" href={`${BASE}/agents/`}>All Agents</Button>} />
+    </Page>
+  );
   const confirm = () => {
     setUi({ ivBooked: { agent: a.key, charged, resched } });
     /* A first booking moves to the "booked" stage; a paid RE-interview stays on its own
@@ -244,12 +263,12 @@ export function BookPage({ agent }: { agent: string }) {
       <Section><AgentHead a={a} charged={charged} fixed={resched} /></Section>
       <Section kind="block">
         <div className={s.col}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={s.shot} src="/images/art/calendly-shot.png" alt="Calendly booking calendar" />
+          {/* Our own calendar, not the Calendly picture (Maryam 22 Dec 2026): ./BookingCalendar. */}
+          <BookingCalendar time={slot} onTime={(t) => setSlot(t)} />
           <Field label="What do you want to talk about?">
             <TextArea rows={3} maxLength={300} placeholder="A real leadership situation from the last few months works best." />
           </Field>
-          <div className={s.go}><Button kind="primary" go onClick={confirm}>{resched ? "Confirm new time" : "Confirm booking"}</Button></div>
+          <div className={s.go}><Button kind="primary" go disabled={!slot} onClick={confirm}>{resched ? "Confirm new time" : "Confirm booking"}</Button></div>
         </div>
       </Section>
     </Page>

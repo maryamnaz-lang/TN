@@ -1,0 +1,45 @@
+/* The booking calendar (Maryam 22 Dec 2026) — see BookingCalendar.tsx. */
+.wrap { display: flex; flex-direction: column; gap: var(--s06); container-type: inline-size; container-name: bkcal; }
+
+/* Time-zone banner: the quiet grey panel, a bare mark, the zone in strong ink. */
+.tz { display: flex; align-items: flex-start; gap: var(--s04); padding: var(--s05) var(--s06); background: var(--layer-02); }
+.tz svg { width: var(--s06); height: var(--s06); flex: none; color: var(--icon-primary); margin-top: var(--s01); }
+.tz p { color: var(--text-primary); }
+.tzLink { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; }
+
+/* The card: brand panel | picker, one hairline frame. */
+.card { display: grid; grid-template-columns: minmax(0, 1fr); border: var(--hairline) solid var(--rule); background: var(--layer-01); }
+.brand { display: flex; flex-direction: column; gap: var(--s03); padding: var(--s06); border-bottom: var(--hairline) solid var(--rule); }
+.mark { display: block; width: var(--s09); height: var(--s09); margin-bottom: var(--s05); }
+.mark svg { width: 100%; height: 100%; fill: var(--icon-primary); }
+.pick { display: flex; flex-direction: column; gap: var(--s06); padding: var(--s06); }
+.body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s07); }
+
+/* Month row: a chevron at each end, the month centred between them. */
+.nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--s05); }
+.arrow { display: grid; place-items: center; width: var(--s07); height: var(--s07); border: 0; background: transparent; color: var(--text-primary); cursor: pointer; }
+.arrow svg { width: var(--s06); height: var(--s06); }
+.arrow:disabled { color: var(--gray-30); cursor: default; }
+
+.grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: var(--s03); justify-items: center; }
+.dow { color: var(--text-secondary); padding-bottom: var(--s03); }
+.day { width: var(--s08); height: var(--s08); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-secondary); font: inherit; cursor: default; }
+.day.open { background: var(--accent-soft); color: var(--accent-text); font-weight: var(--t-w-strong); cursor: pointer; }
+.day.open:hover { background: var(--accent-tint); }
+.day.on, .day.on:hover { background: var(--accent-text); color: var(--on-accent); }
+
+/* Times column: the date over "Available times", then the outlined slots. */
+.timesH { display: flex; flex-direction: column; gap: var(--s02); margin-bottom: var(--s05); }
+.slots { display: flex; flex-direction: column; gap: var(--s03); }
+.slot { height: var(--s09); border: var(--hairline) solid var(--accent-text); background: var(--layer-01); color: var(--accent-text); font: inherit; cursor: pointer; }
+.slot:hover { background: var(--accent-soft); }
+.slot.slotOn, .slot.slotOn:hover { background: var(--accent-text); color: var(--on-accent); }
+
+@container bkcal (min-width: 560px) {
+  .body { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+}
+@container bkcal (min-width: 720px) {
+  .card { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); }
+  .brand { border-bottom: 0; border-right: var(--hairline) solid var(--rule); padding: var(--s07) var(--s06); }
+  .pick { padding: var(--s07) var(--s07); }
+}
