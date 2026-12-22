@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Page, PageHeader, Section, SectionHeader, Stack, Text } from "../primitives";
@@ -288,7 +288,11 @@ function RecSheets({ sheet, close }: { sheet: NonNullable<RecSheet>; close: () =
 export function AdminRecording({ id }: { id: string }) {
   useStore();
   const b = BOOKINGS.find((x) => x.id === id);
-  const [tab, setTab] = useState(() => (typeof location !== "undefined" && new URLSearchParams(location.search).get("tab") === "transcript" ? "transcript" : "recording"));
+  const [tab, setTab] = useState("recording");
+  /* "?tab=transcript" (the level change's Transcript "Ready" link, the register's Transcript action)
+     opens on Transcript. Read after mount: on an in-app link the address is not updated yet while
+     the page first renders (22 Dec 2026). */
+  useEffect(() => { if (new URLSearchParams(location.search).get("tab") === "transcript") setTab("transcript"); }, []);
   if (!b) return null;
   const desc = `${b.cand} with ${b.agent} · ${bkType(b)} · ${bkWhen(b)}`;
   const menu = <RowMenu items={[{ icon: "download", label: "Download Transcript", onClick: () => toast("Transcript downloaded") }]} />;
