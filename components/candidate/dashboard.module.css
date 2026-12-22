@@ -6,7 +6,8 @@
 
 /* ---- Journey ---- */
 /* The journey block takes 8 more above and below on top of the section gap (Maryam 16 Oct 2026): 28 + 8 = 36 each side. */
-.jrn { display: flex; flex-direction: column; gap: var(--s05); padding: var(--s03) 0; }
+/* Heading row → steps is 24 (Maryam 22 Dec 2026, was 16). */
+.jrn { display: flex; flex-direction: column; gap: var(--s06); padding: var(--s03) 0; }
 /* The step chip sits 8 after the heading, on a light accent ground with no stroke (Maryam 16 Oct 2026). */
 .jrnH { display: flex; align-items: center; gap: var(--s03); }
 .pill {
@@ -51,12 +52,13 @@
    line rides at the mark's centre. */
 @container page (min-width: 600px) {
   .step { flex-direction: row; align-items: flex-start; gap: 0; }
-  .step:not(:last-child) { flex: 1 1 0; }
+  /* A short fixed joining line (Maryam 22 Dec 2026): the row hugs its content, not the column. */
+  .step:not(:last-child) { flex: 0 0 auto; }
   .stepTop { display: contents; }
   .stepMk { order: 0; margin-right: var(--s04); }
   .stepTx { order: 1; flex: none; white-space: nowrap; }
   .step:not(:last-child) .stepTx { padding-right: 0; }
-  .stepLine { order: 2; flex: 1 1 auto; min-width: var(--s07); margin: calc(var(--jrn-mark) / 2) var(--s06) 0 var(--s05); }
+  .stepLine { order: 2; flex: none; width: var(--s11); margin: calc(var(--jrn-mark) / 2) var(--s06) 0 var(--s05); }
 }
 /* Once the column is wide (desktop), the row stops short of its right edge: shorter joining
    lines, so the last step does not reach the end of the container (Maryam 16 Oct 2026).

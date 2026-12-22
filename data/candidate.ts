@@ -136,10 +136,11 @@ export const STAGE: Record<string, StageView> = {
    "View your profile" carries the person mark, no completion ring (off the dev build). */
 export const QA_ALWAYS: QA[] = [
   { icon: "user", title: "View your profile", desc: "Update your profile details.", href: "/candidate/profile/" },
+  /* Quiz results are ALWAYS one click away (Maryam 22 Dec 2026, reversing 18 Dec's removal): the
+     candidate never loses sight of them. Opens the quiz dialog (Dashboard's onPick). */
+  { icon: "trophy", title: "Open quiz results", desc: "View your quiz results." },
 ];
-/* No Quiz results anywhere (Maryam 18 Dec 2026): the quick action is gone from every stage;
-   the /candidate/level/result/ page stays defined, unlinked. */
 export const stageView = (k: string): StageView => {
   const v = STAGE[k] ?? STAGE.new;
-  return { ...v, qa: [...QA_ALWAYS, ...v.qa.filter((q) => q.title !== "Open Quiz results" && !QA_ALWAYS.some((x) => x.title === q.title))] };
+  return { ...v, qa: [...QA_ALWAYS, ...v.qa.filter((q) => !/^open quiz results$/i.test(q.title) && !QA_ALWAYS.some((x) => x.title === q.title))] };
 };

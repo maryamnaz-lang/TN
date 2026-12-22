@@ -45,7 +45,7 @@ export function CandidateDashboard() {
       <StageCard card={v.card} stage={stage} />
       <Section kind="block">
         <SectionHeader title="Quick actions" />
-        <QuickActions items={v.qa} onPick={(q) => q.title === "Open Quiz results" ? (setQuiz(true), true) : false} />
+        <QuickActions items={v.qa} onPick={(q) => /^open quiz results$/i.test(q.title) ? (setQuiz(true), true) : false} />
       </Section>
       <BookedDialog />
       <EnrolledDialog />
