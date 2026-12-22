@@ -85,10 +85,18 @@ export function InterviewsHome() {
           </div>
         </Section>
       )}
+      {/* No agent listing on this page (Maryam 22 Dec 2026): it is the candidate's own interviews
+          and how a session works. When the next step is an interview, one card says so and
+          "Choose Your Agent" opens the agents page, which carries the listing. */}
       {choosing && (
         <Section kind="block">
-          <SectionHeader title="Choose your interview agent" desc="Select an agent to conduct your interview." />
-          <AgentsTable />
+          <div className={s.tile}>
+            <Text role="h3">{stage === "day90" ? "Book your re-interview" : "Book your interview"}</Text>
+            <Text role="body">{stage === "day90"
+              ? "You have finished your course. Your next step is a re-interview with a talent agent, who will confirm your next level."
+              : "Your next step is a 45-minute recorded interview with a talent agent. Choose an agent and pick a time that suits you."}</Text>
+            <div><Button kind="primary" go href={`${BASE}/agents/`}>Choose Your Agent</Button></div>
+          </div>
         </Section>
       )}
       {past.length > 0 && (
