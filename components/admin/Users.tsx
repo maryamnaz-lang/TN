@@ -94,11 +94,8 @@ export function AdminUsers() {
     { key: "j", label: "Joined", cell: (u: U) => u.joined }];
 
   const selUsers = sel.map((id) => USER_BY_ID[id]).filter(Boolean);
-  const anyActive = selUsers.some((u) => u.status === "active" || u.status === "ok");
-  const allInactive = selUsers.length > 0 && selUsers.every((u) => u.status === "inactive");
-  const bulk = anyActive
-    ? [{ icon: "deactivate" as const, label: sel.length > 1 ? "Deactivate All" : "Deactivate", onClick: () => setSheet({ k: "bulkdeact" }) }]
-    : allInactive ? [{ icon: "play" as const, label: sel.length > 1 ? "Reactivate All" : "Reactivate", onClick: () => commit(() => { selUsers.forEach((u) => (u.status = "active")); setSel([]); }, `${selUsers.length} account${selUsers.length === 1 ? "" : "s"} reactivated`) }] : [];
+  /* NO USER CAN BE DEACTIVATED IN PHASE 0 (Maryam 22 Dec 2026): Deactivate / Reactivate leave every
+     menu and the bulk bar. With no bulk action left, the table carries no row-select boxes. */
 
   return (
     <Page>
@@ -109,11 +106,10 @@ export function AdminUsers() {
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder={g === "candidate" ? "Search by name, email or level" : "Search by name or email"} />} filters={<>{filters}</>} />
         {loading || rows.length ? (
-          <Table loading={loading} rows={rows} rowKey={(u) => u.id} href={personHref} cols={cols} actions={(u) => rowActs(u, setSheet, router.push)} selected={sel} onSelect={setSel} />
+          <Table loading={loading} rows={rows} rowKey={(u) => u.id} href={personHref} cols={cols} actions={(u) => rowActs(u, setSheet, router.push)} />
         ) : (
           <div className={s.empty}><Icon name="group" /><Text role="h4" as="span">No accounts match</Text><Text role="desc" as="span">{q ? `Nothing matches “${q}” in this filter.` : "Nothing in this filter yet."}</Text></div>
         )}
-        <BulkBar count={sel.length} actions={bulk} onClear={() => setSel([])} />
       </Section>
       <UserSheets sheet={sheet} close={() => setSheet(null)} sel={selUsers} clearSel={() => setSel([])} />
     </Page>
@@ -127,9 +123,6 @@ export function rowActs(u: U, open: (s: SheetKey) => void, go?: (href: string) =
   if (u.status === "invited") return [...view,
     { icon: "renew", label: "Resend Invite", onClick: () => commit(() => { u.invitedOn = mdy(new Date()); }, `Invite re-sent to ${u.email}`) },
     { icon: "close", label: "Cancel Invite", onClick: () => commit(() => { const i = USERS.indexOf(u); if (i >= 0) USERS.splice(i, 1); }, `Invite to ${u.name} cancelled`) }];
-  const off: RowAction = active
-    ? { icon: "deactivate", label: "Deactivate", onClick: () => open({ k: u.internal ? "deactivate" : "deactext", id: u.id }) }
-    : { icon: "play", label: "Reactivate", onClick: () => open({ k: u.internal ? "reactivate" : "reactext", id: u.id }) };
   /* A talent agent's menu is Edit and Deactivate only (Maryam 18 Dec 2026): pause / restore
      listing, assessment range, training gate and invite-as-candidate are out of scope, so
      they are not drawn. Their sheets stay defined. */
@@ -141,9 +134,9 @@ export function rowActs(u: U, open: (s: SheetKey) => void, go?: (href: string) =
      roles change inside Edit, with a mandatory reason. A Super Admin is View only: never edited
      or deactivated. */
   if (u.roles.includes("admin")) return [...view];
-  if (u.internal) return [...view, ...(active ? [{ icon: "edit", label: "Edit", onClick: () => open({ k: "editstaff", id: u.id }) } as RowAction] : []), off];
-  if (u.roles.includes("agent") && !u.roles.includes("candidate")) return [...view, ...agentActs("Edit"), off];
-  return [...view, { icon: "edit", label: "Edit", onClick: () => open({ k: "editcand", id: u.id }) } as RowAction, off];
+  if (u.internal) return [...view, ...(active ? [{ icon: "edit", label: "Edit", onClick: () => open({ k: "editstaff", id: u.id }) } as RowAction] : [])];
+  if (u.roles.includes("agent") && !u.roles.includes("candidate")) return [...view, ...agentActs("Edit")];
+  return [...view, { icon: "edit", label: "Edit", onClick: () => open({ k: "editcand", id: u.id }) } as RowAction];
 }
 const mdy = (d: Date) => `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}/${d.getFullYear()}`;
 
