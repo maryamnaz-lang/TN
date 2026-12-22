@@ -216,7 +216,6 @@ export function AdminRecordings() {
   const [sheet, setSheet] = useState<RecSheet>(null);
   const ql = q.toLowerCase();
   const rows = BOOKINGS.filter((b) => b.recExists)
-    .filter((b) => f.status === "all" || recStatus(b) === f.status)
     .filter((b) => f.tr === "all" || b.transcript === f.tr)
     .filter((b) => inRange(b.date || "", from, to))
     .filter((b) => !q || [b.cand, candEmail(b.cand), b.agent].some((x) => x.toLowerCase().includes(ql)))
@@ -234,12 +233,11 @@ export function AdminRecordings() {
   };
   return (
     <Page>
-      <PageHeader title="Recordings & transcripts" desc="Every interview recording with its transcript and status. The register shows that a recording exists, not any of its content."
+      <PageHeader title="Recordings & transcripts" desc="Every interview recording with its transcript. The register shows that a recording exists, not any of its content."
         actions={<Button kind="ghost" size="sm" icon="download" onClick={() => exportToast(rows.length)}>Export</Button>} />
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by candidate or agent" />}
           filters={<>
-            {dd("status", "Status", ["Available", "Deleted"])}
             {dd("tr", "Transcript", ["Generating", "Ready", "Failed"])}
             <DateRangeFilter value={[from, to]} onChange={([a, b]) => { setFrom(a); setTo(b); }} />
           </>} />
@@ -251,7 +249,6 @@ export function AdminRecordings() {
             { key: "t", label: "Transcript", cell: (b) => (
               <span className={s.two}><Status tone={b.transcript === "Ready" ? "green" : b.transcript === "Failed" ? "red" : "warn"}>{b.transcript}</Status>
                 {b.transcript === "Failed" && <Text role="caption" as="span">No transcript, so this interview was not evaluated by Tal.</Text>}</span>) },
-            { key: "st", label: "Status", cell: (b) => <Status tone={recStatus(b) === "Available" ? "green" : "plain"}>{recStatus(b)}</Status> },
           ]} actions={acts} />
         ) : <Empty title="No recordings match" q={q} />}
       </Section>
