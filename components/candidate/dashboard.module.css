@@ -58,7 +58,7 @@
   .stepMk { order: 0; margin-right: var(--s04); }
   .stepTx { order: 1; flex: none; white-space: nowrap; }
   .step:not(:last-child) .stepTx { padding-right: 0; }
-  .stepLine { order: 2; flex: none; width: var(--s11); margin: calc(var(--jrn-mark) / 2) var(--s06) 0 var(--s05); }
+  .stepLine { order: 2; flex: none; width: calc(var(--s11) * 2); margin: calc(var(--jrn-mark) / 2) var(--s06) 0 var(--s05); }
 }
 /* Once the column is wide (desktop), the row stops short of its right edge: shorter joining
    lines, so the last step does not reach the end of the container (Maryam 16 Oct 2026).
