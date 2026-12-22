@@ -2,6 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Page, PageHeader, Section, SectionHeader, Stack, Text } from "../primitives";
 import { Table, PersonCell, Status, RowMenu, type RowAction } from "../ui/Table";
 import { Tabs } from "../ui/Tabs";
@@ -18,7 +19,7 @@ import { downloadRecording } from "../ui/RecCard";
 import { UpcomingBody, RecCard, Transcript } from "./People";
 import { commit, toast, useStore, usePageTab } from "@/lib/store";
 import {
-  RAW, BOOKINGS, PAST_IVS, TXNS, BK_STAGE, BK_STAGE_ORDER, bkStage, bkStageTone, bkType, bkFirst, bkFunding, bkPaid, bkEscrow,
+  RAW, BOOKINGS, PAST_IVS, LEVEL_LOG, TXNS, BK_STAGE, BK_STAGE_ORDER, bkStage, bkStageTone, bkType, bkFirst, bkFunding, bkPaid, bkEscrow,
   bkWhen, dpFmt, slot12, emailOf, candEmail, scenesConsent, recStatus, face, money, toneOf, type Tone,
   priceFor, commissionFor, COMMISSION_PCT, userByName,
 } from "@/data/admin";
@@ -111,6 +112,9 @@ export function AdminBooking({ id }: { id: string }) {
     : st === "reported" ? ["green", "Evaluation approved"]
     : null;
   const live = b.recExists && !b.recDeleted;
+  const pastIv = PAST_IVS.find((x: any) => x.cand === b.cand && x.agent === b.agent);
+  const logRow = LEVEL_LOG.find((r: any) => r.cand === b.cand);
+  const evalHref = pastIv ? `/admin/levelling/approvals/${pastIv.id}/` : logRow ? `/admin/levelling/log/${logRow.id}/` : null;
   /* The candidate's rating of the interview (Sara 22 Dec 2026, it was shown before): read off the
      agent's past-interview record for this pair, the same one the agent detail draws. */
   const rev = st === "booked" || st === "nothld" ? null : PAST_IVS.find((x: any) => x.cand === b.cand && x.agent === b.agent);
@@ -138,7 +142,11 @@ export function AdminBooking({ id }: { id: string }) {
             {st === "nothld" && b.reason
               ? <span className={`${s.two} ${s.stageR}`}><Text role="compact" as="span" strong><St v={bkStageTone(b)} /></Text><Text role="caption" as="span">{b.reason}</Text></span>
               : <Text role="compact" as="span" strong><St v={bkStageTone(b)} /></Text>}
-            {evalStatus && <><span className="ink-helper">·</span><Text role="compact" as="span" strong><St v={evalStatus} /></Text></>}
+            {/* An evaluated interview links to its evaluation: "View Evaluation", black and underlined
+                so it reads as clickable (Maryam 22 Dec 2026). Other stages keep their status. */}
+            {st === "reported" && evalHref
+              ? <><span className="ink-helper">·</span><Link href={evalHref} className={s.txLink}><Text role="compact" as="span">View Evaluation</Text></Link></>
+              : evalStatus && <><span className="ink-helper">·</span><Text role="compact" as="span" strong><St v={evalStatus} /></Text></>}
             {menu}
           </span>
         </div>

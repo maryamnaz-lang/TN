@@ -540,7 +540,10 @@
  "USERS": [
   {
    "id": "u1",
-   "types": ["l", "t1"],
+   "types": [
+    "l",
+    "t1"
+   ],
    "years": 12,
    "name": "Dana Whitfield",
    "email": "dana@talentnext.io",
@@ -576,7 +579,10 @@
   },
   {
    "id": "u2",
-   "types": ["a", "t2"],
+   "types": [
+    "a",
+    "t2"
+   ],
    "years": 7,
    "name": "Marcus Ozoro",
    "email": "marcus@northgate.health",
@@ -607,7 +613,11 @@
   },
   {
    "id": "u3",
-   "types": ["e", "l", "t2"],
+   "types": [
+    "e",
+    "l",
+    "t2"
+   ],
    "years": 10,
    "name": "Priya Raman",
    "email": "priya@talentnext.io",
@@ -896,7 +906,9 @@
   },
   {
    "id": "u48",
-   "types": ["t1"],
+   "types": [
+    "t1"
+   ],
    "years": 5,
    "name": "Tomas Vega",
    "email": "tomas.vega@gmail.com",
@@ -926,7 +938,10 @@
   },
   {
    "id": "u49",
-   "types": ["n", "t2"],
+   "types": [
+    "n",
+    "t2"
+   ],
    "years": 4,
    "name": "Aisha Rahman",
    "email": "aisha.rahman@gmail.com",
@@ -956,7 +971,9 @@
   },
   {
    "id": "u50",
-   "types": ["e"],
+   "types": [
+    "e"
+   ],
    "years": 9,
    "name": "Marco Bianchi",
    "email": "marco.bianchi@gmail.com",
@@ -1024,7 +1041,10 @@
   },
   {
    "id": "u13",
-   "types": ["l", "a"],
+   "types": [
+    "l",
+    "a"
+   ],
    "years": 15,
    "name": "Owen Blake",
    "email": "owen@blake.io",
@@ -1057,7 +1077,10 @@
   },
   {
    "id": "u14",
-   "types": ["t1", "e"],
+   "types": [
+    "t1",
+    "e"
+   ],
    "years": 6,
    "name": "Naomi Frost",
    "email": "naomi@frost.co",
@@ -1088,7 +1111,9 @@
   },
   {
    "id": "u45",
-   "types": ["t2"],
+   "types": [
+    "t2"
+   ],
    "years": 3,
    "name": "Karim Haddad",
    "email": "karim@haddad.dev",
@@ -4643,6 +4668,80 @@
    "transcript": "Ready",
    "decision": null,
    "talType": "Athlete"
+  },
+  {
+   "id": "piv5",
+   "agent": "Dana Whitfield",
+   "cand": "Emma Novak",
+   "fee": 225,
+   "kind": "Re-interview",
+   "when": "08/13/2026",
+   "rating": 5,
+   "tal": "<p>Tal suggests <b>Explorer – E4</b>. Emma reads as someone who can <b>frame a trade-off across teams</b> and name what each option costs.</p><p>What earns E4: he <b>holds two competing priorities in view</b> at once, and his examples span more than one team rather than one desk.</p><p>What keeps it at E4 rather than higher: he <b>leaves the ending open</b>. He explores a decision well but does not always close it.</p><p>Ask in the room: one decision he closed cleanly under pressure, and how it landed. A clean close is what confirms <b>E4</b> and hints at more.</p>",
+   "strengths": "You hold two competing priorities in view and can say what each one costs. Examples span more than one team.",
+   "growth": "Tighten how you close a decision. You explore well but the ending is sometimes left open.",
+   "note": "Reads a room and a roadmap at the same time. Comfortable at E4.",
+   "review": "Dana asked sharp questions and gave me a genuinely useful read on my blind spots.",
+   "agentLevel": "E4",
+   "talLevel": "E4",
+   "agentLetters": [
+    "T1",
+    "L"
+   ],
+   "talLetters": [
+    "T1",
+    "L"
+   ],
+   "submitted": "08/13/2026",
+   "filed": "08/13/2026",
+   "deadline": "08/13/2026, 1:00 PM",
+   "dueInMin": -1,
+   "overdue": false,
+   "transcript": "Ready",
+   "decision": "approved",
+   "finalLevel": "E4",
+   "finalLetters": [
+    "T1",
+    "L"
+   ],
+   "talType": "Top Performer"
+  },
+  {
+   "id": "piv6",
+   "agent": "Dana Whitfield",
+   "cand": "Sofia Marin",
+   "fee": 225,
+   "kind": "Re-interview",
+   "when": "08/11/2026",
+   "rating": 5,
+   "tal": "<p>Tal suggests <b>Explorer – E4</b>. Sofia reads as someone who can <b>frame a trade-off across teams</b> and name what each option costs.</p><p>What earns E4: he <b>holds two competing priorities in view</b> at once, and his examples span more than one team rather than one desk.</p><p>What keeps it at E4 rather than higher: he <b>leaves the ending open</b>. He explores a decision well but does not always close it.</p><p>Ask in the room: one decision he closed cleanly under pressure, and how it landed. A clean close is what confirms <b>E4</b> and hints at more.</p>",
+   "strengths": "You hold two competing priorities in view and can say what each one costs. Examples span more than one team.",
+   "growth": "Tighten how you close a decision. You explore well but the ending is sometimes left open.",
+   "note": "Reads a room and a roadmap at the same time. Comfortable at E4.",
+   "review": "Dana asked sharp questions and gave me a genuinely useful read on my blind spots.",
+   "agentLevel": "E4",
+   "talLevel": "E4",
+   "agentLetters": [
+    "T1",
+    "L"
+   ],
+   "talLetters": [
+    "T1",
+    "L"
+   ],
+   "submitted": "08/11/2026",
+   "filed": "08/11/2026",
+   "deadline": "08/13/2026, 1:00 PM",
+   "dueInMin": -1,
+   "overdue": false,
+   "transcript": "Ready",
+   "decision": "approved",
+   "finalLevel": "E4",
+   "finalLetters": [
+    "T1",
+    "L"
+   ],
+   "talType": "Top Performer"
   }
  ],
  "LEVEL_LOG": [
