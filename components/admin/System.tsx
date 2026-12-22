@@ -59,17 +59,9 @@ export function AdminOnboarding() {
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search questions" />} />
         {rows.length ? (
+          /* Edit only (Maryam 22 Dec 2026): no move, turn off or delete in Phase 0; the set and its order are fixed. */
           <Table rows={rows} rowKey={(x) => x.id} actions={(x) => {
-            const i = OB_QUESTIONS.indexOf(x), locked = lockedFeeder(x);
-            return [
-              { icon: "edit", label: "Edit", onClick: () => setEdit(x.id) },
-              ...(i > 0 ? [{ icon: "chevUp" as const, label: "Move up", onClick: () => move(x, -1) }] : []),
-              ...(i < OB_QUESTIONS.length - 1 ? [{ icon: "chevDown" as const, label: "Move down", onClick: () => move(x, 1) }] : []),
-              x.active
-                ? { icon: "viewOff" as const, label: "Turn off", onClick: () => (locked ? setAsk({ k: "lock", id: x.id }) : commit(() => { x.active = false; }, "Question turned off")) }
-                : { icon: "view" as const, label: "Turn on", onClick: () => commit(() => { x.active = true; }, "Question turned on") },
-              { icon: "delete", label: "Delete", danger: true, onClick: () => setAsk({ k: locked ? "lock" : "del", id: x.id }) },
-            ];
+            return [{ icon: "edit", label: "Edit", onClick: () => setEdit(x.id) }];
           }} cols={[
             { key: "n", label: "#", cell: (x) => String(OB_QUESTIONS.indexOf(x) + 1), sort: false },
             { key: "q", label: "Question", cell: (x) => <button type="button" className={y.rowBtn} onClick={() => setEdit(x.id)}>{x.text}</button> },
