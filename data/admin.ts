@@ -73,9 +73,11 @@ export const agScore = (a: U) => (a.scoreApproved === false ? a.startingScore : 
 export const bkStage = (b: any) => (b.stage || "booked") as string;
 /* CUT (G-rebook): the rebooking credit is gone from Phase 0, so Resolve and the
    "Awaiting candidate" stage it led to go with it; a Not-held booking is final. */
-BOOKINGS.forEach((b) => { if (b.stage === "awaitcand") b.stage = "resolved"; });
-export const BK_STAGE: Record<string, string> = Object.fromEntries(Object.entries(D.BK_STAGE as Record<string, string>).filter(([k]) => k !== "awaitcand"));
-export const BK_STAGE_ORDER: string[] = (D.BK_STAGE_ORDER as string[]).filter((k) => k !== "awaitcand");
+BOOKINGS.forEach((b) => { if (b.stage === "awaitcand" || b.stage === "resolved") b.stage = "nothld"; });
+/* No Resolve action in Phase 0, so there is no Resolved stage either (Maryam 22 Dec 2026): a booking
+   that did not happen is Not held, with its reason. bk7 (held, recorded, paid out) is Evaluated. */
+export const BK_STAGE: Record<string, string> = Object.fromEntries(Object.entries(D.BK_STAGE as Record<string, string>).filter(([k]) => k !== "awaitcand" && k !== "resolved"));
+export const BK_STAGE_ORDER: string[] = (D.BK_STAGE_ORDER as string[]).filter((k) => k !== "awaitcand" && k !== "resolved");
 const BK_STAGE_HUE: Record<string, string> = D.BK_STAGE_HUE;
 export const bkStageTone = (b: any): [Tone, string] => [toneOf(BK_STAGE_HUE[bkStage(b)] || ""), BK_STAGE[bkStage(b)]];
 export const isRe = (kind: string) => /re-?interview/i.test(String(kind || ""));

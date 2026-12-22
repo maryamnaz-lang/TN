@@ -75,7 +75,10 @@ export function AdminInterviews() {
             { key: "a", label: "Agent", cell: (b) => <PersonCell name={b.agent} img={face(b.agent)} /> },
             { key: "t", label: "Type", cell: (b) => bkType(b) },
             { key: "w", label: "Scheduled", cell: (b) => twoLine(dpFmt(b.date), slot12(b.slot)) },
-            { key: "s", label: "Stage", cell: (b) => <St v={bkStageTone(b)} /> },
+            /* A Not held row names its reason under the stage, small, like the Scheduled time (Maryam 22 Dec 2026). */
+            { key: "s", label: "Stage", cell: (b) => bkStage(b) === "nothld" && b.reason
+              ? <span className={s.two}><St v={bkStageTone(b)} /><Text role="caption" as="span">{b.reason}</Text></span>
+              : <St v={bkStageTone(b)} /> },
             { key: "f", label: "Fee", cell: (b) => (bkFirst(b) || !b.fee ? "Free" : money(b.fee)) },
             { key: "r", label: "Evaluation due", cell: reportDue },
             { key: "ap", label: "Approval due", cell: approvalDue },
@@ -112,7 +115,8 @@ export function AdminBooking({ id }: { id: string }) {
      agent's past-interview record for this pair, the same one the agent detail draws. */
   const rev = st === "booked" || st === "nothld" ? null : PAST_IVS.find((x: any) => x.cand === b.cand && x.agent === b.agent);
   const menu = live ? <RowMenu items={[{ icon: "download", label: "Download Recording", onClick: () => downloadRecording(b.cand) }]} /> : null;
-  const topic = st === "booked" ? RAW.IV_TOPICS[hashName(b.cand) % RAW.IV_TOPICS.length] : b.topic;
+  /* "What {first} wants to talk about" shows on a booked AND a not-held interview (Maryam 22 Dec 2026). */
+  const topic = st === "booked" || st === "nothld" ? RAW.IV_TOPICS[hashName(b.cand) % RAW.IV_TOPICS.length] : b.topic;
   /* `b.fee` is the agent's fee, paid in full; the candidate paid it with the commission in
      (data/fees.ts, Maryam 26 Oct 2026). A first interview is paid for by TalentNext. */
   const share = b.fee || userByName(b.agent)?.fee || 0;
@@ -131,10 +135,10 @@ export function AdminBooking({ id }: { id: string }) {
             <Text role="desc" as="span">{candEmail(b.cand)}</Text>
           </span>
           <span className={pr.idAct}>
-            <Text role="compact" as="span" strong><St v={bkStageTone(b)} /></Text>
+            {st === "nothld" && b.reason
+              ? <span className={`${s.two} ${s.stageR}`}><Text role="compact" as="span" strong><St v={bkStageTone(b)} /></Text><Text role="caption" as="span">{b.reason}</Text></span>
+              : <Text role="compact" as="span" strong><St v={bkStageTone(b)} /></Text>}
             {evalStatus && <><span className="ink-helper">·</span><Text role="compact" as="span" strong><St v={evalStatus} /></Text></>}
-            {/* Not held carries its reason beside the stage, like the evaluation status (Sara 22 Dec 2026). */}
-            {st === "nothld" && b.reason && <><span className="ink-helper">·</span><Text role="compact" as="span" ink="secondary">{b.reason}</Text></>}
             {menu}
           </span>
         </div>

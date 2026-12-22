@@ -2189,7 +2189,7 @@
    "paid": true,
    "kind": "Re-interview",
    "status": "active",
-   "stage": "resolved",
+   "stage": "reported",
    "recExists": true,
    "recLen": "45:18",
    "transcript": "Ready"
@@ -2210,6 +2210,7 @@
   },
   {
    "id": "bk9",
+   "reason": "Agent did not join",
    "cand": "Maya Patel",
    "agent": "Priya Raman",
    "slot": "Wed 14:00",
@@ -2219,7 +2220,7 @@
    "paid": true,
    "kind": "Interview",
    "status": "active",
-   "stage": "awaitcand",
+   "stage": "nothld",
    "creditAmt": 225,
    "creditSource": "Candidate",
    "creditDays": 14,
