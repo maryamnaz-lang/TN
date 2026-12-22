@@ -1,6 +1,7 @@
 "use client";
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
+import { BackLink } from "@/lib/navHistory";
 import { useRouter } from "next/navigation";
 import { Text } from "../primitives";
 import { Field, Input } from "../ui/Field";
@@ -68,7 +69,7 @@ const Head = ({ title, desc, back }: { title: string; desc: string; back?: strin
   <div className={s.head}>
     {back ? (
       <div className={s.headRow}>
-        <Link href={back} className={s.back} aria-label="Back"><Icon name="arrowLeft" /></Link>
+        <BackLink href={back} className={s.back}><Icon name="arrowLeft" /></BackLink>
         <Text role="h1">{title}</Text>
       </div>
     ) : <Text role="h1">{title}</Text>}

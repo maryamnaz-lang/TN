@@ -3,6 +3,7 @@ import "@/styles/tokens.css";
 import "@/styles/base.css";
 import "@/styles/orb.css";
 import { DemoProvider } from "@/lib/demo";
+import { NavTracker } from "@/lib/navHistory";
 
 export const metadata: Metadata = {
   title: "TalentNext · Phase 0",
@@ -13,7 +14,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <DemoProvider>{children}</DemoProvider>
+        <DemoProvider><NavTracker />{children}</DemoProvider>
       </body>
     </html>
   );

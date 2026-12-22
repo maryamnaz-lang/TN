@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { Icon } from "../Icon";
 import { Scene } from "../shell/Scene";
 import { useDemo } from "@/lib/demo";
+import { useGoBack } from "@/lib/navHistory";
 import { NIL_FIELDS, NIL_NAV, NIL_RESULT, NIL_SOCIAL, type NilScreen } from "@/data/nil";
 import s from "./nil.module.css";
 
@@ -15,6 +16,7 @@ export function NilScreenView({ screen }: { screen: NilScreen }) {
   const router = useRouter();
   const { setStage } = useDemo();
   const go = (to: NilScreen) => router.push(`/nil/${to}/`);
+  const goBack = useGoBack();
   const toSignup = () => { setStage("signup"); router.push("/auth/create/"); };
 
   return (
@@ -23,7 +25,7 @@ export function NilScreenView({ screen }: { screen: NilScreen }) {
         <NilBar />
         <div className={s.scroll}>
           {screen === "quiz" && <Quiz onNext={() => go("phone")} />}
-          {screen === "phone" && <Phone onBack={() => go("quiz")} onNext={() => go("result")} />}
+          {screen === "phone" && <Phone onBack={() => goBack("/nil/quiz/")} onNext={() => go("result")} />}
           {screen === "result" && <Result onContinue={toSignup} />}
         </div>
       </div>

@@ -2,6 +2,7 @@
 import { setCrumb } from "@/lib/crumb";
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { BackLink } from "@/lib/navHistory";
 import s from "./primitives.module.css";
 import { Text } from "./Text";
 import { Icon } from "../Icon";
@@ -47,9 +48,9 @@ export function PageHeader({
   return (
     <header className={s.ph}>
       {back && (
-        <Link href={back} className={s.phBack} aria-label="Back">
+        <BackLink href={back} className={s.phBack}>
           <Icon name="arrowLeft" />
-        </Link>
+        </BackLink>
       )}
       <div className={s.phText}>
         <Text role="page">{greeting ? hello : title}</Text>

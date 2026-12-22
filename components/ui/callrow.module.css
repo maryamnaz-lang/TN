@@ -33,3 +33,7 @@
   .crow .act > :not(a):not(button) { width: 100%; flex-wrap: nowrap; }
   .crow .act > :not(a):not(button) > * { flex: 1 1 0; justify-content: center; }
 }
+
+/* A linked name keeps its ink; it underlines on hover (the recommended card's profLink). */
+.nameLink { color: inherit; text-decoration: none; }
+.nameLink:hover { text-decoration: underline; text-underline-offset: 3px; }
