@@ -278,7 +278,12 @@ const picked = (f: FeeStr) => FEE_TRACKS.filter((t) => t.key in f);
 const feeStr = (u: U): FeeStr => { const f = trackFees(u), o: FeeStr = {}; FEE_TRACKS.forEach((t) => { if (f[t.key] > 0) o[t.key] = String(f[t.key]); }); return o; };
 const feeNum = (f: FeeStr) => ({ explorer: num(f.explorer ?? ""), builder: num(f.builder ?? ""), trailblazer: num(f.trailblazer ?? "") });
 /* At least one track, and a fee on every track picked. */
-const feesReady = (f: FeeStr, _com?: string) => { const p = picked(f); return p.length > 0 && p.every((t) => num(f[t.key] ?? "") > 0); };
+/* A track fee is a POSITIVE amount, nothing else (Maryam 22 Dec 2026): no minus, no zero, no blank.
+   The field only takes digits and one decimal point (up to 2 places), and Save waits for every
+   picked track to hold an amount above 0. */
+const feeOk = (x: string) => /^\d+(\.\d{1,2})?$/.test(x.trim()) && Number(x) > 0;
+const feeClean = (x: string) => { const d = x.replace(/[^\d.]/g, ""); const i = d.indexOf("."); return i < 0 ? d : d.slice(0, i + 1) + d.slice(i + 1).replace(/\./g, "").slice(0, 2); };
+const feesReady = (f: FeeStr, _com?: string) => { const p = picked(f); return p.length > 0 && p.every((t) => feeOk(f[t.key] ?? "")); };
 /* What a save writes: the three fees (0 = not interviewed), `fee` (the first picked track's fee) for the single-fee reads, and the commission.
    NO PLATFORM FEE HERE (Maryam 11 Nov 2026): it is one monthly value set in Settings → Platform → Money, never part of an interview price. */
 const feeSave = (f: FeeStr, com: string) => { const n = feeNum(f); return { fees: n, fee: picked(f).map((t) => n[t.key])[0] ?? 0, commission: num(com) }; };
@@ -295,8 +300,9 @@ function FeeFields({ fees, setFees }: { fees: FeeStr; com?: string; setFees: (f:
       {on.length > 0 && (
         <Stack gap={6}>
           {on.map((t) => (
-            <Field key={t.key} label={`${t.label} fee`} required>
-              <Input value={fees[t.key] ?? ""} onChange={(e) => setFees({ ...fees, [t.key]: e.target.value })} inputMode="decimal" placeholder="$100" />
+            <Field key={t.key} label={`${t.label} fee`} required
+              error={(fees[t.key] ?? "") !== "" && !feeOk(fees[t.key] ?? "") ? "Enter an amount above $0." : undefined}>
+              <Input value={fees[t.key] ?? ""} onChange={(e) => setFees({ ...fees, [t.key]: feeClean(e.target.value) })} inputMode="decimal" placeholder="$100" />
             </Field>
           ))}
         </Stack>
