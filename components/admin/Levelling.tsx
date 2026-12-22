@@ -58,13 +58,12 @@ export function AdminLevellingLog() {
   useStore();
   const router = useRouter();
   const [q, setQ] = useState("");
-  const [src, setSrc] = useState("all"), [dir, setDir] = useState("all");
+  const [src, setSrc] = useState("all");
   const [from, setFrom] = useState(""), [to, setTo] = useState("");
   const [ovr, setOvr] = useState<string | null>(null);
   const ql = q.toLowerCase();
   const rows = LEVEL_LOG
     .filter((r) => src === "all" || r.source === src)
-    .filter((r) => dir === "all" || r.direction === dir)
     .filter((r) => { const d = logISO(r.date); return !d || ((!from || d >= from) && (!to || d <= to)); })
     .filter((r) => !q || [r.cand, r.email || candEmail(r.cand)].some((x) => String(x).toLowerCase().includes(ql)));
   const acts = (r: any): RowAction[] => {
@@ -82,7 +81,6 @@ export function AdminLevellingLog() {
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by candidate name or email" />}
           filters={<>
             <Dropdown label="Source" value={src} onChange={setSrc} options={["all", "Preliminary quiz", "First interview", "Re-interview"].map((v) => ({ value: v, label: v === "all" ? "All" : v }))} />
-            <Dropdown label="Direction" value={dir} onChange={setDir} options={["all", "Up", "Down", "Held"].map((v) => ({ value: v, label: v === "all" ? "All" : v }))} />
             <DateRangeFilter value={[from, to]} onChange={([a, b]) => { setFrom(a); setTo(b); }} />
           </>} />
         {rows.length ? (
@@ -90,7 +88,6 @@ export function AdminLevellingLog() {
             { key: "c", label: "Candidate", cell: (r) => <PersonCell name={r.cand} img={face(r.cand)} sub={r.email || candEmail(r.cand)} /> },
             { key: "f", label: "From", cell: (r) => (r.from ? levelLetters(r.from, r.fromLetters) : "—") },
             { key: "t", label: "To", cell: (r) => levelLetters(r.to, r.toLetters) },
-            { key: "d", label: "Direction", cell: (r) => r.direction || "—" },
             { key: "p", label: "Proposed by", cell: (r) => r.proposedBy || "—" },
             { key: "a", label: "Approved by", cell: (r) => r.approvedBy || "—" },
             { key: "s", label: "Source", cell: (r) => r.source || "—" },
@@ -124,20 +121,22 @@ export function AdminLevelChange({ id }: { id: string }) {
           </span>
           <span className={p.idB}>
             <span className={s.nameRow}><Text role="h3" as="span">{r.cand}</Text><Icon name="verified" className={s.verify} /></span>
-            <Text role="desc" as="span">{[c?.bucket, c?.level, r.email || candEmail(r.cand)].filter(Boolean).join(" · ")}</Text>
+            <Text role="desc" as="span">{r.email || candEmail(r.cand)}</Text>
           </span>
           <span className={p.idAct} />
         </div>
-        <Facts>
-          <Fact icon="growth" label="Levelling" value={r.from ? `${r.from} to ${r.to}` : r.to} />
+        {/* No Direction (Maryam 22 Dec 2026). Two full rows of three: the letters ride the level move
+            ("E1 (A, L) to E2 (A, L, E)", the log's own From/To format), so there is no separate Acronyms
+            block. Icons follow the candidate portal: stairs = a move on the ladder, verified = approved,
+            calendar03 = a date, captions = a transcript. Section-gap air under the name row. */}
+        <div className={l.headGap}><Facts cols={3}>
+          <Fact icon="stairs" label="Levelling" value={r.from ? `${levelLetters(r.from, r.fromLetters)} to ${levelLetters(r.to, r.toLetters)}` : levelLetters(r.to, r.toLetters)} />
           <Fact icon="user" label="Talent agent" value={r.proposedBy ? <Face name={r.proposedBy} /> : "—"} />
-          <Fact icon="shield" label="Approved by" value={r.approvedBy ? <Face name={r.approvedBy} /> : "—"} />
-          <Fact icon="chart" label="Direction" value={r.direction || "—"} />
-          <Fact icon="skill" label="Acronyms" value={lettersLabel(r.toLetters) || "—"} />
-          <Fact icon="calendar" label="Date" value={r.date} />
+          <Fact icon="verified" label="Approved by" value={r.approvedBy ? <Face name={r.approvedBy} /> : "—"} />
+          <Fact icon="calendar03" label="Date" value={r.date} />
           <Fact icon="flag" label="Source" value={r.source || "—"} />
-          <Fact icon="document" label="Transcript" value={quiz || !bk ? "—" : <Link href={`/admin/interviews/recordings/${bk.id}/?tab=transcript`} className={l.tx}>Ready<Icon name="arrowRight" /></Link>} />
-        </Facts>
+          <Fact icon="captions" label="Transcript" value={quiz || !bk ? "—" : <Link href={`/admin/interviews/recordings/${bk.id}/?tab=transcript`} className={l.tx}>Ready<Icon name="arrowRight" /></Link>} />
+        </Facts></div>
       </Section>
       {quiz ? (
         <Section>
@@ -236,7 +235,7 @@ export function AdminApproval({ id }: { id: string }) {
           <Section kind="block">
             <Facts>
               <Fact icon="starOutline" label="Candidate rating" value={Number(iv.rating).toFixed(1)} />
-              <Fact icon="document" label="Evaluation sent" value={iv.filed || iv.submitted || "—"} />
+              <Fact icon="send" label="Evaluation sent" value={iv.filed || iv.submitted || "—"} />
               <Fact icon="flag" label="Source" value={type} />
               <Fact icon="video" label="Interview" value={isRe(iv.kind) ? "Re-interview" : "First interview"} />
             </Facts>

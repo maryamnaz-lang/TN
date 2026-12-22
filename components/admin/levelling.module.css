@@ -30,3 +30,6 @@
 .chip b { color: var(--text-primary); font-weight: var(--t-w-strong); }
 .chip.on { border-color: var(--accent); background: var(--accent-tint); color: var(--accent-text); }
 .chip.on b { color: var(--accent-text); }
+
+/* The level-change detail: the name row stands a section gap (32) above its blocks (Maryam 22 Dec 2026). */
+.headGap { margin-top: var(--s07); }
