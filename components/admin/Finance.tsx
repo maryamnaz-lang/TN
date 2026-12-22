@@ -4,6 +4,7 @@ import { Tooltip } from "../ui/Tooltip";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { Facts, Fact } from "../ui/Figures";
 import { Page, PageHeader, Section, SectionHeader, Stack, Text } from "../primitives";
 import { Table, PersonCell, Status, RowMenu, type RowAction } from "../ui/Table";
 import { Tabs } from "../ui/Tabs";
@@ -316,17 +317,20 @@ export function AdminDiscount({ id }: { id: string }) {
     <Page>
       <PageHeader back="/admin/discounts/" title={codeLabel(d)} desc={`${isPlatform(d) ? "Automatic" : d.name} · ${valueLabel(d)} · ${appliesLabel(d)}`}
         actions={<span className={s.headAct}><DiscSt d={d} />{acts.length > 0 && <RowMenu items={acts} />}</span>} />
-      <Section>
-        <SectionHeader title="Summary" />
-        <KV rows={[
-          ["Code", isPlatform(d) ? "None. It applies to every candidate price automatically while live." : d.code.toUpperCase()], ["Status", <DiscSt key="s" d={d} />],
-          ["Discount type", d.kind === "amount" ? "Fixed amount" : "Percentage"], ["Discount", valueLabel(d)],
-          ["Applies to", SCOPE_OPTS.find(([k]) => k === d.scope)?.[1] ?? d.scope],
-          /* Only the one follow-up its Applies-to choice has. */
-          ...(d.scope === "track" ? [["Tracks", tracksLabel(d)] as [string, string]] : []),
-          ...(d.scope === "course" ? [["Courses", coursesLabel(d)] as [string, string]] : []),
-          ["Valid", valid(d)], ["Redemptions", String(used)], ["Value given away", money(discValue(d))],
-        ]} />
+      {/* No "Summary" heading; the facts are the block grid, three to a row (Maryam 22 Dec 2026). */}
+      <Section kind="block">
+        <Facts cols={3}>
+          <Fact icon="ticket" label="Code" value={isPlatform(d) ? "None, applies automatically" : d.code.toUpperCase()} />
+          <Fact icon="flag" label="Status" value={<DiscSt d={d} />} />
+          <Fact icon="filter" label="Discount type" value={d.kind === "amount" ? "Fixed amount" : "Percentage"} />
+          <Fact icon="discount" label="Discount" value={valueLabel(d)} />
+          <Fact icon="target" label="Applies to" value={SCOPE_OPTS.find(([k]) => k === d.scope)?.[1] ?? d.scope} />
+          {d.scope === "track" && <Fact icon="stairs" label="Tracks" value={tracksLabel(d)} />}
+          {d.scope === "course" && <Fact icon="book" label="Courses" value={coursesLabel(d)} />}
+          <Fact icon="calendar03" label="Valid" value={valid(d)} />
+          <Fact icon="receipt" label="Redemptions" value={String(used)} />
+          <Fact icon="wallet" label="Value given away" value={money(discValue(d))} />
+        </Facts>
       </Section>
       <Section kind="block">
         <SectionHeader title="Redemptions" />
@@ -407,6 +411,8 @@ function DiscForm({ id, close }: { id?: string; close: () => void }) {
   }, d ? `${codeLabel(d)} updated` : platform ? `${v.name.trim()} created. It applies automatically while live.` : `Discount code ${code} created`);
   if (ask && d) return <Confirm icon="warning" stepup title={`Save these changes to ${codeLabel(d)}?`} desc="Discounts already given are unaffected. The new values apply to redemptions made from now on." ok="Save Changes" onCancel={close} onOk={() => { save(); close(); }} />;
   const ro = (x: string) => <Input value={x} readOnly />;
+  /* Applies to (and its tracks or courses) is fixed once a code exists, scheduled or live (Maryam 22 Dec 2026). */
+  const scopeRo = !!d;
   return (
     <Slider open title={d ? `Edit discount — ${codeLabel(d)}` : "Create discount code"} onClose={close}
       footer={<><Button kind="secondary" onClick={close}>Cancel</Button><Button kind="primary" disabled={!!err || (!!d && !changed)} onClick={() => (d ? setAsk(true) : (save(), close()))}>{d ? "Continue" : "Create Discount Code"}</Button></>}>
@@ -419,17 +425,17 @@ function DiscForm({ id, close }: { id?: string; close: () => void }) {
         <Field label={v.kind === "amount" ? "Amount off ($)" : "Discount (%)"} required={!live}>
           <Input inputMode="numeric" value={v.value} readOnly={live} onChange={(e) => set("value", e.target.value.replace(/\D/g, ""))} placeholder={v.kind === "amount" ? "e.g. 25" : "1 to 100"} />
         </Field>
-        <Field label="Applies to" required={!live}>
-          {live ? ro(SCOPE_OPTS.find(([k]) => k === v.scope)?.[1] ?? "") : <Dropdown variant="form" placeholder="Choose what the discount covers" value={v.scope || undefined} onChange={(x) => set("scope", x)} options={opts(SCOPE_OPTS)} />}
+        <Field label="Applies to" required={!scopeRo}>
+          {scopeRo ? ro(SCOPE_OPTS.find(([k]) => k === v.scope)?.[1] ?? "") : <Dropdown variant="form" placeholder="Choose what the discount covers" value={v.scope || undefined} onChange={(x) => set("scope", x)} options={opts(SCOPE_OPTS)} />}
         </Field>
         {forTrack && (
-          <Field label="Tracks" required={!live} help="Every course and interview on these tracks.">
-            {live ? ro(tracksLabel({ tracks })) : <MultiDropdown value={tracks} onChange={setTracks} options={TRACK_OPTS} placeholder="Choose tracks" allLabel="All tracks" />}
+          <Field label="Tracks" required={!scopeRo} help={scopeRo ? undefined : "Every course and interview on these tracks."}>
+            {scopeRo ? ro(tracksLabel({ tracks })) : <MultiDropdown value={tracks} onChange={setTracks} options={TRACK_OPTS} placeholder="Choose tracks" allLabel="All tracks" />}
           </Field>
         )}
         {forCourse && (
-          <Field label="Courses" required={!live}>
-            {live ? ro(coursesLabel({ courses })) : <MultiDropdown value={courses} onChange={setCourses} options={COURSE_OPTS} placeholder="Choose courses" allLabel="All courses" />}
+          <Field label="Courses" required={!scopeRo}>
+            {scopeRo ? ro(coursesLabel({ courses })) : <MultiDropdown value={courses} onChange={setCourses} options={COURSE_OPTS} placeholder="Choose courses" allLabel="All courses" />}
           </Field>
         )}
         {/* Past dates are not allowed (Maryam 11 Nov 2026): the calendar disables every day before
@@ -445,7 +451,7 @@ function DiscForm({ id, close }: { id?: string; close: () => void }) {
         {d && <Field label="Reason" required><TextArea rows={3} maxLength={500} value={v.reason} onChange={(e) => set("reason", e.target.value)} placeholder="Recorded on the audit log (1–500 characters)." /></Field>}
         {/* The create-form footnote (checkout + funding) is removed (Maryam 26 Oct 2026); only the
             edit rules remain. */}
-        {d && <Text role="desc" as="p">{live ? "While a code is live, only the end date can be changed. The other fields are shown for reference." : "The code string is fixed for the life of the code."}</Text>}
+        {d && <Text role="desc" as="p">{live ? "While a code is live, only the end date can be changed. The other fields are shown for reference." : "The code and what it applies to are fixed for the life of the code."}</Text>}
         {err && v.name && <Text role="caption" as="p">{err}</Text>}
       </Stack>
     </Slider>
