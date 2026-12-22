@@ -18,7 +18,7 @@ import { Confirm } from "../ui/Confirm";
 import { Icon } from "../Icon";
 import { commit, toast, useStore, usePageTab } from "@/lib/store";
 import { RAW, TXNS, PAYOUTS, FEE_LOG, DISCOUNTS, SETTLEMENTS, face, money, dpFmt, candEmail, type Tone } from "@/data/admin";
-import { FUNDER, KIND_OPTS, SCOPE_OPTS, discStatus, discUsed, discValue, valueLabel, appliesLabel, tracksLabel, coursesLabel, isPlatform, codeLabel } from "@/data/discounts";
+import { KIND_OPTS, SCOPE_OPTS, discStatus, discUsed, discValue, valueLabel, appliesLabel, tracksLabel, coursesLabel, isPlatform, codeLabel } from "@/data/discounts";
 import { FEE_TRACKS } from "@/data/fees";
 import { COURSE_LIST } from "@/data/level";
 import s from "./admin.module.css";
@@ -143,7 +143,7 @@ export function AdminTransaction({ id }: { id: string }) {
           <KV rows={[
             ["Code", <Link key="c" className={f.link} href={`/admin/discounts/${disc.d.id}/`}>{codeLabel(disc.d)}</Link>],
             ["Price before discount", money(disc.r.original)], ["Discount", `−${money(disc.r.discounted)}`],
-            ["Candidate paid", money(disc.r.paid)], ["Funded by", FUNDER],
+            ["Candidate paid", money(disc.r.paid)],
           ]} />
         </Section>
       )}
@@ -276,8 +276,9 @@ export function AdminDiscounts() {
     .sort((a, b) => ORDER[discStatus(a)] - ORDER[discStatus(b)] || String(a.end || "").localeCompare(String(b.end || "")));
   return (
     <Page>
-      <PageHeader title="Discount codes" desc={`Every discount code and how much it has given away. Discounts are funded by ${FUNDER}.`}
-        actions={<Stack row gap={3}><ExportBtn what="Discount codes" /><Button kind="primary" size="sm" icon="add" onClick={() => setSheet({ k: "create" })}>Create Discount Code</Button></Stack>} />
+      {/* No Export and no "funded by" line in this version (Maryam 22 Dec 2026). */}
+      <PageHeader title="Discount codes" desc="Every discount code, what it applies to, when it is valid and how much it has given away."
+        actions={<Button kind="primary" size="sm" icon="add" onClick={() => setSheet({ k: "create" })}>Create Discount Code</Button>} />
       <Section kind="tabs">
         <Tabs value={st} onChange={setSt} items={["all", "scheduled", "live", "expired", "deactivated"].map((k) => ({ key: k, label: k === "all" ? "All" : DISC_TONE[k][1], count: DISCOUNTS.filter((d) => k === "all" || discStatus(d) === k).length }))} />
       </Section>
@@ -324,7 +325,7 @@ export function AdminDiscount({ id }: { id: string }) {
           /* Only the one follow-up its Applies-to choice has. */
           ...(d.scope === "track" ? [["Tracks", tracksLabel(d)] as [string, string]] : []),
           ...(d.scope === "course" ? [["Courses", coursesLabel(d)] as [string, string]] : []),
-          ["Valid", valid(d)], ["Redemptions", String(used)], ["Value given away", money(discValue(d))], ["Funded by", FUNDER],
+          ["Valid", valid(d)], ["Redemptions", String(used)], ["Value given away", money(discValue(d))],
         ]} />
       </Section>
       <Section kind="block">
