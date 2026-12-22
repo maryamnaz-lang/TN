@@ -136,18 +136,14 @@ export function rowActs(u: U, open: (s: SheetKey) => void, go?: (href: string) =
   const agentActs = (editLabel: string): RowAction[] => [
     { icon: "edit", label: editLabel, onClick: () => open({ k: "editagent", id: u.id }) },
   ];
-  if (u.internal) {
-    if (!active) return [...view, off];
-    const prot = u.orig ? "The original Super Admin account is protected" : null;
-    const both = u.roles.includes("agent");
-    return [...view,
-      ...(prot ? [] : [{ icon: "edit", label: both ? "Edit Staff Details" : "Edit", onClick: () => open({ k: "editstaff", id: u.id }) } as RowAction,
-        { icon: "group", label: "Change Roles", onClick: () => open({ k: "changerole", id: u.id }) } as RowAction]),
-      ...(both ? agentActs("Edit Agent Details") : [{ icon: "verified", label: "Mark as Talent Agent", onClick: () => open({ k: "markagent", id: u.id }) } as RowAction]),
-      ...(prot ? [] : [off])];
-  }
+  /* EVERY user's menu is View, Edit and Deactivate (or Reactivate) only (Maryam 22 Dec 2026):
+     Change Roles, Mark as Talent Agent and the separate agent-details edit are gone from the menu;
+     roles change inside Edit, with a mandatory reason. A Super Admin is View only: never edited
+     or deactivated. */
+  if (u.roles.includes("admin")) return [...view];
+  if (u.internal) return [...view, ...(active ? [{ icon: "edit", label: "Edit", onClick: () => open({ k: "editstaff", id: u.id }) } as RowAction] : []), off];
   if (u.roles.includes("agent") && !u.roles.includes("candidate")) return [...view, ...agentActs("Edit"), off];
-  return [...view, ...(userCand(u) ? [{ icon: "edit", label: "Edit", onClick: () => open({ k: "editcand", id: u.id }) } as RowAction] : []), off];
+  return [...view, { icon: "edit", label: "Edit", onClick: () => open({ k: "editcand", id: u.id }) } as RowAction, off];
 }
 const mdy = (d: Date) => `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}/${d.getFullYear()}`;
 
@@ -494,16 +490,25 @@ function EditCand({ u, close }: { u: U; close: () => void }) {
 
 function EditStaff({ u, close }: { u: U; close: () => void }) {
   const [v, setV] = useState({ ...split(u.name), phone: u.phone || "", job: u.job || "", dept: u.dept || "" });
+  /* Roles are edited here (Maryam 22 Dec 2026), and adding or removing one asks a mandatory reason. */
+  const held = staffRoles(u).filter((k) => k !== "admin");
+  const [roles, setRoles] = useState<string[]>(held);
+  const [why, setWhy] = useState("");
+  const rolesChanged = [...roles].sort().join() !== [...held].sort().join();
   /* Save stays disabled until something changes (Maryam 18 Dec 2026). */
   const [init] = useState(() => JSON.stringify(v));
-  const changed = JSON.stringify(v) !== init;
+  const changed = JSON.stringify(v) !== init || rolesChanged;
   return (
     <Slider title={`Edit ${u.name}`} open onClose={close}
-      footer={<Foot ok="Save Changes" disabled={!changed || !v.first.trim() || !v.last.trim() || !v.job.trim() || !v.dept || !v.phone.trim()} close={close} onOk={() => { commit(() => { u.name = `${v.first.trim()} ${v.last.trim()}`; u.phone = v.phone; u.job = v.job; u.dept = v.dept; }, `${u.name} updated`); close(); }} />}>
+      footer={<Foot ok="Save Changes" disabled={!changed || !v.first.trim() || !v.last.trim() || !v.job.trim() || !v.dept || !v.phone.trim() || !roles.length || (rolesChanged && !why.trim())} close={close}
+        onOk={() => { commit(() => { u.name = `${v.first.trim()} ${v.last.trim()}`; u.phone = v.phone; u.job = v.job; u.dept = v.dept;
+          if (rolesChanged) u.roles = [...u.roles.filter((r: string) => !STAFF_ROLE_KEYS.includes(r) || r === "admin"), ...roles]; }, `${u.name} updated`); close(); }} />}>
       <Stack gap={6}>
         <Field label="First name" required><Input value={v.first} onChange={(e) => setV({ ...v, first: e.target.value })} /></Field>
         <Field label="Last name" required><Input value={v.last} onChange={(e) => setV({ ...v, last: e.target.value })} /></Field>
         <Field label="Email address"><Input value={u.email} readOnly /></Field>
+        <Field label="Roles" required><MultiDropdown value={roles} onChange={setRoles} options={INTERNAL_ROLES.map(opt)} placeholder="Select roles" /></Field>
+        {rolesChanged && <Field label="Reason for the role change" required><TextArea rows={3} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Why this role is changing. Required, written to the audit log" /></Field>}
         <Field label="Job title" required><Input value={v.job} onChange={(e) => setV({ ...v, job: e.target.value })} /></Field>
         <Field label="Department" required><Dropdown variant="form" value={v.dept} onChange={(x) => setV({ ...v, dept: x })} options={depts().map((d) => ({ value: d, label: d }))} /></Field>
         {/* Below Department and required, as on the invite (Maryam 26 Oct 2026). */}

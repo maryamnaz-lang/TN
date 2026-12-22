@@ -48,7 +48,8 @@ export function PersonDetail({ id }: { id: string }) {
   if (!u) return null;
   /* An internal account cannot be deactivated for now, so its detail menu is Edit only (Maryam 18 Dec 2026). */
   const acts = rowActs(u, setSheet);
-  const menu = <RowMenu items={u.internal ? acts.filter((a) => a.label === "Edit" || a.label === "Edit Staff Details") : acts} />;
+  /* The detail menu is the list's minus View: Edit and Deactivate; a Super Admin has none (Maryam 22 Dec 2026). */
+  const menu = acts.length ? <RowMenu items={acts} /> : null;
   const body = u.internal ? <Staff u={u} menu={menu} /> : u.roles.includes("candidate") && userCand(u) ? <Candidate u={u} menu={menu} /> : <Agent u={u} menu={menu} />;
   return (
     <Page>
