@@ -18,7 +18,7 @@ import { downloadRecording } from "../ui/RecCard";
 import { UpcomingBody, RecCard, Transcript } from "./People";
 import { commit, toast, useStore, usePageTab } from "@/lib/store";
 import {
-  RAW, BOOKINGS, TXNS, BK_STAGE, BK_STAGE_ORDER, bkStage, bkStageTone, bkType, bkFirst, bkFunding, bkPaid, bkEscrow,
+  RAW, BOOKINGS, PAST_IVS, TXNS, BK_STAGE, BK_STAGE_ORDER, bkStage, bkStageTone, bkType, bkFirst, bkFunding, bkPaid, bkEscrow,
   bkWhen, dpFmt, slot12, emailOf, candEmail, scenesConsent, recStatus, face, money, toneOf, type Tone,
   priceFor, commissionFor, COMMISSION_PCT, userByName,
 } from "@/data/admin";
@@ -108,6 +108,9 @@ export function AdminBooking({ id }: { id: string }) {
     : st === "reported" ? ["green", "Evaluation approved"]
     : null;
   const live = b.recExists && !b.recDeleted;
+  /* The candidate's rating of the interview (Sara 22 Dec 2026, it was shown before): read off the
+     agent's past-interview record for this pair, the same one the agent detail draws. */
+  const rev = st === "booked" || st === "nothld" ? null : PAST_IVS.find((x: any) => x.cand === b.cand && x.agent === b.agent);
   const menu = live ? <RowMenu items={[{ icon: "download", label: "Download Recording", onClick: () => downloadRecording(b.cand) }]} /> : null;
   const topic = st === "booked" ? RAW.IV_TOPICS[hashName(b.cand) % RAW.IV_TOPICS.length] : b.topic;
   /* `b.fee` is the agent's fee, paid in full; the candidate paid it with the commission in
@@ -130,6 +133,8 @@ export function AdminBooking({ id }: { id: string }) {
           <span className={pr.idAct}>
             <Text role="compact" as="span" strong><St v={bkStageTone(b)} /></Text>
             {evalStatus && <><span className="ink-helper">·</span><Text role="compact" as="span" strong><St v={evalStatus} /></Text></>}
+            {/* Not held carries its reason beside the stage, like the evaluation status (Sara 22 Dec 2026). */}
+            {st === "nothld" && b.reason && <><span className="ink-helper">·</span><Text role="compact" as="span" ink="secondary">{b.reason}</Text></>}
             {menu}
           </span>
         </div>
@@ -165,6 +170,18 @@ export function AdminBooking({ id }: { id: string }) {
                 { key: "d", label: "Recording file", cell: (x) => <button type="button" className={s.txLink} aria-label={`Download the recording of ${x.cand}'s interview`}
                     onClick={() => downloadRecording(x.cand)}><Icon name="download" />Download</button> },
               ]} />}
+        </Section>
+      )}
+      {st !== "booked" && st !== "nothld" && (
+        <Section>
+          <SectionHeader title="Candidate’s rating and review" desc={`What ${b.cand.split(" ")[0]} said about this interview.`} />
+          {rev?.rating
+            ? <>
+                <span className={s.revRow}><span className={s.stars5}>{[1, 2, 3, 4, 5].map((n) => <Icon key={n} name={n <= rev.rating ? "star" : "starOutline"} />)}</span>
+                  {rev.when && <Text role="caption" as="span">{rev.when}</Text>}</span>
+                {rev.review && <Text role="body" as="p" ink="secondary">“{rev.review}”</Text>}
+              </>
+            : <Text role="desc" as="p">{b.cand.split(" ")[0]} has not rated this interview yet.</Text>}
         </Section>
       )}
       {/* No Payment section: there are no payouts in the MVP (Sara 22 Dec 2026). The fee is the last block on top. */}

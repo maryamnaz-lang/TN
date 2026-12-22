@@ -132,3 +132,6 @@
 .dashEmptyMk { width: var(--s10); height: var(--s10); display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); }
 .dashEmptyMk svg { width: var(--icon-row); height: var(--icon-row); }
 .nowrap { white-space: nowrap; }
+
+/* The candidate review: stars, then the date it was given (Sara 22 Dec 2026). */
+.revRow { display: flex; align-items: center; gap: var(--s04); margin-bottom: var(--s03); }
