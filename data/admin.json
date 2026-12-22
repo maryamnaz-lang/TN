@@ -540,6 +540,8 @@
  "USERS": [
   {
    "id": "u1",
+   "types": ["l", "t1"],
+   "years": 12,
    "name": "Dana Whitfield",
    "email": "dana@talentnext.io",
    "roles": [
@@ -574,6 +576,8 @@
   },
   {
    "id": "u2",
+   "types": ["a", "t2"],
+   "years": 7,
    "name": "Marcus Ozoro",
    "email": "marcus@northgate.health",
    "roles": [
@@ -603,6 +607,8 @@
   },
   {
    "id": "u3",
+   "types": ["e", "l", "t2"],
+   "years": 10,
    "name": "Priya Raman",
    "email": "priya@talentnext.io",
    "roles": [
@@ -890,6 +896,8 @@
   },
   {
    "id": "u48",
+   "types": ["t1"],
+   "years": 5,
    "name": "Tomas Vega",
    "email": "tomas.vega@gmail.com",
    "roles": [
@@ -918,6 +926,8 @@
   },
   {
    "id": "u49",
+   "types": ["n", "t2"],
+   "years": 4,
    "name": "Aisha Rahman",
    "email": "aisha.rahman@gmail.com",
    "roles": [
@@ -946,6 +956,8 @@
   },
   {
    "id": "u50",
+   "types": ["e"],
+   "years": 9,
    "name": "Marco Bianchi",
    "email": "marco.bianchi@gmail.com",
    "roles": [
@@ -1012,6 +1024,8 @@
   },
   {
    "id": "u13",
+   "types": ["l", "a"],
+   "years": 15,
    "name": "Owen Blake",
    "email": "owen@blake.io",
    "roles": [
@@ -1043,6 +1057,8 @@
   },
   {
    "id": "u14",
+   "types": ["t1", "e"],
+   "years": 6,
    "name": "Naomi Frost",
    "email": "naomi@frost.co",
    "roles": [
@@ -1072,6 +1088,8 @@
   },
   {
    "id": "u45",
+   "types": ["t2"],
+   "years": 3,
    "name": "Karim Haddad",
    "email": "karim@haddad.dev",
    "roles": [

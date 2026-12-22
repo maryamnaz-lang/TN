@@ -252,13 +252,16 @@ function AgRange({ u, close }: { u: U; close: () => void }) {
    several (23 Oct 2026); the sheet replaces the whole set and needs at least one. */
 function ChangeRole({ u, close }: { u: U; close: () => void }) {
   const [roles, setRoles] = useState<string[]>(staffRoles(u).filter((k) => k !== "admin"));
+  /* Adding or removing a role always takes a reason, and it is mandatory (Maryam 22 Dec 2026). */
+  const [why, setWhy] = useState("");
   const names = andList(roles.map((k) => ROLE_BY_K[k].name));
   return (
     <Sheet title={`Change ${u.name}’s roles`} onClose={close}
-      footer={<Foot ok="Confirm" disabled={!roles.length || [...roles].sort().join() === staffRoles(u).filter((k) => k !== "admin").sort().join()} close={close} onOk={() => { commit(() => { u.roles = [...u.roles.filter((r: string) => !STAFF_ROLE_KEYS.includes(r) || r === "admin"), ...roles]; }, `${u.name} is now ${names}`); close(); }} />}>
+      footer={<Foot ok="Confirm" disabled={!roles.length || !why.trim() || [...roles].sort().join() === staffRoles(u).filter((k) => k !== "admin").sort().join()} close={close} onOk={() => { commit(() => { u.roles = [...u.roles.filter((r: string) => !STAFF_ROLE_KEYS.includes(r) || r === "admin"), ...roles]; }, `${u.name} is now ${names}`); close(); }} />}>
       <Field label="User"><Input value={`${u.name} · ${u.email}`} readOnly /></Field>
       <Field label="Current roles"><Input value={staffRoleName(u)} readOnly /></Field>
       <Field label="Roles" required><MultiDropdown value={roles} onChange={setRoles} options={INTERNAL_ROLES.map(opt)} placeholder="Select roles" /></Field>
+      <Field label="Reason" required><TextArea rows={3} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Why this role is changing. Required, written to the audit log" /></Field>
       <Text role="desc" as="p">These replace the roles they hold now. They are notified and their access changes immediately.</Text>
     </Sheet>
   );
@@ -285,17 +288,14 @@ const COM_DEFAULT = String(COMMISSION_PCT);
 const picked = (f: FeeStr) => FEE_TRACKS.filter((t) => t.key in f);
 const feeStr = (u: U): FeeStr => { const f = trackFees(u), o: FeeStr = {}; FEE_TRACKS.forEach((t) => { if (f[t.key] > 0) o[t.key] = String(f[t.key]); }); return o; };
 const feeNum = (f: FeeStr) => ({ explorer: num(f.explorer ?? ""), builder: num(f.builder ?? ""), trailblazer: num(f.trailblazer ?? "") });
-/* A commission is required and 0–99 (100 would leave no price to divide). */
-const comOk = (com: string) => com.trim() !== "" && num(com) < 100;
 /* At least one track, and a fee on every track picked. */
-const feesReady = (f: FeeStr, com: string) => { const p = picked(f); return p.length > 0 && p.every((t) => num(f[t.key] ?? "") > 0) && comOk(com); };
+const feesReady = (f: FeeStr, _com?: string) => { const p = picked(f); return p.length > 0 && p.every((t) => num(f[t.key] ?? "") > 0); };
 /* What a save writes: the three fees (0 = not interviewed), `fee` (the first picked track's fee) for the single-fee reads, and the commission.
    NO PLATFORM FEE HERE (Maryam 11 Nov 2026): it is one monthly value set in Settings → Platform → Money, never part of an interview price. */
 const feeSave = (f: FeeStr, com: string) => { const n = feeNum(f); return { fees: n, fee: picked(f).map((t) => n[t.key])[0] ?? 0, commission: num(com) }; };
 const TRACK_OPTS = FEE_TRACKS.map((t) => ({ value: t.key, label: t.label }));
-function FeeFields({ fees, com, setFees, onCom }: { fees: FeeStr; com: string; setFees: (f: FeeStr) => void; onCom: (x: string) => void }) {
+function FeeFields({ fees, setFees }: { fees: FeeStr; com?: string; setFees: (f: FeeStr) => void; onCom?: (x: string) => void }) {
   const on = picked(fees);
-  const set = on.filter((t) => num(fees[t.key] ?? "") > 0);
   /* Picking keeps any fee already typed; unpicking drops that track's field and value. */
   const pick = (keys: string[]) => { const o: FeeStr = {}; FEE_TRACKS.forEach((t) => { if (keys.includes(t.key)) o[t.key] = fees[t.key] ?? ""; }); setFees(o); };
   return (
@@ -312,15 +312,9 @@ function FeeFields({ fees, com, setFees, onCom }: { fees: FeeStr; com: string; s
           ))}
         </Stack>
       )}
-      <Field label="Interview commission (%)" required>
-        <Input value={com} onChange={(e) => onCom(e.target.value)} inputMode="decimal" placeholder={COM_DEFAULT} />
-      </Field>
-      {/* The price line shows only once a fee is set; no placeholder line before that (Maryam 26 Oct 2026). */}
-      {set.length > 0 && comOk(com) && (
-        <Text role="body" as="p">
-          Candidates pay {set.map((t, i) => <span key={t.key}>{i ? (i === set.length - 1 ? " and " : ", ") : ""}<b>{money(priceFor(num(fees[t.key] ?? ""), num(com)))}</b> ({t.label})</span>)} per interview.
-        </Text>
-      )}
+      {/* No commission and no "Candidates pay" line on the Super Admin (Maryam 22 Dec 2026): the
+          admin sets the agent's fee per track and nothing else. The stored commission stays at its
+          default (COMMISSION_PCT) so the price maths elsewhere still reads. */}
     </>
   );
 }
@@ -347,12 +341,15 @@ function AgentProfileFields({ p, onChange }: { p: Prof; onChange: (p: Prof) => v
 function MarkAgent({ u, close }: { u: U; close: () => void }) {
   const [fees, setFees] = useState<FeeStr>(NO_FEES), [com, setCom] = useState(COM_DEFAULT);
   const [prof, setProf] = useState<Prof>(NO_PROF);
+  /* Adding a role always takes a mandatory reason (Maryam 22 Dec 2026). */
+  const [why, setWhy] = useState("");
   return (
     <Sheet title={`Invite ${u.name} to be a talent agent`} onClose={close}
-      footer={<Foot ok="Send Invite" disabled={!profOk(prof) || !feesReady(fees, com)} close={close} onOk={() => { commit(() => { u.roles = [...u.roles, "agent"]; Object.assign(u, feeSave(fees, com)); Object.assign(u, profSave(prof)); u.onboarded = false; }, `Agent invite sent to ${u.email}`); close(); }} />}>
+      footer={<Foot ok="Send Invite" disabled={!profOk(prof) || !feesReady(fees, com) || !why.trim()} close={close} onOk={() => { commit(() => { u.roles = [...u.roles, "agent"]; Object.assign(u, feeSave(fees, com)); Object.assign(u, profSave(prof)); u.onboarded = false; }, `Agent invite sent to ${u.email}`); close(); }} />}>
       <Text role="desc" as="p">{u.name} keeps their current account and role. Set their interview fees; an invitation to the agent workspace is sent.</Text>
       <FeeFields fees={fees} com={com} setFees={setFees} onCom={setCom} />
       <AgentProfileFields p={prof} onChange={setProf} />
+      <Field label="Reason" required><TextArea rows={3} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Why this role is changing. Required, written to the audit log" /></Field>
     </Sheet>
   );
 }
@@ -373,16 +370,18 @@ const NOT_STAFF = ["agent", "candidate"];
    its heading at the top (Maryam 26 Oct 2026: a divider alone "is looking very confusing"). */
 /* Its top-right carries a red delete icon that takes the role(s) back out of the pick, for a
    role added by mistake (Maryam 26 Oct 2026). */
-function RoleBlock({ title, onRemove, children }: { title: string; onRemove: () => void; children: ReactNode }) {
+function RoleBlock({ title, onRemove, children }: { title: string; onRemove?: () => void; children: ReactNode }) {
   return (
     <section className={s.roleBlock}>
       <div className={s.roleBlockH}>
         <Text role="sec" as="h3">{title}</Text>
-        <Tooltip tip={`Remove ${title}`}>
-          <button type="button" className={s.roleBlockX} onClick={onRemove} aria-label={`Remove ${title}`}>
-            <Icon name="delete" />
-          </button>
-        </Tooltip>
+        {onRemove && (
+          <Tooltip tip={`Remove ${title}`}>
+            <button type="button" className={s.roleBlockX} onClick={onRemove} aria-label={`Remove ${title}`}>
+              <Icon name="delete" />
+            </button>
+          </Tooltip>
+        )}
       </div>
       <Stack gap={6}>{children}</Stack>
     </section>
@@ -447,24 +446,29 @@ function AddUser({ close }: { close: () => void }) {
 
 const split = (n: string) => { const [first, ...rest] = String(n).split(" "); return { first, last: rest.join(" ") }; };
 
+/* Edit talent agent is the Add a user slider's Talent agent fields (Maryam 22 Dec 2026): name and
+   email, then the "Talent agent" block with the interview tracks and their fees, the candidate
+   types and the years of experience. No assessment range, no commission, no "Candidates pay"
+   line. The block has no delete: the role is not changed here. */
 function EditAgent({ u, close }: { u: U; close: () => void }) {
-  const r = agRange(u);
-  const [v, setV] = useState({ ...split(u.name), com: String(commissionPct(u)), from: r[0], to: r[1] });
+  const [v, setV] = useState(split(u.name));
   const [fees, setFees] = useState<FeeStr>(() => feeStr(u));
-  const lv = LVL_CODES.map((l) => ({ value: l, label: l }));
+  const [prof, setProf] = useState<Prof>(() => ({ types: [...((u as any).types ?? [])], years: (u as any).years != null ? String((u as any).years) : "" }));
   /* Save stays disabled until something changes (Maryam 18 Dec 2026). */
-  const [init] = useState(() => JSON.stringify([v, fees]));
-  const changed = JSON.stringify([v, fees]) !== init;
+  const [init] = useState(() => JSON.stringify([v, fees, prof]));
+  const changed = JSON.stringify([v, fees, prof]) !== init;
   return (
     <Slider title={`Edit talent agent — ${u.name}`} open onClose={close}
-      footer={<Foot ok="Save Changes" disabled={!changed || !v.first.trim() || !v.last.trim() || !feesReady(fees, v.com)} close={close} onOk={() => { commit(() => { u.name = `${v.first.trim()} ${v.last.trim()}`; Object.assign(u, feeSave(fees, v.com)); u.range = [v.from, v.to]; }, `${u.name} updated`); close(); }} />}>
+      footer={<Foot ok="Save Changes" disabled={!changed || !v.first.trim() || !v.last.trim() || !feesReady(fees) || !profOk(prof)} close={close}
+        onOk={() => { commit(() => { u.name = `${v.first.trim()} ${v.last.trim()}`; Object.assign(u, feeSave(fees, String(commissionPct(u)))); Object.assign(u, profSave(prof)); }, `${u.name} updated`); close(); }} />}>
       <Stack gap={6}>
-        <Field label="First name" required><Input value={v.first} onChange={(e) => setV({ ...v, first: e.target.value })} /></Field>
-        <Field label="Last name" required><Input value={v.last} onChange={(e) => setV({ ...v, last: e.target.value })} /></Field>
+        <Field label="First name" required><Input value={v.first} onChange={(e) => setV({ ...v, first: e.target.value })} placeholder="First name" /></Field>
+        <Field label="Last name" required><Input value={v.last} onChange={(e) => setV({ ...v, last: e.target.value })} placeholder="Last name" /></Field>
         <Field label="Email address"><Input value={u.email} readOnly /></Field>
-        <FeeFields fees={fees} com={v.com} setFees={setFees} onCom={(x) => setV({ ...v, com: x })} />
-        <Field label="Assessment range (from)"><Dropdown variant="form" value={v.from} onChange={(x) => setV({ ...v, from: x })} options={lv} /></Field>
-        <Field label="Assessment range (to)"><Dropdown variant="form" value={v.to} onChange={(x) => setV({ ...v, to: x })} options={lv} /></Field>
+        <RoleBlock title="Talent agent">
+          <FeeFields fees={fees} setFees={setFees} />
+          <AgentProfileFields p={prof} onChange={setProf} />
+        </RoleBlock>
       </Stack>
     </Slider>
   );
