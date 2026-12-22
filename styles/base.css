@@ -86,3 +86,12 @@ textarea:-webkit-autofill, select:-webkit-autofill {
   transition: background-color 9999999s ease-in-out 0s;
 }
 input:autofill { background-color: transparent; }
+
+/* AN EMPTY STATE SITS IN THE MIDDLE OF THE SPACE LEFT, both ways (Maryam 22 Dec 2026). Any element
+   carrying .empty-fill stretches the scroll area's column, its page and its section to fill the
+   height left under the page head, then centres itself in it. */
+main:has(.empty-fill) { display: flex; flex-direction: column; }
+main:has(.empty-fill) > :has(.empty-fill) { flex: 1 0 auto; display: flex; flex-direction: column; }
+main:has(.empty-fill) > :has(.empty-fill) > :has(.empty-fill) { flex: 1 0 auto; display: flex; flex-direction: column; }
+section:has(> .empty-fill) { flex: 1 0 auto; display: flex; flex-direction: column; }
+.empty-fill { flex: 1 0 auto; justify-content: center; }

@@ -77,7 +77,7 @@ export function AdminOnboarding() {
             { key: "f", label: "Feeds", cell: (x) => feedName(x.feeds) },
             { key: "s", label: "Status", cell: (x) => <Status tone={x.active ? "green" : "plain"}>{x.active ? "Active" : "Off"}</Status> },
           ]} />
-        ) : <div className={s.empty}><Icon name="document" /><Text role="h4" as="span">No questions yet</Text><Text role="desc" as="span">Nothing matches your search.</Text></div>}
+        ) : <div className={`${s.empty} empty-fill`}><Icon name="document" /><Text role="h4" as="span">No questions yet</Text><Text role="desc" as="span">Nothing matches your search.</Text></div>}
       </Section>
       {edit && <QuestionEditor id={edit} close={() => setEdit(null)} />}
       {ask?.k === "lock" && target && (
@@ -493,7 +493,7 @@ function Templates() {
           { key: "o", label: "On/Off", cell: (t) => <Status tone={t.on ? "green" : "plain"}>{t.on ? "On" : "Off"}</Status> },
           { key: "e", label: "Last edited", cell: (t) => (t.at ? `${t.by || "You"} · ${t.at}` : "—") },
         ]} />
-      ) : <div className={s.empty}><Icon name="notification" /><Text role="h4" as="span">No templates match</Text><Text role="desc" as="span">Clear the filters or search to see the full set.</Text></div>}
+      ) : <div className={`${s.empty} empty-fill`}><Icon name="notification" /><Text role="h4" as="span">No templates match</Text><Text role="desc" as="span">Clear the filters or search to see the full set.</Text></div>}
       {edit && <TemplateEditor id={edit} close={() => setEdit(null)} />}
     </Section>
   );

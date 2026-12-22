@@ -179,7 +179,7 @@ export function AdminBooking({ id }: { id: string }) {
           <SectionHeader title="Candidate review" />
           {rev?.rating
             ? <KV rows={[
-                ["Rating", <span key="r" className={s.two}><span className={s.stars5}>{[1, 2, 3, 4, 5].map((n) => <Icon key={n} name={n <= rev.rating ? "star" : "starOutline"} />)}</span>
+                ["Rating", <span key="r" className={s.two} data-kv-top><span className={s.stars5}>{[1, 2, 3, 4, 5].map((n) => <Icon key={n} name={n <= rev.rating ? "star" : "starOutline"} />)}</span>
                   {rev.when && <Text role="caption" as="span">{rev.when}</Text>}</span>],
                 ["Comment", rev.review || "—"],
               ]} />

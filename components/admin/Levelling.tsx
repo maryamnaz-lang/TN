@@ -95,7 +95,7 @@ export function AdminLevellingLog() {
             { key: "s", label: "Source", cell: (r) => r.source || "—" },
             { key: "dt", label: "Date", cell: (r) => r.date },
           ]} />
-        ) : <div className={s.empty}><Icon name="growth" /><Text role="h4" as="span">No level changes match</Text><Text role="desc" as="span">Nothing in this filter yet.</Text></div>}
+        ) : <div className={`${s.empty} empty-fill`}><Icon name="growth" /><Text role="h4" as="span">No level changes match</Text><Text role="desc" as="span">Nothing in this filter yet.</Text></div>}
       </Section>
       {ovr && <CandOverride id={ovr} close={() => setOvr(null)} />}
     </Page>
@@ -192,7 +192,7 @@ export function AdminApprovals() {
             { key: "f", label: "Evaluation sent", cell: (x) => x.filed || x.submitted || "—" },
             { key: "d", label: "Due time", cell: (x) => <Due iv={x} /> },
           ]} />
-        ) : <div className={s.empty}><Icon name="checkOutline" /><Text role="h4" as="span">Nothing waiting on you</Text><Text role="desc" as="span">Every submitted interview has a decision.</Text></div>}
+        ) : <div className={`${s.empty} empty-fill`}><Icon name="checkOutline" /><Text role="h4" as="span">Nothing waiting on you</Text><Text role="desc" as="span">Every submitted interview has a decision.</Text></div>}
       </Section>
     </Page>
   );

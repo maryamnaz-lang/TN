@@ -133,3 +133,7 @@
 .dashEmptyMk svg { width: var(--icon-row); height: var(--icon-row); }
 .nowrap { white-space: nowrap; }
 
+
+/* Course catalogue head: Sync Now + Add Course, the last-sync line right-aligned under them (Maryam 22 Dec 2026). */
+.syncHead { display: flex; flex-direction: column; align-items: flex-end; gap: var(--s03); }
+.syncBtns { display: flex; gap: var(--s04); }

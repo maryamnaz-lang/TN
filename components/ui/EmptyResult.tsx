@@ -8,7 +8,7 @@ import type { IconName } from "@/lib/icons";
    component"). It was two local copies in admin Interviews and Finance; this is the one now. */
 export function EmptyResult({ icon, title, desc }: { icon: IconName; title: string; desc: string }) {
   return (
-    <div className={s.empty}>
+    <div className={`${s.empty} empty-fill`}>
       <Icon name={icon} />
       <Text role="h4" as="span">{title}</Text>
       <Text role="desc" as="span">{desc}</Text>

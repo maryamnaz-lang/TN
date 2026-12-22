@@ -37,6 +37,13 @@ const CH: [string, number][] = RAW.COURSE_CH;
 const SYL: { learn: string[]; skills: string[] }[] = RAW.COURSE_SYL;
 type CSheet = null | { k: "new" } | { k: "edit"; id: string } | { k: "price"; id: string } | { k: "status"; id: string; to: string } | { k: "del"; ids: string[] } | { k: "bulkarch"; ids: string[] };
 
+/* When the catalogue last synced with LightspeedVT (authored placeholder until a real sync). */
+const LSVT = { at: new Date(2026, 11, 22, 9, 0) };
+const syncStamp = (d: Date) => {
+  const h = d.getHours(), m = String(d.getMinutes()).padStart(2, "0");
+  return `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}/${d.getFullYear()} · ${h % 12 || 12}:${m} ${h < 12 ? "AM" : "PM"}`;
+};
+
 export function AdminCatalogue() {
   useStore();
   const router = useRouter();
@@ -47,14 +54,33 @@ export function AdminCatalogue() {
   const ql = q.toLowerCase();
   const base = COURSES.filter((x) => track === "all" || x.track === track).filter((x) => intent === "all" || x.intent === intent).filter((x) => !q || x.name.toLowerCase().includes(ql));
   const rows = base.filter((x) => st === "all" || x.status === st);
-  const acts = (x: any) => courseActs(x, setSheet, (h) => router.push(h), true);
+  /* The list's menu by state (Maryam 22 Dec 2026): Live = View, Edit, Make Draft, Archive;
+     Draft = View, Edit, Make Live, Archive; Archived = View, Edit, Restore. */
+  const acts = (x: any): RowAction[] => [
+    { icon: "view", label: "View", onClick: () => router.push(`/admin/catalogue/${x.id}/`) },
+    { icon: "edit", label: "Edit", onClick: () => setSheet({ k: "edit", id: x.id }) },
+    ...(x.status === "live" ? [{ icon: "edit" as const, label: "Make Draft", onClick: () => setSheet({ k: "status", id: x.id, to: "draft" }) }]
+      : x.status === "draft" ? [{ icon: "launch" as const, label: "Make Live", onClick: () => setSheet({ k: "status", id: x.id, to: "live" }) }]
+      : [{ icon: "renew" as const, label: "Restore", onClick: () => setSheet({ k: "status", id: x.id, to: "live" }) }]),
+    ...(x.status !== "archived" ? [{ icon: "locked" as const, label: "Archive", onClick: () => setSheet({ k: "status", id: x.id, to: "archived" }) }] : []),
+  ];
   const bulk = sel.length === 1
-    ? acts(COURSES.find((x) => x.id === sel[0])).filter((a) => a.label !== "View" && a.label !== "Change price")
+    ? acts(COURSES.find((x) => x.id === sel[0])).filter((a) => a.label !== "View")
     : [{ icon: "locked" as const, label: "Archive All", onClick: () => setSheet({ k: "bulkarch", ids: sel }) }, { icon: "delete" as const, label: "Delete All", onClick: () => setSheet({ k: "del", ids: sel }) }];
   return (
     <Page>
       <PageHeader title="Course catalogue" desc="The courses candidates can enrol on, and the track, levels and intents Tal recommends them for."
-        actions={<Button kind="primary" size="sm" icon="add" onClick={() => setSheet({ k: "new" })}>Add Course</Button>} />
+        actions={
+          /* Sync Now pulls the course catalogue from LightspeedVT; the line under the buttons says
+             when it last ran, US date and 12-hour time (Maryam 22 Dec 2026). Prototype: no real sync. */
+          <span className={s.syncHead}>
+            <span className={s.syncBtns}>
+              <Button kind="secondary" size="sm" icon="renew" onClick={() => commit(() => { LSVT.at = new Date(); }, "Course catalogue synced with LightspeedVT")}>Sync Now</Button>
+              <Button kind="primary" size="sm" icon="add" onClick={() => setSheet({ k: "new" })}>Add Course</Button>
+            </span>
+            <Text role="caption" as="span">LightspeedVT synced {syncStamp(LSVT.at)}</Text>
+          </span>
+        } />
       <Section kind="tabs">
         <Tabs value={st} onChange={setSt} items={[["all", "All"], ["live", "Live"], ["draft", "Draft"], ["archived", "Archived"]].map(([k, label]) => ({ key: k, label, count: base.filter((x) => k === "all" || x.status === k).length }))} />
       </Section>
@@ -73,7 +99,7 @@ export function AdminCatalogue() {
             { key: "s", label: "Status", cell: (x) => <Status tone={STATUS[x.status][0]}>{STATUS[x.status][1]}</Status> },
             { key: "p", label: "Price", cell: (x) => money(x.price) },
           ]} />
-        ) : <div className={s.empty}><Icon name="book" /><Text role="h4" as="span">No courses match</Text><Text role="desc" as="span">Nothing in this filter yet.</Text></div>}
+        ) : <div className={`${s.empty} empty-fill`}><Icon name="book" /><Text role="h4" as="span">No courses match</Text><Text role="desc" as="span">Nothing in this filter yet.</Text></div>}
         <BulkBar count={sel.length} actions={bulk} onClear={() => setSel([])} />
       </Section>
       <CourseSheets sheet={sheet} close={() => setSheet(null)} after={() => setSel([])} />
@@ -152,10 +178,12 @@ function CourseSheets({ sheet, close, after }: { sheet: CSheet; close: () => voi
   if (sheet.k === "price") return <PriceSheet id={sheet.id} close={close} />;
   if (sheet.k === "status") {
     const x = COURSES.find((v) => v.id === sheet.id)!;
-    const verb = sheet.to === "archived" ? "Archive" : x.status === "draft" ? "Publish" : "Restore";
-    return <Confirm icon={sheet.to === "archived" ? "locked" : "launch"} title={`${verb} ${x.name}?`} ok={verb}
-      desc={sheet.to === "archived" ? "It closes to new enrolments. Candidates already on it keep their place." : "Candidates can enrol on it, and Tal can recommend it."}
-      onCancel={close} onOk={() => { commit(() => { x.status = sheet.to; }, `${x.name} ${sheet.to === "archived" ? "archived" : "is live"}`); close(); }} />;
+    const verb = sheet.to === "archived" ? "Archive" : sheet.to === "draft" ? "Make Draft" : x.status === "draft" ? "Make Live" : "Restore";
+    return <Confirm icon={sheet.to === "archived" ? "locked" : sheet.to === "draft" ? "edit" : "launch"} title={`${verb} ${x.name}?`} ok={verb}
+      desc={sheet.to === "archived" ? "It closes to new enrolments. Candidates already on it keep their place."
+        : sheet.to === "draft" ? "It leaves the catalogue candidates see until it is made live again. Candidates already on it keep their place."
+        : "Candidates can enrol on it, and Tal can recommend it."}
+      onCancel={close} onOk={() => { commit(() => { x.status = sheet.to; }, `${x.name} ${sheet.to === "archived" ? "archived" : sheet.to === "draft" ? "is a draft" : "is live"}`); close(); }} />;
   }
   if (sheet.k === "bulkarch") {
     return <Confirm icon="locked" title={`Archive ${sheet.ids.length} courses?`} ok="Archive All" desc="They close to new enrolments. Candidates already on them keep their place."

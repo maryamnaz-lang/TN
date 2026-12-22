@@ -12,3 +12,6 @@
 
 /* The last row draws no line of its own: the section's divider or air closes the list, so two lines never stack. */
 .row:last-child { border-bottom: 0; }
+
+/* A value that stacks (stars over a date) pulls its label to the TOP line, not the baseline (Maryam 22 Dec 2026). */
+.row:has(> .v [data-kv-top]) { align-items: start; }
