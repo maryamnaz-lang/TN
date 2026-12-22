@@ -15,7 +15,7 @@ import { Sheet } from "../ui/Sheet";
 import { Confirm } from "../ui/Confirm";
 import { Icon } from "../Icon";
 import { Facts, Fact } from "../ui/Figures";
-import { downloadRecording } from "../ui/RecCard";
+import { downloadRecording, downloadTranscript } from "../ui/RecCard";
 import { UpcomingBody, RecCard, Transcript } from "./People";
 import { commit, toast, useStore, usePageTab } from "@/lib/store";
 import {
@@ -227,9 +227,9 @@ export function AdminRecordings() {
   const acts = (b: any): RowAction[] => {
     if (b.recDeleted) return [];
     return [
+      /* Download only (Maryam 22 Dec 2026): the recording, and the transcript once it is Ready. No delete. */
       { icon: "download", label: "Download Recording", onClick: () => downloadRecording(b.cand) },
-      ...(b.transcript === "Ready" ? [{ icon: "document" as const, label: "Transcript", onClick: () => router.push(`/admin/interviews/recordings/${b.id}/?tab=transcript`) }] : []),
-      { icon: "delete", label: "Delete recording", danger: true, onClick: () => setSheet({ k: "delete", id: b.id }) },
+      ...(b.transcript === "Ready" ? [{ icon: "download" as const, label: "Download Transcript", onClick: () => downloadTranscript(b.cand) }] : []),
     ];
   };
   return (

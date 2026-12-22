@@ -22,6 +22,10 @@ const sizeOf = (len: string) => {
 export const downloadRecording = (cand: string) =>
   toast(`Interview with ${cand}.mp4: a download link will reach your notifications, valid 7 days.`, "ok", true);
 
+/* The transcript downloads the same way: toast-only, no file leaves the browser. */
+export const downloadTranscript = (cand: string) =>
+  toast(`Transcript, interview with ${cand}.txt: a download link will reach your notifications, valid 7 days.`, "ok", true);
+
 export function RecCard({ cand, len = "48:00", href }: { cand: string; len?: string; href?: string }) {
   const name = `Interview with ${cand}.mp4`;
   return (
