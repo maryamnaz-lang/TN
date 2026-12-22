@@ -15,7 +15,7 @@ import { Slider } from "../ui/Slider";
 import { Sheet } from "../ui/Sheet";
 import { Confirm } from "../ui/Confirm";
 import { Icon } from "../Icon";
-import { commit, useStore } from "@/lib/store";
+import { commit, useStore, usePageTab } from "@/lib/store";
 import { RAW, COURSES, money } from "@/data/admin";
 import s from "./admin.module.css";
 import l from "./levelling.module.css";
@@ -41,7 +41,7 @@ export function AdminCatalogue() {
   useStore();
   const router = useRouter();
   const [q, setQ] = useState("");
-  const [st, setSt] = useState("all"), [track, setTrack] = useState("all"), [intent, setIntent] = useState("all");
+  const [st, setSt] = usePageTab("all"), [track, setTrack] = useState("all"), [intent, setIntent] = useState("all");
   const [sel, setSel] = useState<string[]>([]);
   const [sheet, setSheet] = useState<CSheet>(null);
   const ql = q.toLowerCase();

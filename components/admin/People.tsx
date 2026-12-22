@@ -16,7 +16,7 @@ import { Icon } from "../Icon";
 import { SigCard } from "../candidate/Interviews";
 import { Rich } from "../agent/Interviews";
 import { rowActs, UserSheets, type SheetKey } from "./Users";
-import { commit, useStore, toast } from "@/lib/store";
+import { commit, useStore, toast, usePageTab } from "@/lib/store";
 import {
   RAW, USER_BY_ID, BOOKINGS, PAST_IVS, PAYOUTS, TXNS, userCand, userTrack, staffRoleName, staffRoles,
   userStatus, agRange, rangeLabel, face, money, agScore, toneOf, userByName, feeRange, priceRange, dpFmt, bkWhen, candEmail, trackFees, type U,
@@ -24,7 +24,7 @@ import {
 import p from "../candidate/profile.module.css";
 import iv from "../candidate/interviews.module.css";
 import a from "../agent/agent.module.css";
-import { RecCard } from "../ui/RecCard";
+import { RecCard, downloadRecording } from "../ui/RecCard";
 import s from "./admin.module.css";
 
 /* ============================================================
@@ -132,7 +132,7 @@ function Candidate({ u, menu }: { u: U; menu: React.ReactNode }) {
             { key: "w", label: "When", cell: (b) => dpFmt(b.date) },
             { key: "x", label: "Transcript", cell: (b) => <Link className={s.txLink} href={`/admin/interviews/recordings/${b.id}/`}>View Transcript</Link> },
             { key: "d", label: "Recording", cell: (b) => <button type="button" className={s.txLink} aria-label={`Download the recording of the interview with ${b.agent}`}
-                onClick={() => toast(`Interview with ${u.name}.mp4: a download link will reach your notifications, valid 7 days.`, "ok", true)}><Icon name="download" />Download</button> },
+                onClick={() => downloadRecording(u.name)}><Icon name="download" />Download</button> },
           ]} />
         ) : <Text role="desc">No interviews yet.</Text>}
       </Section>
@@ -295,7 +295,7 @@ function Staff({ u, menu }: { u: U; menu: React.ReactNode }) {
    the candidate's quiz and what they want to talk about.
    ============================================================ */
 export function AgentInterviewDetail({ agentId, id }: { agentId: string; id: string }) {
-  const [tab, setTab] = useState("about");
+  const [tab, setTab] = usePageTab("about");
   const x = PAST_IVS.find((v) => v.id === id);
   const b = BOOKINGS.find((v) => v.id === id);
   const back = `/admin/users/all/${agentId}/`;
@@ -401,11 +401,10 @@ export function UpcomingBody({ b }: { b: any }) {
 /* The compact recording card now lives in ui/RecCard (17 Dec 2026), shared with the agent portal. */
 export { RecCard };
 export function RecSection({ cand, agent, len = "48:00", title = "Interview recording", desc }: { cand: string; agent: string; len?: string; title?: string; desc?: string }) {
-  const bk = BOOKINGS.find((b) => b.cand === cand && b.recExists && !b.recDeleted) ?? BOOKINGS[0];
   return (
     <Section>
       <SectionHeader title={title} desc={desc ?? `The recorded ${parseInt(len)} minutes interview of ${cand} with ${agent}.`} />
-      <RecCard cand={cand} len={len} href={`/admin/interviews/recordings/${bk.id}/`} />
+      <RecCard cand={cand} len={len} />
     </Section>
   );
 }

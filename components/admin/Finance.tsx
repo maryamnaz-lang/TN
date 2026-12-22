@@ -16,7 +16,7 @@ import { Sheet } from "../ui/Sheet";
 import { Slider } from "../ui/Slider";
 import { Confirm } from "../ui/Confirm";
 import { Icon } from "../Icon";
-import { commit, toast, useStore } from "@/lib/store";
+import { commit, toast, useStore, usePageTab } from "@/lib/store";
 import { RAW, TXNS, PAYOUTS, FEE_LOG, DISCOUNTS, SETTLEMENTS, face, money, dpFmt, candEmail, type Tone } from "@/data/admin";
 import { FUNDER, KIND_OPTS, SCOPE_OPTS, discStatus, discUsed, discValue, valueLabel, appliesLabel, tracksLabel, coursesLabel, isPlatform, codeLabel } from "@/data/discounts";
 import { FEE_TRACKS } from "@/data/fees";
@@ -62,7 +62,7 @@ const PartyCell = ({ t }: { t: any }) => t.party === "Platform"
 export function AdminTransactions() {
   useStore();
   const [q, setQ] = useState("");
-  const [type, setType] = useState("all"), [st, setSt] = useState("all"), [party, setParty] = useState("all");
+  const [type, setType] = usePageTab("all"), [st, setSt] = useState("all"), [party, setParty] = useState("all");
   const [from, setFrom] = useState(""), [to, setTo] = useState("");
   const ql = q.toLowerCase();
   const rows = TXS.filter((t) => type === "all" || t.type === type)
@@ -163,7 +163,7 @@ const causeHref = (go: string) => go.startsWith("users/users") ? `/admin/users/a
 export function AdminPayouts() {
   useStore();
   const [q, setQ] = useState("");
-  const [state, setState] = useState("all"), [fund, setFund] = useState("all");
+  const [state, setState] = usePageTab("all"), [fund, setFund] = useState("all");
   const [from, setFrom] = useState(""), [to, setTo] = useState("");
   const ql = q.toLowerCase();
   const rows = PAYOUTS.filter((p) => state === "all" || p.state === state)
@@ -209,7 +209,7 @@ export function AdminPayouts() {
 const feeISO = (e: any) => { const d = String(e.on || "").split(",")[0].trim(); return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : ""; };
 export function AdminFeeSettings() {
   useStore();
-  const [q, setQ] = useState(""), [vt, setVt] = useState("all");
+  const [q, setQ] = useState(""), [vt, setVt] = usePageTab("all");
   const [from, setFrom] = useState(""), [to, setTo] = useState("");
   const LBL: Record<string, string> = RAW.FEE_VALUE_LABEL;
   const ql = q.toLowerCase();
@@ -267,7 +267,7 @@ function discActs(d: any, open: (x: DSheet) => void, go?: (h: string) => void): 
 export function AdminDiscounts() {
   useStore();
   const router = useRouter();
-  const [q, setQ] = useState(""), [st, setSt] = useState("all"), [ap, setAp] = useState("all");
+  const [q, setQ] = useState(""), [st, setSt] = usePageTab("all"), [ap, setAp] = useState("all");
   const [sheet, setSheet] = useState<DSheet>(null);
   const ql = q.toLowerCase();
   const rows = DISCOUNTS.filter((d) => st === "all" || discStatus(d) === st)
@@ -456,7 +456,7 @@ const BATCH: Record<string, [string, string]> = RAW.BATCH_STATUS_META;
 const diff = (b: any) => (b.providerTotal == null ? null : b.platformTotal - b.providerTotal);
 export function AdminReconciliation() {
   useStore();
-  const [q, setQ] = useState(""), [st, setSt] = useState("all");
+  const [q, setQ] = useState(""), [st, setSt] = usePageTab("all");
   const [from, setFrom] = useState(""), [to, setTo] = useState("");
   const ql = q.toLowerCase();
   const rows = SETTLEMENTS.filter((b) => st === "all" || b.status === st).filter((b) => inRange(b.sent, from, to))
@@ -487,7 +487,7 @@ export function AdminReconciliation() {
 }
 export function AdminBatch({ id }: { id: string }) {
   useStore();
-  const [items, setItems] = useState("all");
+  const [items, setItems] = usePageTab("all");
   const [rev, setRev] = useState(false);
   const b = SETTLEMENTS.find((x) => x.id === id);
   if (!b) return null;

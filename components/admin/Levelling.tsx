@@ -18,7 +18,7 @@ import { Confirm } from "../ui/Confirm";
 import { Icon } from "../Icon";
 import { TalOrb } from "../ui/TalOrb";
 import { RecSection, TalEval, AgentEval, Transcript } from "./People";
-import { commit, toast, useStore } from "@/lib/store";
+import { commit, toast, useStore, usePageTab } from "@/lib/store";
 import {
   RAW, PAST_IVS, LEVEL_LOG, CANDS, BOOKINGS, LVL_CODES, AGENTS, face, emailOf, candEmail, candByName, isRe, USER_BY_ID,
 } from "@/data/admin";
@@ -216,7 +216,7 @@ function decide(iv: any, decision: string, level: string, letters: string[], dec
 export function AdminApproval({ id }: { id: string }) {
   useStore();
   const iv = PAST_IVS.find((x) => x.id === id);
-  const [tab, setTab] = useState("evaluation");
+  const [tab, setTab] = usePageTab("evaluation");
   const [ask, setAsk] = useState<null | "agent" | "tal">(null);
   const [ovr, setOvr] = useState(false);
   if (!iv) return null;

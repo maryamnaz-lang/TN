@@ -13,12 +13,14 @@ import { DateRangeFilter } from "../ui/DateFilter";
 import { Sheet } from "../ui/Sheet";
 import { Confirm } from "../ui/Confirm";
 import { Icon } from "../Icon";
+import { Facts, Fact } from "../ui/Figures";
+import { downloadRecording } from "../ui/RecCard";
 import { UpcomingBody, RecCard, Transcript } from "./People";
-import { commit, toast, useStore } from "@/lib/store";
+import { commit, toast, useStore, usePageTab } from "@/lib/store";
 import {
   RAW, BOOKINGS, TXNS, BK_STAGE, BK_STAGE_ORDER, bkStage, bkStageTone, bkType, bkFirst, bkFunding, bkPaid, bkEscrow,
   bkWhen, dpFmt, slot12, emailOf, candEmail, scenesConsent, recStatus, face, money, toneOf, type Tone,
-  priceFor, commissionFor, COMMISSION_PCT,
+  priceFor, commissionFor, COMMISSION_PCT, userByName,
 } from "@/data/admin";
 import s from "./admin.module.css";
 import { EmptyResult } from "../ui/EmptyResult";
@@ -43,7 +45,7 @@ export function AdminInterviews() {
   useStore();
   const router = useRouter();
   const [q, setQ] = useState("");
-  const [stage, setStage] = useState("all");
+  const [stage, setStage] = usePageTab("all");
   const [kind, setKind] = useState("all");
   const [from, setFrom] = useState(""), [to, setTo] = useState("");
   const ql = q.toLowerCase();
@@ -97,64 +99,100 @@ export function AdminBooking({ id }: { id: string }) {
   if (!b) return null;
   const st = bkStage(b);
   const back = "/admin/interviews/all/";
-  if (st === "booked") {
-    return (
-      <Page>
-        <PageHeader back={back} title={`Interview with ${b.cand}`} desc={`${b.agent} · ${bkType(b)} · ${bkWhen(b)}`} actions={<St v={bkStageTone(b)} />} />
-        <UpcomingBody b={b} />
-      </Page>
-    );
-  }
-  const txn = TXNS.find((x) => x.cat === "interview" && x.who === b.cand);
+  const first = bkType(b) === "First interview";
+  /* Every interview detail reads like a person's detail page (Maryam 22 Dec 2026): the candidate's
+     photo, name and email on the left; the stage, the evaluation status and the menu on the right;
+     then one band of four blocks; then what the candidate wants to talk about. Recording and
+     Payment are tables, like the candidate detail's Interviews. */
+  const evalStatus: [Tone, string] | null =
+    st === "held" ? (b.overdue ? ["red", `Evaluation ${b.overdueDays} day${b.overdueDays === 1 ? "" : "s"} overdue`] : ["warn", "Evaluation due within 24h"])
+    : st === "await" ? (b.apprOverdue ? ["red", `Approval ${b.apprOverdueDays} day${b.apprOverdueDays === 1 ? "" : "s"} overdue`] : ["warn", "Evaluation awaiting approval"])
+    : st === "reported" ? ["green", "Evaluation approved"]
+    : null;
+  const live = b.recExists && !b.recDeleted;
+  const menu = live ? <RowMenu items={[{ icon: "download", label: "Download Recording", onClick: () => downloadRecording(b.cand) }]} /> : null;
+  const topic = st === "booked" ? RAW.IV_TOPICS[hashName(b.cand) % RAW.IV_TOPICS.length] : b.topic;
   /* `b.fee` is the agent's fee, paid in full; the candidate paid it with the commission in
-     (data/fees.ts, Maryam 26 Oct 2026). Was: 20% taken out of `b.fee`. */
-  const share = b.fee || 0, com = commissionFor(share), total = priceFor(share);
-  const failed = b.transcript === "Failed";
+     (data/fees.ts, Maryam 26 Oct 2026). A first interview is paid for by TalentNext. */
+  const share = b.fee || userByName(b.agent)?.fee || 0, com = commissionFor(share);
   const tr = b.transcript === "Ready" ? "green" : b.transcript === "Failed" ? "red" : "warn";
   const consent = scenesConsent(b);
-  const report: ReactNodeLike =
-    st === "held" ? <KV rows={[["Evaluation", b.overdue ? overdue("Evaluation", b.overdueDays) : "Outstanding, due within 24h of the interview"]]} />
-    : st === "await" ? <KV rows={[["Evaluation", `Sent ${b.filed || "—"}`], ["Approval", b.apprOverdue ? overdue("Approval", b.apprOverdueDays) : "Awaiting a reviewer, within 24h"]]} />
-    : st === "reported" ? <KV rows={[["Evaluation", `Sent ${b.filed || b.date || "—"}`], ["Level", <Status key="l" tone="green">Settled and live on the record</Status>]]} />
-    : st === "nothld" ? <Text role="desc" as="p">No interview took place, so no evaluation is due.</Text>
-    : <Text role="desc" as="p">This booking is resolved and needs nothing further.</Text>;
-  const menu = b.recExists && !b.recDeleted ? <RowMenu items={[{ icon: "play", label: "Open recording", onClick: () => router.push(`/admin/interviews/recordings/${b.id}/`) }]} /> : null;
   return (
     <Page>
-      <PageHeader back={back} title="Interview booking" desc={`${b.cand} with ${b.agent}`} actions={<span className={s.headAct}><St v={bkStageTone(b)} />{menu}</span>} />
-      <Section>
-        <SectionHeader title="Booking" />
-        <KV rows={[
-          ["Candidate", `${b.cand} · ${candEmail(b.cand)}`], ["Agent", `${b.agent} · ${emailOf(b.agent)}`],
-          ["Scheduled", bkWhen(b)], ["Stage", <St key="s" v={bkStageTone(b)} />], ["Type", bkType(b)],
-          ["Reschedule history", b.rescheduled || "None"], ["Stated topic", b.topic || "Not recorded"],
-        ]} />
+      <PageHeader back={back} title="Interview details" desc="The interview, its recording and its payment." />
+      <Section kind="block">
+        <div className={`${pr.idhead} ${pr.fit}`}>
+          <span className={pr.photo}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={face(b.cand)} alt="" />
+          </span>
+          <span className={pr.idB}>
+            <span className={s.nameRow}><Text role="h3" as="span">{b.cand}</Text></span>
+            <Text role="desc" as="span">{candEmail(b.cand)}</Text>
+          </span>
+          <span className={pr.idAct}>
+            <Text role="compact" as="span" strong><St v={bkStageTone(b)} /></Text>
+            {evalStatus && <><span className="ink-helper">·</span><Text role="compact" as="span" strong><St v={evalStatus} /></Text></>}
+            {menu}
+          </span>
+        </div>
       </Section>
-      <Section>
-        <SectionHeader title="Recording" />
-        {!b.recExists ? <Text role="desc" as="p">The interview did not take place, so there is no recording.</Text>
-          : b.recDeleted ? <Text role="desc" as="p">The recording and its transcript were deleted here. The row remains as a record that the interview happened.</Text>
-          : <KV rows={[
-              ["Recording", <span key="r"><Status tone="green">Available</Status> · {b.recLen}</span>],
-              ["Transcript", <span key="t" className={s.two}><Status tone={tr}>{b.transcript}</Status>{failed && <Text role="caption" as="span">No transcript, so this interview was not evaluated by Tal.</Text>}</span>],
-              ["SCENES consent", <Status key="c" tone={consent === "Given" ? "green" : consent === "Withdrawn" ? "red" : "plain"}>{consent}</Status>],
-            ]} />}
+      <Section kind="block">
+        <Facts cols={4}>
+          <Fact icon="group" label="Talent agent" value={b.agent} />
+          <Fact icon="video" label="Type" value={bkType(b)} />
+          <Fact icon="calendar" label="Scheduled" value={bkWhen(b)} />
+          {st === "booked"
+            ? <Fact icon="wallet" label="Interview fee" value={money(share)} />
+            : <Fact icon="renew" label="Reschedule history" value={b.rescheduled || "None"} />}
+        </Facts>
       </Section>
-      <Section>
-        <SectionHeader title="Evaluation" />
-        {report}
-      </Section>
-      <Section>
-        <SectionHeader title="Payment" />
-        <KV rows={[["Total booking value", b.fee && !bkFirst(b) ? money(total) : "Free"], ["Candidate paid", money(bkPaid(b))], ["Funding source", bkFunding(b)], ["Payout state", <St key="p" v={bkEscrow(b.escrow)} />]]} />
-        {b.fee && !bkFirst(b)
-          ? <KV rows={[["Transaction", txn ? txn.ref : "No linked transaction"], ["Agent fee (paid in full)", money(share)], ["Commission", `${money(com)} · ${COMMISSION_PCT}%`]]} />
-          : <Text role="desc" as="p">Complimentary first interview — nothing to settle.</Text>}
-        <Text role="body" as="p" className="ink-helper">The transaction, agent share and commission are Finance data, shown here because a Super Admin holds Finance: View.</Text>
-      </Section>
+      {topic && (
+        <Section>
+          <SectionHeader title={`What ${b.cand.split(" ")[0]} wants to talk about`} />
+          <Text role="body" as="p" className={s.quote}><span>“</span>{topic}<span>”</span></Text>
+        </Section>
+      )}
+      {st !== "booked" && (
+        <Section>
+          <SectionHeader title="Recording" />
+          {!b.recExists ? <Text role="desc" as="p">The interview did not take place, so there is no recording.</Text>
+            : b.recDeleted ? <Text role="desc" as="p">The recording and its transcript were deleted here. The row remains as a record that the interview happened.</Text>
+            : <Table rows={[b]} rowKey={(x) => x.id} cols={[
+                { key: "r", label: "Recording", cell: () => <Status tone="green">Available</Status> },
+                { key: "l", label: "Length", cell: (x) => x.recLen || "—" },
+                { key: "t", label: "Transcript", cell: (x) => <Status tone={tr}>{x.transcript}</Status> },
+                { key: "c", label: "SCENES consent", cell: () => <Status tone={consent === "Given" ? "green" : consent === "Withdrawn" ? "red" : "plain"}>{consent}</Status> },
+                /* Recordings are downloaded, not watched here: the same black underlined Download
+                   link the candidate and talent agent detail pages carry (Maryam 22 Dec 2026). */
+                { key: "d", label: "Recording file", cell: (x) => <button type="button" className={s.txLink} aria-label={`Download the recording of ${x.cand}'s interview`}
+                    onClick={() => downloadRecording(x.cand)}><Icon name="download" />Download</button> },
+              ]} />}
+        </Section>
+      )}
+      {/* Payment keeps only what settles this interview (Maryam 22 Dec 2026). */}
+      {st !== "booked" && (
+        <Section>
+          <SectionHeader title="Payment" />
+          {/* Blocks, not a table (Maryam 22 Dec 2026). */}
+          {first
+            ? <Facts cols={3}>
+                <Fact icon="wallet" label="Paid by" value="TalentNext" />
+                <Fact icon="user" label="Agent fee" value={money(share)} />
+                <Fact icon="receipt" label="Payout state" value={<St v={bkEscrow(b.escrow)} />} />
+              </Facts>
+            : <Facts cols={4}>
+                <Fact icon="wallet" label="Candidate paid" value={money(priceFor(share))} />
+                <Fact icon="user" label="Agent fee" value={money(share)} />
+                <Fact icon="discount" label={`Commission (${COMMISSION_PCT}%)`} value={money(com)} />
+                <Fact icon="receipt" label="Payout state" value={<St v={bkEscrow(b.escrow)} />} />
+              </Facts>}
+        </Section>
+      )}
     </Page>
   );
 }
+const hashName = (n: string) => { let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
 type ReactNodeLike = React.ReactNode;
 
 /* ---------------- The recordings register ---------------- */
@@ -180,7 +218,7 @@ export function AdminRecordings() {
   const acts = (b: any): RowAction[] => {
     if (b.recDeleted) return [];
     return [
-      { icon: "play", label: "Play", onClick: () => router.push(`/admin/interviews/recordings/${b.id}/`) },
+      { icon: "download", label: "Download Recording", onClick: () => downloadRecording(b.cand) },
       ...(b.transcript === "Ready" ? [{ icon: "document" as const, label: "Transcript", onClick: () => router.push(`/admin/interviews/recordings/${b.id}/?tab=transcript`) }] : []),
       ...(scenesConsent(b) === "Given" ? [{ icon: "renew" as const, label: "Withdraw SCENES consent", onClick: () => setSheet({ k: "withdraw", id: b.id }) }] : []),
       { icon: "delete", label: "Delete recording", danger: true, onClick: () => setSheet({ k: "delete", id: b.id }) },

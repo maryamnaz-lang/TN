@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Icon } from "../Icon";
 import { Text } from "../primitives/Text";
 import s from "./reccard.module.css";
+import { toast } from "@/lib/store";
 
 /* <RecCard> — THE interview-recording card (Phase 1 .iv-rec), every portal (Maryam 17 Dec 2026).
    There is no captured frame yet, so the thumb is a black tile with a white video mark, and the
@@ -16,6 +17,11 @@ const sizeOf = (len: string) => {
   return `${((Number(m) + Number(sec) / 60) * 7.6).toFixed(1)} MiB`;
 };
 
+/* A recording is DOWNLOADED, never opened or played, on every portal (Maryam 22 Dec 2026). One
+   message for every download control; prototype, no file leaves the browser. */
+export const downloadRecording = (cand: string) =>
+  toast(`Interview with ${cand}.mp4: a download link will reach your notifications, valid 7 days.`, "ok", true);
+
 export function RecCard({ cand, len = "48:00", href }: { cand: string; len?: string; href?: string }) {
   const name = `Interview with ${cand}.mp4`;
   return (
@@ -27,7 +33,7 @@ export function RecCard({ cand, len = "48:00", href }: { cand: string; len?: str
           : <Text role="body" as="span">{name}</Text>}
         <Text role="desc" as="span">Size · {sizeOf(len)}</Text>
       </span>
-      <button type="button" className={s.dl} aria-label={`Download ${name}`}><Icon name="download" /></button>
+      <button type="button" className={s.dl} aria-label={`Download ${name}`} onClick={() => downloadRecording(cand)}><Icon name="download" /></button>
     </div>
   );
 }

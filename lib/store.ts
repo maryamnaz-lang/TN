@@ -1,5 +1,6 @@
 "use client";
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, useState as useStateR } from "react";
+import { usePathname } from "next/navigation";
 
 /* ============================================================
    THE PROTOTYPE STORE — the seed records are mutable module data (as in
@@ -44,3 +45,13 @@ export function dismissToast(id: number) {
 /* Reset password is the same on every portal: no inline form, one emailed link, this toast. */
 export const resetPasswordToast = (email: string) =>
   toast(`A password reset link has been sent to ${email}. Follow the link in the email to set a new password.`, "ok", true);
+
+/* A page's tab strip remembers its tab for the visit (Maryam 22 Dec 2026): open a row, come back
+   by the back arrow or the trail, and the list is on the tab you left, not "All". Keyed by the
+   page's path, so each list (and each record's own tabs) keeps its own. A reload resets it. */
+const TAB_MEMO = new Map<string, string>();
+export function usePageTab(def: string): [string, (v: string) => void] {
+  const path = usePathname() || "";
+  const [v, setV] = useStateR(() => TAB_MEMO.get(path) ?? def);
+  return [v, (n: string) => { TAB_MEMO.set(path, n); setV(n); }];
+}
