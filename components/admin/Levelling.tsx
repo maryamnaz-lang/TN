@@ -234,8 +234,9 @@ export function AdminApproval({ id }: { id: string }) {
         <>
           <Section kind="block">
             <Facts>
-              <Fact icon="starOutline" label="Candidate rating" value={Number(iv.rating).toFixed(1)} />
-              <Fact icon="send" label="Evaluation sent" value={iv.filed || iv.submitted || "—"} />
+              {/* Candidate (photo + name) in place of the rating; "Evaluation sent" reads "Talent agent evaluated at" (Maryam 22 Dec 2026). */}
+              <Fact icon="user" label="Candidate" value={<Face name={iv.cand} />} />
+              <Fact icon="send" label="Talent agent evaluated at" value={iv.filed || iv.submitted || "—"} />
               <Fact icon="flag" label="Source" value={type} />
               <Fact icon="video" label="Interview" value={isRe(iv.kind) ? "Re-interview" : "First interview"} />
             </Facts>
