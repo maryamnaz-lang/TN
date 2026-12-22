@@ -71,3 +71,10 @@
 
 /* The "Due" figure on an overdue report: the overdue words in the accent ink (17 Dec 2026). */
 .overdue { color: var(--accent-text); }
+
+/* The read-only past interview (Maryam 22 Dec 2026): the ladder is a picture of the pick, not buttons,
+   and each field is its label over the sent text. */
+.ladderRo span { flex: 1 1 0; min-width: 0; height: var(--ladder-h); display: grid; place-items: center; background: var(--rule); color: var(--text-secondary); font-size: var(--t-badge-size); line-height: var(--t-badge-size); letter-spacing: var(--t-rung-ls); font-weight: var(--t-w-semibold); }
+.ladderRo span.done { background: var(--accent); color: var(--on-accent); }
+.ladderRo span.on { background: var(--accent-tint); color: var(--text-primary); }
+.readField { display: flex; flex-direction: column; gap: var(--s03); }

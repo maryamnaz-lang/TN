@@ -157,6 +157,7 @@ export const EXTRA_ROUTES: { portal: PortalKey; slug: string[] }[] = [
   { portal: "candidate", slug: ["interviews", "report", "re"] },
   ...AGENT_IV_IDS.map((id) => ({ portal: "agent" as PortalKey, slug: ["interviews", id] })),
   ...AGENT_IV_IDS.map((id) => ({ portal: "agent" as PortalKey, slug: ["interviews", id, "transcript"] })),
+  ...AGENT_IV_IDS.map((id) => ({ portal: "agent" as PortalKey, slug: ["interviews", id, "view"] })),
   { portal: "admin", slug: ["users", "import"] },
   ...["platform"].map((k) => ({ portal: "admin" as PortalKey, slug: ["settings", k] })),
   ...["general", "security"].map((k) => ({ portal: "admin" as PortalKey, slug: ["my-profile", k] })),

@@ -1,7 +1,7 @@
 "use client";
 import { isValidElement, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import s from "./table.module.css";
 import { Icon } from "../Icon";
 import { Dropdown } from "./Dropdown";
@@ -47,8 +47,8 @@ function cmp(a: string | number, b: string | number) {
 }
 export type RowAction = { icon: IconName; label: string; onClick: () => void; danger?: boolean };
 
-/* <Table> — one page at a time (5 rows by default, 10 on the Super Admin portal —
-   Maryam 3 Nov 2026; 5/10/25/50). A row with
+/* <Table> — one page at a time, 10 rows by default on every portal (Maryam 3 Nov 2026 for the
+   Super Admin, extended to all portals 22 Dec 2026; 5/10/25/50). A row with
    `href` opens it; `actions` adds the one kebab per row. */
 export function Table<R>({
   cols, rows, rowKey, href, actions, pageSize, selected, onSelect, loading,
@@ -63,8 +63,7 @@ export function Table<R>({
   loading?: boolean;
 }) {
   const router = useRouter();
-  const admin = usePathname()?.startsWith("/admin") ?? false;
-  const [size, setSize] = useState(pageSize ?? (admin ? 10 : 5));
+  const [size, setSize] = useState(pageSize ?? 10);
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<{ key: string; dir: 1 | -1 } | null>(null);
   const sortCol = sort && cols.find((c) => c.key === sort.key);

@@ -50,6 +50,9 @@ export type Iv = {
   talParts?: [string, string, string];
   seedWhy?: string; seedStrength?: string; seedGrowth?: string;
   signed?: string; money?: string; follow?: number; depth?: number;
+  /* The evaluation the agent SENT, read back on a past interview's view page (Maryam 22 Dec 2026).
+     AUTHORED PLACEHOLDER (§74) on the two completed rows. `level` is a rung code, `letters` TALENT keys. */
+  sent?: { level: string; letters: string[]; why: string; strength: string; growth: string; notes?: string };
   /* Days past the 24-hour report deadline (Maryam 17 Dec 2026). AUTHORED PLACEHOLDER on two rows. */
   overdue?: number;
 };
@@ -96,8 +99,16 @@ export const IVS: Iv[] = [
     seedStrength: "Builds a deliberate routine early rather than winging it, and follows through on what it surfaces.",
     seedGrowth: "The harder conversations a one-to-one eventually raises: naming an issue with someone she has only just started managing." },
 
-  { id: "tom", n: "Tom Whelan", st: "done", day: "Monday 17 August", time: "6:30 PM", kind: "First interview", level: "Builder – B1", signed: "17 August", money: "Paid 20 August", follow: 4.6, depth: 4.8 },
-  { id: "nina", n: "Nina Haddad", st: "done", day: "Friday 14 August", time: "4:00 PM", kind: "First interview", level: "Explorer – E4", signed: "15 August", money: "Paid 19 August", follow: 4.3, depth: 4.7 },
+  { id: "tom", n: "Tom Whelan", st: "done", day: "Monday 17 August", time: "6:30 PM", kind: "First interview", level: "Builder – B1", signed: "17 August", money: "Paid 20 August", follow: 4.6, depth: 4.8,
+    talLevel: "Builder – B1", talType: "Entrepreneur",
+    talEval: "<p>Tal suggests <b>Builder – B1</b>. The transcript presents Tom as someone who <b>builds the process before the team needs it</b>: he describes setting up a weekly planning rhythm for a team of six and owning a budget line end to end.</p>",
+    talParts: ["He owns outcomes beyond his own role: a planning rhythm he introduced, a budget line he defends, and a hire he made and onboarded himself.", "His examples stay inside one team. There is not yet evidence of leading through other leaders or aligning peers who do not report to him.", "Ask him about a decision he had to win across teams and what he gave up to get it."],
+    sent: { level: "B1", letters: ["e", "l"], why: "B1 reflects Tom’s ownership of a full planning rhythm and a budget line, with a hire he made and onboarded. B2 is not yet supported because his examples stay within one team.", strength: "Builds structure early. Introduced a weekly planning rhythm and owns a budget line end to end.", growth: "Aligning peers and other teams who do not report to him.", notes: "Strong candidate. Responds well to direct questions and gives specific numbers." } },
+  { id: "nina", n: "Nina Haddad", st: "done", day: "Friday 14 August", time: "4:00 PM", kind: "First interview", level: "Explorer – E4", signed: "15 August", money: "Paid 19 August", follow: 4.3, depth: 4.7,
+    talLevel: "Explorer – E4", talType: "Team Player",
+    talEval: "<p>Tal suggests <b>Explorer – E4</b>. The transcript presents Nina as a <b>steady first-time lead</b>: she runs her team’s standups, gives feedback in the moment, and raised a staffing gap with her manager before it became urgent.</p>",
+    talParts: ["Consistent day-to-day leadership: regular one-to-ones, feedback given in the moment, and a staffing gap raised early with a proposed fix.", "Her planning horizon is the next sprint. There is not yet evidence of setting direction for a quarter or owning a budget.", "Ask her what she would change about her team’s goals for the next quarter and why."],
+    sent: { level: "E4", letters: ["t2"], why: "E4 reflects Nina’s consistent day-to-day leadership and her early escalation of a staffing gap with a proposed fix. E5 is not yet supported because her planning stays within the next sprint.", strength: "Gives feedback in the moment and raises problems early, with a proposed fix.", growth: "Setting direction beyond the next sprint and owning a budget." } },
 ];
 export const ivById = (id: string) => IVS.find((x) => x.id === id);
 export const ivByName = (n: string) => IVS.find((x) => x.n === n);

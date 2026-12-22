@@ -20,7 +20,7 @@ import { AdminCatalogue, AdminCourse } from "@/components/admin/Catalogue";
 import { AdminDiscounts, AdminDiscount } from "@/components/admin/Finance";
 import { AdminOnboarding, AdminSettings, AdminProfile, AdminGeneral } from "@/components/admin/System";
 import { AdminLevellingLog, AdminLevelChange, AdminApprovals, AdminApproval } from "@/components/admin/Levelling";
-import { AgentInterviews, AgentInterview, AgentTranscript } from "@/components/agent/Interviews";
+import { AgentInterviews, AgentInterview, AgentTranscript, AgentPastInterview } from "@/components/agent/Interviews";
 
 export const dynamicParams = false;
 
@@ -57,6 +57,7 @@ export default async function Route({ params }: { params: Promise<{ portal: stri
   if (p === "agent" && slug[0] === "profile") return <AgentProfile />;
   if (p === "agent" && slug[0] === "interviews") {
     if (slug[2] === "transcript") return <AgentTranscript id={slug[1]} />;
+    if (slug[2] === "view") return <AgentPastInterview id={slug[1]} />;
     if (slug[1]) return <AgentInterview id={slug[1]} />;
     return <AgentInterviews />;
   }

@@ -9,7 +9,7 @@ import { DarkCard } from "../ui/DarkCard";
 import { When } from "../ui/CallRow";
 import { Tabs } from "../ui/Tabs";
 import { PersonRow, PersonList } from "../ui/PersonRow";
-import { Table } from "../ui/Table";
+import { Table, PersonCell } from "../ui/Table";
 import { Badge } from "../ui/Badge";
 import { RecCard } from "../ui/RecCard";
 import { KV } from "../ui/KV";
@@ -94,16 +94,17 @@ export function AgentInterviews() {
 }
 
 function PastTable({ rows }: { rows: Iv[] }) {
+  const router = useRouter();
   return (
     <Section kind="block">
       <SectionHeader title="Past interviews" />
-      {/* Read-only: a past interview opens no detail page (Maryam 16 Oct 2026). */}
-      <Table rows={rows} rowKey={(x) => x.id} cols={[
-        { key: "n", label: "Candidate", cell: (x) => x.n },
+      {/* Each row's menu opens the read-only past interview (Maryam 22 Dec 2026); the candidate cell is
+          the photo + name + email, like every admin listing. No Follow-up or Depth columns. */}
+      <Table rows={rows} rowKey={(x) => x.id} href={(x) => `${BASE}/${x.id}/view/`}
+        actions={(x) => [{ icon: "view", label: "View", onClick: () => router.push(`${BASE}/${x.id}/view/`) }]} cols={[
+        { key: "n", label: "Candidate", cell: (x) => <PersonCell name={x.n} img={PHOTO[x.id]} sub={ivEmail(x)} /> },
         { key: "d", label: "Interviewed", cell: (x) => dayDate(x.day) },
         { key: "l", label: "Level", cell: (x) => (x.st === "report" ? "Evaluation pending" : x.level) },
-        { key: "f", label: "Follow-up", cell: (x) => (x.follow ?? "—") },
-        { key: "p", label: "Depth", cell: (x) => (x.depth ?? "—") },
       ]} />
     </Section>
   );
@@ -118,7 +119,7 @@ export function AgentInterview({ id }: { id: string }) {
   if (!x) return null;
   if (x.st === "next") return <Upcoming x={x} />;
   if (x.st === "report") return <Recommend x={x} />;
-  return <Done x={x} />;
+  return <PastView x={x} />;
 }
 
 const overdueText = (n: number) => `Report ${n} day${n === 1 ? "" : "s"} overdue`;
@@ -212,23 +213,7 @@ function Recommend({ x }: { x: Iv }) {
         <SectionHeader title="Interview recording" />
         <RecCard cand={x.n} />
       </Section>
-      <Section>
-        <SectionHeader title="Tal’s evaluation" />
-        <div className={s.talEval}>
-          <Rich html={x.talEval ?? ""} />
-          {x.talType && <Text role="desc" as="p">Tal identifies the candidate as <b>{x.talType}</b>.</Text>}
-          {x.talParts && (
-            <div className={s.talParts}>
-              {[`What earns ${(x.talLevel ?? "").split(" ")[0]}`, "What holds it below the next level", "Ask in the room"].map((h, i) => (
-                <div key={h} className={s.talPart}>
-                  <Text role="h4" as="h3">{h}</Text>
-                  <Text role="desc" as="p">{x.talParts![i]}</Text>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </Section>
+      <TalEvalSection x={x} />
       <Section>
         <SectionHeader title="Your evaluation" />
         <div className={s.evalForm}>
@@ -284,6 +269,103 @@ function Recommend({ x }: { x: Iv }) {
           desc="Your evaluation is saved and visible only to you. The interview stays in Pending Evaluations until you send it."
           onCancel={() => setConfirm(null)} onOk={() => setConfirm(null)} />
       )}
+    </Page>
+  );
+}
+
+/* Tal's evaluation: one section, shared by the evaluation form and the past view. */
+function TalEvalSection({ x }: { x: Iv }) {
+  return (
+    <Section>
+        <SectionHeader title="Tal’s evaluation" />
+        <div className={s.talEval}>
+          <Rich html={x.talEval ?? ""} />
+          {x.talType && <Text role="desc" as="p">Tal identifies the candidate as <b>{x.talType}</b>.</Text>}
+          {x.talParts && (
+            <div className={s.talParts}>
+              {[`What earns ${(x.talLevel ?? "").split(" ")[0]}`, "What holds it below the next level", "Ask in the room"].map((h, i) => (
+                <div key={h} className={s.talPart}>
+                  <Text role="h4" as="h3">{h}</Text>
+                  <Text role="desc" as="p">{x.talParts![i]}</Text>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+    </Section>
+  );
+}
+
+/* ============================================================
+   A PAST INTERVIEW, READ-ONLY (Maryam 22 Dec 2026): the pending evaluation page's
+   sections and fields, every field showing what was sent rather than an input.
+   ============================================================ */
+export function AgentPastInterview({ id }: { id: string }) {
+  const x = ivById(id);
+  if (!x || x.st === "next") return null;
+  return <PastView x={x} />;
+}
+
+const ReadField = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <div className={s.readField}>
+    <Text role="label" as="span" strong ink="primary">{label}</Text>
+    <Text role="body" as="p" ink="secondary">{children}</Text>
+  </div>
+);
+
+function PastView({ x }: { x: Iv }) {
+  const f = first(x.n);
+  const e = x.sent;
+  const pick = e?.level ?? "";
+  const at = LVL_CODES.indexOf(pick);
+  return (
+    <Page>
+      <PageHeader back={`${BASE}/?tab=done`} title={x.n} />
+      <Section kind="block" noline>
+        <SectionHeader title="The interview" />
+        <Stats>
+          <Stat icon="calendar" label="Held" desc={`${dayDate(x.day)} · ${x.time}`} />
+          <Stat icon="time" label="Total duration" desc="48 min" />
+          <Stat icon="document" label="Transcript" desc={<Link className={s.statLink} href={`${BASE}/${x.id}/transcript/`}>Ready<Icon name="arrowRight" /></Link>} />
+          {x.st === "done"
+            ? <Stat icon="stairs" label="Final level" desc={x.level} />
+            : <Stat icon="time" label="Evaluation" desc="Not sent yet" />}
+        </Stats>
+      </Section>
+      <Section>
+        <SectionHeader title="Interview recording" />
+        <RecCard cand={x.n} />
+      </Section>
+      <TalEvalSection x={x} />
+      <Section kind="block" noline>
+        <SectionHeader title="Your evaluation" desc={e && x.signed ? `Sent ${dayDate(`On ${x.signed}`)}` : undefined} />
+        {e ? (
+          <div className={s.evalForm}>
+            <div>
+              <Text role="label" as="span" strong ink="primary" className={s.lbl}>Your suggested level</Text>
+              <div className={`${s.ladder} ${s.ladderRo}`} aria-label={`Your suggested level: ${lvlName(pick)}`}>
+                {LVL_CODES.map((c, i) => <span key={c} className={i < at ? s.done : c === pick ? s.on : ""}><b>{c}</b></span>)}
+              </div>
+              <div className={s.ladderLab}><span>Explorer</span><span>Builder</span><span>Trailblazer</span></div>
+            </div>
+            <div>
+              <Text role="label" as="span" strong ink="primary" className={s.lbl}>TALENT letters</Text>
+              <div className={s.ltrs}>
+                {TALENT.filter((t) => e.letters.includes(t.k)).map((t) => (
+                  <span key={t.k} className={`${s.ltr} ${s.on}`}><span className={s.ltrC}>{t.c}</span><span>— {t.n}</span></span>
+                ))}
+              </div>
+            </div>
+            <ReadField label="Why this level?">{e.why}</ReadField>
+            <ReadField label="Strengths">{e.strength}</ReadField>
+            <ReadField label="Growth areas">{e.growth}</ReadField>
+            <ReadField label={`Additional notes about ${f}`}>{e.notes || "None added."}</ReadField>
+          </div>
+        ) : (
+          <EmptyResult icon="document" title="Evaluation not sent yet" desc={`Send your evaluation of ${f} from Pending evaluations.`}
+            action={<Button kind="primary" href={`${BASE}/${x.id}/`}>Evaluate Now</Button>} />
+        )}
+      </Section>
     </Page>
   );
 }
