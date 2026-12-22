@@ -10,6 +10,7 @@ import { Field, Input, TextArea, Form, FormRow, FormGrid } from "../ui/Field";
 import { ToggleRow } from "../ui/Toggle";
 import { Icon } from "../Icon";
 import { MultiDropdown } from "../ui/Dropdown";
+import { PhotoSheet } from "../candidate/Profile";
 import { CalendarConnect } from "./Slots";
 import { WorkWeekSection } from "./WorkWeek";
 import { AGENT as A, PUB, SPECIALISMS, SPECIALITY_OPTS, INDUSTRIES, INTENTS, AGENT_NOTIF_TOGGLES, FEE_SPAN, typeNames, AGENT_WORK, type WorkWeek } from "@/data/agent";
@@ -33,14 +34,15 @@ export function AgentProfile() {
   const [ind, setInd] = useState(PUB.industries);
   const [int, setInt] = useState(PUB.intents);
   const [specs, setSpecs] = useState(SPECIALISMS);
+  const [photo, setPhoto] = useState(A.img);
   /* Held here so it survives a tab switch (Maryam 20 Nov 2026). */
   const [week, setWeek] = useState<WorkWeek>(AGENT_WORK);
   return (
     <Page>
       <PageHeader title="Profile" desc="Your details, the public profile candidates see, and privacy." />
       <Section kind="tabs"><Tabs value={tab} onChange={setTab} items={TABS} /></Section>
-      {tab === "me" && <Mine ind={ind} setInd={setInd} int={int} setInt={setInt} specs={specs} setSpecs={setSpecs} week={week} setWeek={setWeek} />}
-      {tab === "public" && <Public ind={ind} int={int} specs={specs} />}
+      {tab === "me" && <Mine photo={photo} setPhoto={setPhoto} ind={ind} setInd={setInd} int={int} setInt={setInt} specs={specs} setSpecs={setSpecs} week={week} setWeek={setWeek} />}
+      {tab === "public" && <Public photo={photo} ind={ind} int={int} specs={specs} />}
       {tab === "priv" && <Privacy />}
     </Page>
   );
@@ -52,13 +54,16 @@ const Chips = ({ items }: { items: string[] }) => (
 
 /* `meta2` is an optional second line under the meta, the agent's time zone under their
    email (Maryam 10 Nov 2026). */
-function Id({ meta, meta2, dot, act, name = A.name }: { meta: ReactNode; meta2?: ReactNode; dot?: boolean; act?: ReactNode; name?: string }) {
+/* The head is the candidate profile's own: the same photo size (no `.fit`, Maryam 22 Dec 2026),
+   and while Edit Details is open the photo carries the pencil that opens the candidate's photo
+   picker (`onPhoto`). */
+function Id({ meta, meta2, dot, act, name = A.name, photo = A.img, onPhoto }: { meta: ReactNode; meta2?: ReactNode; dot?: boolean; act?: ReactNode; name?: string; photo?: string; onPhoto?: () => void }) {
   return (
-    /* `.fit`: the photo is as tall as the name + email beside it, on both tabs (Maryam 17 Dec 2026). */
-    <div className={`${p.idhead} ${p.fit}`}>
+    <div className={p.idhead}>
       <span className={p.photo}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={A.img} alt="" />
+        <img src={photo} alt="" />
+        {onPhoto && <button className={p.pencil} aria-label="Change photo" onClick={onPhoto}><Icon name="edit" /></button>}
         {dot && <i className={s.avOn} aria-label="Active" />}
       </span>
       <span className={p.idB}>
@@ -71,10 +76,12 @@ function Id({ meta, meta2, dot, act, name = A.name }: { meta: ReactNode; meta2?:
   );
 }
 
-function Mine({ ind, setInd, int, setInt, specs, setSpecs, week, setWeek }: {
+function Mine({ photo, setPhoto, ind, setInd, int, setInt, specs, setSpecs, week, setWeek }: {
   ind: string[]; setInd: (v: string[]) => void; int: string[]; setInt: (v: string[]) => void;
   specs: string[]; setSpecs: (v: string[]) => void; week: WorkWeek; setWeek: (w: WorkWeek) => void;
+  photo: string; setPhoto: (p: string) => void;
 }) {
+  const [photoOpen, setPhotoOpen] = useState(false);
   const [edit, setEditRaw] = useState<null | "details" | "about" | "specs" | "ind" | "int">(null);
   /* What the open section held when it opened: Save stays disabled until it differs, and Discard
      puts it back (Maryam 17 Dec 2026). */
@@ -105,7 +112,7 @@ function Mine({ ind, setInd, int, setInt, specs, setSpecs, week, setWeek }: {
   return (
     <>
       <Section kind="block">
-        <Id meta={A.email} name={`${name.first} ${name.last}`.trim()} dot act={edit === "details" ? acts(saveDetails, draft.first !== name.first || draft.last !== name.last) : <Button kind="secondary" size="sm" icon="edit" onClick={() => { setDraft(name); setEdit("details"); }}>Edit Details</Button>} />
+        <Id photo={photo} onPhoto={edit === "details" ? () => setPhotoOpen(true) : undefined} meta={A.email} name={`${name.first} ${name.last}`.trim()} dot act={edit === "details" ? acts(saveDetails, draft.first !== name.first || draft.last !== name.last) : <Button kind="secondary" size="sm" icon="edit" onClick={() => { setDraft(name); setEdit("details"); }}>Edit Details</Button>} />
       </Section>
       {edit === "details" ? (
         <Section kind="block">
@@ -165,6 +172,7 @@ function Mine({ ind, setInd, int, setInt, specs, setSpecs, week, setWeek }: {
         <SectionHeader title="Visibility" />
         <ToggleRow title="Listed in the marketplace" desc="Candidates on your track can find and book you" disabled={!!tip} tip={tip} />
       </Section>
+      {photoOpen && <PhotoSheet current={photo} onClose={() => setPhotoOpen(false)} onSave={(x) => { setPhoto(x); setPhotoOpen(false); }} />}
     </>
   );
 }
@@ -184,12 +192,12 @@ function Pick({ opts, sel, onChange }: { opts: string[]; sel: string[]; onChange
   );
 }
 
-function Public({ ind, int, specs }: { ind: string[]; int: string[]; specs: string[] }) {
+function Public({ photo, ind, int, specs }: { photo: string; ind: string[]; int: string[]; specs: string[] }) {
   return (
     <>
       <Section kind="block" noline>
         {/* The email under the name, not the assess range (Maryam 17 Dec 2026). */}
-        <Id meta={A.email} />
+        <Id photo={photo} meta={A.email} />
       </Section>
       <Section kind="block" bare>
         <Stats>

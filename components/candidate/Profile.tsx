@@ -494,7 +494,7 @@ function Skills({ editing, list, setList, acts, pen }: {
 
 /* The photo picker: upload or delete a profile image. No Avatar tab (Maryam 22 Dec 2026):
    a candidate's photo is a real image only. AVATARS stays in data/profile.ts, unused. */
-function PhotoSheet({ current, onClose, onSave }: { current: string; onClose: () => void; onSave: (p: string) => void }) {
+export function PhotoSheet({ current, onClose, onSave }: { current: string; onClose: () => void; onSave: (p: string) => void }) {
   const [img, setImg] = useState<string | null>(current);
   const file = useRef<HTMLInputElement>(null);
   return (
