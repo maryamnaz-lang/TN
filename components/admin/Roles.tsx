@@ -26,7 +26,11 @@ const ROWS: [string, string, string[]][] = RAW.PERM_ROWS;
 const PERMSET: Record<string, string[]> = RAW.PERMSET;
 const TOTAL = ROWS.reduce((n, r) => n + r[2].length, 0);
 const internal = () => ROLES.filter((r) => r.kind === "internal");
-const holders = (k: string) => USERS.filter((u) => u.internal && u.roles.includes(k) && u.status !== "deleted").length;
+/* Candidate and Talent agent are DEFAULT roles too (Maryam 22 Dec 2026): listed beside Super Admin
+   with the Default badge, no edit or delete. They hold no admin-module permissions, so they are not
+   in the Permissions accordion. Their accounts are every user holding the role. */
+const DEFAULTS = ["admin", "candidate", "agent"];
+const holders = (k: string) => USERS.filter((u) => (DEFAULTS.includes(k) && k !== "admin" ? true : u.internal) && u.roles.includes(k) && u.status !== "deleted").length;
 
 export function AdminRoles() {
   useStore();
@@ -41,6 +45,7 @@ export function AdminRoles() {
   const dirty = !!edit && !sameSet(draft, PERMSET[edit] ?? []);
   const flip = (k: string) => setOpen((o) => (o.includes(k) ? o.filter((x) => x !== k) : [...o, k]));
   const roles = [...internal()].sort((a, b) => (a.k === "admin" ? -1 : b.k === "admin" ? 1 : 0));
+  const listed = [roles[0], ...["candidate", "agent"].map((k) => ROLE_BY_K[k]).filter(Boolean), ...roles.slice(1)];
 
   return (
     <Page>
@@ -48,11 +53,11 @@ export function AdminRoles() {
       <Section kind="block">
         <SectionHeader title="Roles" desc="Every role and what it grants. Super Admin ships with the platform; custom roles are yours to shape."
           actions={<Button kind="primary" size="sm" icon="add" onClick={() => setSheet({ k: "new" })}>New role</Button>} />
-        <Table rows={roles} rowKey={(r) => r.k} cols={[
-          { key: "r", label: "Role", cell: (r) => <span className={s.role}>{r.name}{r.k === "admin" && <Text role="label" as="span" strong className={s.default}>Default</Text>}</span> },
+        <Table rows={listed} rowKey={(r) => r.k} cols={[
+          { key: "r", label: "Role", cell: (r) => <span className={s.role}>{r.name}{DEFAULTS.includes(r.k) && <Text role="label" as="span" strong className={s.default}>Default</Text>}</span> },
           { key: "d", label: "Description", cell: (r) => <span className={s.desc}>{r.desc}</span> },
           { key: "n", label: "Accounts", cell: (r) => r.k === "admin" ? String(holders(r.k)) : <Link className={s.acct} href={`/admin/users/all/?role=${r.k}`}>{holders(r.k)}</Link> },
-          { key: "a", label: "Actions", cell: (r) => r.k === "admin" ? null : (
+          { key: "a", label: "Actions", cell: (r) => DEFAULTS.includes(r.k) ? null : (
             <RowMenu items={[{ icon: "edit", label: "Edit", onClick: () => setSheet({ k: "edit", id: r.k }) }, { icon: "delete", label: "Delete", danger: true, onClick: () => setDel(r.k) }]} />
           ) },
         ]} pageSize={10} />
@@ -84,7 +89,7 @@ export function AdminRoles() {
                   </span>
                   <button type="button" className={`${s.chev} ${isOpen ? s.flip : ""}`} aria-label={isOpen ? "Collapse" : "Expand"} onClick={toggle}><Icon name="chevDown" /></button>
                 </div>
-                {isOpen && <Grid sa={sa} set={set} editing={edit === r.k} onToggle={(key) => setDraft((d) => (d.includes(key) ? d.filter((x) => x !== key) : [...d, key]))} />}
+                {isOpen && <Grid sa={sa} set={set} editing={edit === r.k} onToggle={(key) => setDraft((d) => (d.includes(key) ? d.filter((x) => x !== key) : [...d, key]))} onColumn={(keys, on) => setDraft((d) => on ? [...new Set([...d, ...keys])] : d.filter((x) => !keys.includes(x)))} />}
               </div>
             );
           })}
@@ -112,12 +117,32 @@ const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((
 
 /* The one grid: rows down, View / Create / Edit / Delete across. A dash where
    a module has no such action; the Super Admin row is all ticks. */
-function Grid({ sa, set, editing, onToggle }: { sa: boolean; set: string[]; editing?: boolean; onToggle?: (k: string) => void }) {
+/* While editing, a "Select all" row sits under the header (Maryam 22 Dec 2026): one box per column
+   that ticks or clears every grantable permission in it. It reads ticked when all of them are on. */
+function Grid({ sa, set, editing, onToggle, onColumn }: { sa: boolean; set: string[]; editing?: boolean; onToggle?: (k: string) => void; onColumn?: (keys: string[], on: boolean) => void }) {
+  const colKeys = (a: string) => ROWS.filter((r) => r[2].includes(a)).map(([k]) => `${k}:${a}`);
   return (
     <div className={s.wrap}>
       <table className={s.grid}>
         <thead><tr><th className="t-compact w-strong">Module / permission</th>{ACTS.map((a) => <th key={a} className="t-compact w-strong">{a[0].toUpperCase() + a.slice(1)}</th>)}</tr></thead>
         <tbody>
+          {editing && onColumn && (
+            <tr className={s.allRow}>
+              <td className="t-compact w-strong">Select all</td>
+              {ACTS.map((a) => {
+                const keys = colKeys(a), all = keys.length > 0 && keys.every((x) => set.includes(x));
+                return (
+                  <td key={a}>
+                    {keys.length ? (
+                      <button type="button" className={`${s.tog} ${all ? s.on : ""}`} aria-pressed={all} aria-label={`Select all ${a}`} onClick={() => onColumn(keys, !all)}>
+                        <Icon name={all ? "checkFilled" : "checkOutline"} />
+                      </button>
+                    ) : <span className={s.no}>—</span>}
+                  </td>
+                );
+              })}
+            </tr>
+          )}
           {ROWS.map(([k, label, acts]) => (
             <tr key={k}>
               <td className="t-compact">{label}</td>
@@ -165,7 +190,7 @@ function RoleSheet({ sheet, close }: { sheet: { k: "new" } | { k: "edit"; id: st
         {!cur && (
           <div>
             <Text role="label" as="span" strong ink="primary" className={s.lbl}>Permissions</Text>
-            <Grid sa={false} set={perms} editing onToggle={(k) => setPerms((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]))} />
+            <Grid sa={false} set={perms} editing onToggle={(k) => setPerms((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]))} onColumn={(keys, on) => setPerms((d) => on ? [...new Set([...d, ...keys])] : d.filter((x) => !keys.includes(x)))} />
           </div>
         )}
       </Stack>
