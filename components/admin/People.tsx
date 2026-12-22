@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Chips, Chip } from "../ui/Chip";
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { Page, PageHeader, Section, SectionHeader, Text } from "../primitives";
 import { Facts, Fact, Stats, Stat } from "../ui/Figures";
 import { Table, PersonCell, Status, RowMenu } from "../ui/Table";
@@ -401,10 +401,10 @@ export function UpcomingBody({ b }: { b: any }) {
 
 /* The compact recording card now lives in ui/RecCard (17 Dec 2026), shared with the agent portal. */
 export { RecCard };
-export function RecSection({ cand, agent, len = "48:00", title = "Interview recording", desc }: { cand: string; agent: string; len?: string; title?: string; desc?: string }) {
+export function RecSection({ cand, agent, len = "48:00", title = "Interview recording", desc, action }: { cand: string; agent: string; len?: string; title?: string; desc?: string; action?: ReactNode }) {
   return (
     <Section>
-      <SectionHeader title={title} desc={desc ?? `The recorded ${parseInt(len)} minutes interview of ${cand} with ${agent}.`} />
+      <SectionHeader title={title} desc={desc ?? `The recorded ${parseInt(len)} minutes interview of ${cand} with ${agent}.`} actions={action} />
       <RecCard cand={cand} len={len} />
     </Section>
   );

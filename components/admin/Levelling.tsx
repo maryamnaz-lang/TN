@@ -7,18 +7,18 @@ import { useRouter } from "next/navigation";
 import { Page, PageHeader, Section, SectionHeader, Stack, Text } from "../primitives";
 import { Table, PersonCell, RowMenu, type RowAction } from "../ui/Table";
 import { Facts, Fact } from "../ui/Figures";
-import { Tabs } from "../ui/Tabs";
 import { KV } from "../ui/KV";
 import { Button } from "../ui/Button";
 import { Dropdown } from "../ui/Dropdown";
 import { Search, Toolbar, Field, TextArea } from "../ui/Field";
 import { DateRangeFilter } from "../ui/DateFilter";
 import { Sheet } from "../ui/Sheet";
+import { Slider } from "../ui/Slider";
 import { Confirm } from "../ui/Confirm";
 import { Icon } from "../Icon";
 import { TalOrb } from "../ui/TalOrb";
 import { RecSection, TalEval, AgentEval, Transcript } from "./People";
-import { commit, toast, useStore, usePageTab } from "@/lib/store";
+import { commit, toast, useStore } from "@/lib/store";
 import {
   RAW, PAST_IVS, LEVEL_LOG, CANDS, BOOKINGS, LVL_CODES, AGENTS, face, emailOf, candEmail, candByName, isRe, USER_BY_ID,
 } from "@/data/admin";
@@ -216,7 +216,7 @@ function decide(iv: any, decision: string, level: string, letters: string[], dec
 export function AdminApproval({ id }: { id: string }) {
   useStore();
   const iv = PAST_IVS.find((x) => x.id === id);
-  const [tab, setTab] = usePageTab("evaluation");
+  const [tx, setTx] = useState(false);
   const [ask, setAsk] = useState<null | "agent" | "tal">(null);
   const [ovr, setOvr] = useState(false);
   if (!iv) return null;
@@ -225,12 +225,9 @@ export function AdminApproval({ id }: { id: string }) {
   return (
     <Page>
       <PageHeader back="/admin/levelling/approvals/" title="Level approval" desc={`${iv.cand} · ${iv.agent} · ${iv.when}`} />
-      <Section kind="tabs"><Tabs value={tab} onChange={setTab} items={[{ key: "evaluation", label: "Evaluation" }, { key: "transcript", label: "Transcript" }]} /></Section>
-      {tab === "transcript" ? (
-        iv.transcript === "Failed"
-          ? <Section><Text role="desc" as="p">No transcript exists for this interview. Settle the level on the agent’s evaluation in the Evaluation tab.</Text></Section>
-          : <Transcript cand={iv.cand} />
-      ) : (
+      {/* ONE view, no Evaluation / Transcript tabs (Maryam 22 Dec 2026): the transcript opens from
+          "View Transcript" in the Interview assets section, in the right slider. */}
+      {(
         <>
           <Section kind="block">
             <Facts>
@@ -241,7 +238,11 @@ export function AdminApproval({ id }: { id: string }) {
               <Fact icon="video" label="Interview" value={isRe(iv.kind) ? "Re-interview" : "First interview"} />
             </Facts>
           </Section>
-          <RecSection cand={iv.cand} agent={iv.agent} />
+          <RecSection cand={iv.cand} agent={iv.agent} title="Interview assets"
+            desc={iv.transcript === "Failed"
+              ? `The recorded 48 minutes interview of ${iv.cand} with ${iv.agent}. No transcript exists for this interview.`
+              : `The recorded 48 minutes interview of ${iv.cand} with ${iv.agent}, and its transcript.`}
+            action={iv.transcript === "Failed" ? undefined : <Button kind="secondary" icon="captions" onClick={() => setTx(true)}>View Transcript</Button>} />
           <TalEval x={iv} kv />
           <AgentEval x={iv} />
           <Section kind="block" noline>
@@ -262,6 +263,7 @@ export function AdminApproval({ id }: { id: string }) {
       {ask === "tal" && <Confirm icon="check" title={`Approve Tal’s ${iv.talLevel} for ${iv.cand}?`} ok="Approve"
         desc={`This settles the result on Tal’s proposal. ${iv.cand}’s level and letters are set to ${levelLetters(iv.talLevel, iv.talLetters)}. The candidate and the agent are notified.`}
         onCancel={() => setAsk(null)} onOk={() => { decide(iv, "approved", iv.talLevel, [...iv.talLetters], "Tal proposal"); setAsk(null); }} />}
+      {tx && <Slider open title={`Transcript — ${iv.cand} with ${iv.agent}`} onClose={() => setTx(false)}><Transcript cand={iv.cand} /></Slider>}
       {ovr && <OverrideSheet title={`Reviewer override for ${iv.cand}`} ok="Set Level"
         ctx={[["Agent’s proposal", levelLetters(iv.agentLevel, iv.agentLetters)], ["Tal’s proposal", iv.talLevel ? levelLetters(iv.talLevel, iv.talLetters) : "—"]]}
         level={iv.agentLevel} letters={iv.agentLetters} close={() => setOvr(false)}
