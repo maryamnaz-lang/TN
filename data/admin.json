@@ -5119,7 +5119,7 @@
   "booked": "Booked",
   "held": "Held",
   "await": "Awaiting approval",
-  "reported": "Recommended",
+  "reported": "Evaluated",
   "nothld": "Not held",
   "awaitcand": "Awaiting candidate",
   "resolved": "Resolved"

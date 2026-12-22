@@ -105,7 +105,7 @@ export const PORTALS: Record<PortalKey, Portal> = {
       { key: "catalogue", title: "Course catalogue", icon: "book" },
       { key: "interviews", title: "Interviews", icon: "video", subs: [
         { key: "all", title: "All interviews" },
-        { key: "recordings", title: "Recording, scenes & transcripts" },
+        { key: "recordings", title: "Recordings & transcripts" },
       ] },
       { key: "levelling", title: "Levelling", icon: "growth", subs: [
         { key: "log", title: "Levelling log" },
