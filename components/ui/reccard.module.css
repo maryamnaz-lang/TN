@@ -11,3 +11,5 @@
 .dl { width: var(--s08); height: var(--s08); display: grid; place-items: center; flex: none; color: var(--text-primary); }
 .dl:hover { color: var(--accent-text); }
 .dl svg { width: var(--icon-rail); height: var(--icon-rail); }
+.tx { flex: none; border: 0; background: transparent; padding: 0; color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; margin-right: var(--s03); }
+.tx:hover { color: var(--accent-text); }

@@ -401,11 +401,11 @@ export function UpcomingBody({ b }: { b: any }) {
 
 /* The compact recording card now lives in ui/RecCard (17 Dec 2026), shared with the agent portal. */
 export { RecCard };
-export function RecSection({ cand, agent, len = "48:00", title = "Interview recording", desc, action }: { cand: string; agent: string; len?: string; title?: string; desc?: string; action?: ReactNode }) {
+export function RecSection({ cand, agent, len = "48:00", title = "Interview recording", desc, action, onTranscript }: { cand: string; agent: string; len?: string; title?: string; desc?: string; action?: ReactNode; onTranscript?: () => void }) {
   return (
     <Section>
       <SectionHeader title={title} desc={desc ?? `The recorded ${parseInt(len)} minutes interview of ${cand} with ${agent}.`} actions={action} />
-      <RecCard cand={cand} len={len} />
+      <RecCard cand={cand} len={len} onTranscript={onTranscript} />
     </Section>
   );
 }

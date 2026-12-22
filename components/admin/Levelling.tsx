@@ -174,7 +174,7 @@ export function AdminApprovals() {
     .filter((x) => !q || [x.cand, x.agent, x.kind].some((v) => String(v).toLowerCase().includes(ql)));
   return (
     <Page>
-      <PageHeader title="Level approvals" desc="Interviews the agent has submitted with a recording, a level evaluation and their notes. Open one to read Tal’s take and approve the agent’s or Tal’s proposal." />
+      <PageHeader title="Level approvals" desc="Interviews the agent has submitted with a recording, a level evaluation and their notes. Open one to read Tal’s take and approve the agent’s or Tal’s evaluation." />
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by candidate or agent" />}
           filters={<>
@@ -231,18 +231,18 @@ export function AdminApproval({ id }: { id: string }) {
         <>
           <Section kind="block">
             <Facts>
-              {/* Candidate (photo + name) in place of the rating; "Evaluation sent" reads "Talent agent evaluated at" (Maryam 22 Dec 2026). */}
-              <Fact icon="user" label="Candidate" value={<Face name={iv.cand} />} />
-              <Fact icon="send" label="Talent agent evaluated at" value={iv.filed || iv.submitted || "—"} />
-              <Fact icon="flag" label="Source" value={type} />
-              <Fact icon="video" label="Interview" value={isRe(iv.kind) ? "Re-interview" : "First interview"} />
+              {/* The four blocks off Maryam's reference (22 Dec 2026): Candidate · Agent · Interview (type · date) · Recommendation sent. */}
+              <Fact icon="user" label="Candidate" value={iv.cand} />
+              <Fact icon="group" label="Agent" value={iv.agent} />
+              <Fact icon="video" label="Interview" value={`${type} · ${iv.when}`} />
+              <Fact icon="document" label="Recommendation sent" value={iv.filed || iv.submitted || "—"} />
             </Facts>
           </Section>
           <RecSection cand={iv.cand} agent={iv.agent} title="Interview assets"
             desc={iv.transcript === "Failed"
               ? `The recorded 48 minutes interview of ${iv.cand} with ${iv.agent}. No transcript exists for this interview.`
               : `The recorded 48 minutes interview of ${iv.cand} with ${iv.agent}, and its transcript.`}
-            action={iv.transcript === "Failed" ? undefined : <Button kind="secondary" icon="captions" onClick={() => setTx(true)}>View Transcript</Button>} />
+            onTranscript={iv.transcript === "Failed" ? undefined : () => setTx(true)} />
           <TalEval x={iv} kv />
           <AgentEval x={iv} />
           <Section kind="block" noline>
@@ -250,18 +250,18 @@ export function AdminApproval({ id }: { id: string }) {
               <Text role="body" as="p" ink="secondary">Decided: {iv.cand} set to <b>{levelLetters(iv.finalLevel, iv.finalLetters)}</b>{iv.decision === "override" ? " by a reviewer override" : ""}.</Text>
             ) : (
               <Stack row gap={5}>
-                <Button kind="primary" icon="checkFilled" onClick={() => setAsk("agent")}>Approve agent proposal</Button>
-                {iv.talLevel && <span className={l.apprOut}><Button kind="ghost" onClick={() => setAsk("tal")}><TalOrb size={18} className={l.orb} />Approve Tal proposal</Button></span>}
+                <Button kind="primary" icon="checkFilled" onClick={() => setAsk("agent")}>Approve agent’s evaluation</Button>
+                {iv.talLevel && <span className={l.apprOut}><Button kind="ghost" onClick={() => setAsk("tal")}><TalOrb size={18} className={l.orb} />Approve Tal’s evaluation</Button></span>}
               </Stack>
             )}
           </Section>
         </>
       )}
-      {ask === "agent" && <Confirm icon="check" title={`Approve the agent’s ${iv.agentLevel} for ${iv.cand}?`} ok="Approve"
-        desc={`This confirms the agent’s proposal. ${iv.cand}’s level and letters are set to ${levelLetters(iv.agentLevel, iv.agentLetters)}. The candidate and the agent are notified.`}
+      {ask === "agent" && <Confirm icon="check" title="Approve agent’s evaluation?" ok="Approve"
+        desc={`This confirms ${iv.agent}’s evaluation. ${iv.cand}’s level and letters are set to ${levelLetters(iv.agentLevel, iv.agentLetters)}. The candidate and the agent are notified.`}
         onCancel={() => setAsk(null)} onOk={() => { decide(iv, "approved", iv.agentLevel, [...iv.agentLetters], "Agent proposal"); setAsk(null); }} />}
-      {ask === "tal" && <Confirm icon="check" title={`Approve Tal’s ${iv.talLevel} for ${iv.cand}?`} ok="Approve"
-        desc={`This settles the result on Tal’s proposal. ${iv.cand}’s level and letters are set to ${levelLetters(iv.talLevel, iv.talLetters)}. The candidate and the agent are notified.`}
+      {ask === "tal" && <Confirm icon="check" title="Approve Tal’s evaluation?" ok="Approve"
+        desc={`This confirms Tal’s evaluation. ${iv.cand}’s level and letters are set to ${levelLetters(iv.talLevel, iv.talLetters)}. The candidate and the agent are notified.`}
         onCancel={() => setAsk(null)} onOk={() => { decide(iv, "approved", iv.talLevel, [...iv.talLetters], "Tal proposal"); setAsk(null); }} />}
       {tx && <Slider open title={`Transcript — ${iv.cand} with ${iv.agent}`} onClose={() => setTx(false)}><Transcript cand={iv.cand} /></Slider>}
       {ovr && <OverrideSheet title={`Reviewer override for ${iv.cand}`} ok="Set Level"

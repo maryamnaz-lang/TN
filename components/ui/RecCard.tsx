@@ -26,7 +26,9 @@ export const downloadRecording = (cand: string) =>
 export const downloadTranscript = (cand: string) =>
   toast(`Transcript, interview with ${cand}.txt: a download link will reach your notifications, valid 7 days.`, "ok", true);
 
-export function RecCard({ cand, len = "48:00", href }: { cand: string; len?: string; href?: string }) {
+/* `onTranscript` (optional): an underlined "View transcript" link left of the download mark,
+   so the recording and its transcript are one asset (Maryam 22 Dec 2026, level approval). */
+export function RecCard({ cand, len = "48:00", href, onTranscript }: { cand: string; len?: string; href?: string; onTranscript?: () => void }) {
   const name = `Interview with ${cand}.mp4`;
   return (
     <div className={s.rec}>
@@ -37,6 +39,7 @@ export function RecCard({ cand, len = "48:00", href }: { cand: string; len?: str
           : <Text role="body" as="span">{name}</Text>}
         <Text role="desc" as="span">Size · {sizeOf(len)}</Text>
       </span>
+      {onTranscript && <button type="button" className={`${s.tx} t-body`} onClick={onTranscript}>View transcript</button>}
       <button type="button" className={s.dl} aria-label={`Download ${name}`} onClick={() => downloadRecording(cand)}><Icon name="download" /></button>
     </div>
   );
