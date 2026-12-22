@@ -16,7 +16,7 @@ import { Confirm } from "../ui/Confirm";
 import { Icon } from "../Icon";
 import { SettingRow, LockTip } from "../ui/SettingRow";
 import { useDemo } from "@/lib/demo";
-import { PF, INTENTS, EMPLOYMENT, AVATARS, PF_SCENES, SOCIAL, MY_COURSES, EMAIL_TOGGLES, ALWAYS_ON } from "@/data/profile";
+import { PF, INTENTS, EMPLOYMENT, PF_SCENES, SOCIAL, MY_COURSES, EMAIL_TOGGLES, ALWAYS_ON } from "@/data/profile";
 import { levelCard } from "@/data/level";
 import { SCENE_STILL } from "@/data/interviews";
 import { PEOPLE } from "@/data/seed";
@@ -368,7 +368,7 @@ function LogoField({ art, icon, what, onChange }: { art: string; icon: "work" | 
   );
 }
 
-/* The logo picker: the PhotoSheet's Profile Image pane, square, with no avatar tab. */
+/* The logo picker: the PhotoSheet's pane, square. */
 function LogoSheet({ current, icon, what, onClose, onSave }: {
   current: string; icon: "work" | "book" | "certificate"; what: string; onClose: () => void; onSave: (v: string) => void;
 }) {
@@ -492,43 +492,28 @@ function Skills({ editing, list, setList, acts, pen }: {
   );
 }
 
-/* The photo picker: Profile Image (upload / remove) and Avatar (ten discs). */
+/* The photo picker: upload or delete a profile image. No Avatar tab (Maryam 22 Dec 2026):
+   a candidate's photo is a real image only. AVATARS stays in data/profile.ts, unused. */
 function PhotoSheet({ current, onClose, onSave }: { current: string; onClose: () => void; onSave: (p: string) => void }) {
-  const [tab, setTab] = useState("img");
   const [img, setImg] = useState<string | null>(current);
-  const [av, setAv] = useState(AVATARS[0]);
   const file = useRef<HTMLInputElement>(null);
   return (
     <Modal label="Change photo" title="Your photo" onClose={onClose} footer={<>
       <Button kind="secondary" onClick={onClose}>Cancel</Button>
       {/* Update Profile Image is live only once a NEW image is in the disc (Maryam 17 Dec 2026). */}
-      <Button kind="primary" disabled={tab === "img" && !(img && img !== current)} onClick={() => onSave(tab === "img" ? (img ?? current) : av)}>{tab === "img" ? "Update Profile Image" : "Update Avatar"}</Button>
+      <Button kind="primary" disabled={!(img && img !== current)} onClick={() => onSave(img ?? current)}>Update Profile Image</Button>
     </>}>
-      <Tabs fill value={tab} onChange={setTab} items={[{ key: "img", label: "Profile image" }, { key: "av", label: "Avatar" }]} />
       <div className={s.pick}>
-        {tab === "img" ? (
-          <>
-            {/* With an image in the disc, delete is the profile pencil badge's twin in red on the disc,
-                and the one button reads Upload New Photo; empty, it reads Upload Photo (Maryam 17 Dec 2026). */}
-            <span className={s.bigWrap}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {img ? <img className={s.big} src={img} alt="" /> : <span className={s.bigEmpty}><Icon name="image" /></span>}
-              {img && <button type="button" className={`${s.pencil} ${s.pencilDel}`} aria-label="Delete photo" onClick={() => setImg(null)}><Icon name="delete" /></button>}
-            </span>
-            <input ref={file} className={s.upload} type="file" accept="image/*" aria-label="Upload a photo"
-              onChange={(e) => { const f = e.target.files?.[0]; if (f) setImg(URL.createObjectURL(f)); e.target.value = ""; }} />
-            <Button kind="secondary" size="sm" icon="upload" onClick={() => file.current?.click()}>{img ? "Upload New Photo" : "Upload Photo"}</Button>
-          </>
-        ) : (
-          <div className={s.avs}>
-            {AVATARS.map((a) => (
-              <button key={a} className={`${s.av} ${a === av ? s.on : ""}`} aria-pressed={a === av} onClick={() => setAv(a)}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={a} alt="" />
-              </button>
-            ))}
-          </div>
-        )}
+        {/* With an image in the disc, delete is the profile pencil badge's twin in red on the disc,
+            and the one button reads Upload New Photo; empty, it reads Upload Photo (Maryam 17 Dec 2026). */}
+        <span className={s.bigWrap}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {img ? <img className={s.big} src={img} alt="" /> : <span className={s.bigEmpty}><Icon name="image" /></span>}
+          {img && <button type="button" className={`${s.pencil} ${s.pencilDel}`} aria-label="Delete photo" onClick={() => setImg(null)}><Icon name="delete" /></button>}
+        </span>
+        <input ref={file} className={s.upload} type="file" accept="image/*" aria-label="Upload a photo"
+          onChange={(e) => { const f = e.target.files?.[0]; if (f) setImg(URL.createObjectURL(f)); e.target.value = ""; }} />
+        <Button kind="secondary" size="sm" icon="upload" onClick={() => file.current?.click()}>{img ? "Upload New Photo" : "Upload Photo"}</Button>
       </div>
     </Modal>
   );
