@@ -230,7 +230,8 @@ GROUPS.interviews = { ...GROUPS.interviews, desc: "The evaluation clock. A chang
 const REVIEW_WINDOW_HRS = 24;
 const hintOf = (f: any) => (String(f.hint).startsWith("FN:") ? `How long an agent has to send an evaluation after an interview is held. The candidate's report-ready promise is this plus the fixed ${REVIEW_WINDOW_HRS}-hour review window — currently ${SET.reportDeadline + REVIEW_WINDOW_HRS} hours.` : f.hint);
 /* Exports is hidden (Maryam 15 Dec 2026); the row limit keeps its default. */
-const SHOWN: [string, string[]][] = [["sessions", ["autoSignout"]], ["interviews", ["reportDeadline"]]];
+/* Sessions and Interviews are removed from Settings (Maryam 22 Dec 2026); the groups stay defined. */
+const SHOWN: [string, string[]][] = [];
 /* READ-ONLY SETTINGS (TN-77 S-24 / S-25, 14 Dec 2026). Without Settings: Edit a person sees every
    value as the record it already is, with no Edit, Add, row menu or bulk bar: the controls are
    NOT DRAWN, never greyed (§60). Without Change fee, Money alone reads that way, whatever else

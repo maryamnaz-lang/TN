@@ -152,7 +152,7 @@ export function AppShell({ portal, children }: { portal: PortalKey; children: Re
                 {acct && (
                   <div className={s.menu} role="menu">
                     {portal === "admin"
-                      ? ACCOUNT_PAGES.admin.map((a) => (
+                      ? ACCOUNT_PAGES.admin.filter((a) => a.key !== "general" /* General settings lives under My profile (Maryam 22 Dec 2026) */).map((a) => (
                           <Link key={a.key} href={href(portal, a.key)} className={`${s.menuI} t-body`} role="menuitem">
                             <Icon name={a.key === "general" ? "settings" : "user"} />{a.title}
                           </Link>
