@@ -70,8 +70,9 @@ export function AdminLevellingLog() {
   const acts = (r: any): RowAction[] => {
     const c = candByName(r.cand);
     const live = c && !PAST_IVS.some((x) => !x.decision && x.cand === r.cand);
-    return [{ icon: "view", label: "View", onClick: () => router.push(`/admin/levelling/log/${r.id}/`) },
-      ...(live ? [{ icon: "edit" as const, label: "Override", onClick: () => setOvr(c.id) }] : [])];
+    /* No override anywhere in levelling (Maryam 22 Dec 2026): a level once given stands. */
+    void live;
+    return [{ icon: "view", label: "View", onClick: () => router.push(`/admin/levelling/log/${r.id}/`) }];
   };
   return (
     <Page>
@@ -125,7 +126,7 @@ export function AdminLevelChange({ id }: { id: string }) {
             <span className={s.nameRow}><Text role="h3" as="span">{r.cand}</Text><Icon name="verified" className={s.verify} /></span>
             <Text role="desc" as="span">{[c?.bucket, c?.level, r.email || candEmail(r.cand)].filter(Boolean).join(" · ")}</Text>
           </span>
-          <span className={p.idAct}>{live && <RowMenu items={[{ icon: "edit", label: "Override", onClick: () => setOvr(true) }]} />}</span>
+          <span className={p.idAct} />
         </div>
         <Facts>
           <Fact icon="growth" label="Levelling" value={r.from ? `${r.from} to ${r.to}` : r.to} />
@@ -174,7 +175,7 @@ export function AdminApprovals() {
     .filter((x) => !q || [x.cand, x.agent, x.kind].some((v) => String(v).toLowerCase().includes(ql)));
   return (
     <Page>
-      <PageHeader title="Level approvals" desc="Interviews the agent has submitted with a recording, a level evaluation and their notes. Open one to read Tal’s take and approve or override it." />
+      <PageHeader title="Level approvals" desc="Interviews the agent has submitted with a recording, a level evaluation and their notes. Open one to read Tal’s take and approve the agent’s or Tal’s proposal." />
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by candidate or agent" />}
           filters={<>
@@ -250,7 +251,6 @@ export function AdminApproval({ id }: { id: string }) {
               <Stack row gap={5}>
                 <Button kind="primary" icon="checkFilled" onClick={() => setAsk("agent")}>Approve agent proposal</Button>
                 {iv.talLevel && <span className={l.apprOut}><Button kind="ghost" onClick={() => setAsk("tal")}><TalOrb size={18} className={l.orb} />Approve Tal proposal</Button></span>}
-                <span className={l.apprOut}><Button kind="ghost" icon="edit" onClick={() => setOvr(true)}>Reviewer override</Button></span>
               </Stack>
             )}
           </Section>
