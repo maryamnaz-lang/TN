@@ -133,5 +133,3 @@
 .dashEmptyMk svg { width: var(--icon-row); height: var(--icon-row); }
 .nowrap { white-space: nowrap; }
 
-/* The candidate review: stars, then the date it was given (Sara 22 Dec 2026). */
-.revRow { display: flex; align-items: center; gap: var(--s04); margin-bottom: var(--s03); }

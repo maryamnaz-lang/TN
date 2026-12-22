@@ -174,13 +174,15 @@ export function AdminBooking({ id }: { id: string }) {
       )}
       {st !== "booked" && st !== "nothld" && (
         <Section>
-          <SectionHeader title="Candidate’s rating and review" desc={`What ${b.cand.split(" ")[0]} said about this interview.`} />
+          {/* The reference's layout (Maryam 22 Dec 2026): "Candidate review", then Rating (stars over
+              the date) and Comment as label/value rows. */}
+          <SectionHeader title="Candidate review" />
           {rev?.rating
-            ? <>
-                <span className={s.revRow}><span className={s.stars5}>{[1, 2, 3, 4, 5].map((n) => <Icon key={n} name={n <= rev.rating ? "star" : "starOutline"} />)}</span>
-                  {rev.when && <Text role="caption" as="span">{rev.when}</Text>}</span>
-                {rev.review && <Text role="body" as="p" ink="secondary">“{rev.review}”</Text>}
-              </>
+            ? <KV rows={[
+                ["Rating", <span key="r" className={s.two}><span className={s.stars5}>{[1, 2, 3, 4, 5].map((n) => <Icon key={n} name={n <= rev.rating ? "star" : "starOutline"} />)}</span>
+                  {rev.when && <Text role="caption" as="span">{rev.when}</Text>}</span>],
+                ["Comment", rev.review || "—"],
+              ]} />
             : <Text role="desc" as="p">{b.cand.split(" ")[0]} has not rated this interview yet.</Text>}
         </Section>
       )}
