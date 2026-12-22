@@ -156,6 +156,9 @@ export const PUB = {
   yrs: "11 yrs", hoursFig: "2–3h",
 };
 export const SPECIALISMS = ["Delegation", "Hard conversations", "First-time managers", "Delivery under pressure", "Prioritisation", "Stakeholder management", "Coaching for growth", "Remote and hybrid teams"];
+/* The fixed list an agent picks specialities from: a multi-select dropdown, never free text
+   (Maryam 22 Dec 2026, supplied list, kept in her order). */
+export const SPECIALITY_OPTS = ["Delegation", "Hard conversations", "First-time managers", "Delivery under pressure", "Prioritisation", "Stakeholder management", "Coaching for growth", "Remote and hybrid teams", "Giving and receiving feedback", "Strategic thinking", "Decision making", "Leading change", "Managing managers", "Building and scaling teams", "Communication and influence", "Conflict resolution"];
 export const INDUSTRIES = ["Security", "Franchise ownership", "Retail", "Food and hospitality", "Trades and construction", "Healthcare", "Transportation and logistics", "Sales", "Education", "Technology"];
 export const INTENTS = ["Develop in my current role", "Develop for another role", "Develop for ownership"];
 

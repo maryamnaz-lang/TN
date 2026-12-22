@@ -9,9 +9,10 @@ import { Facts, Fact, Stats, Stat } from "../ui/Figures";
 import { Field, Input, TextArea, Form, FormRow, FormGrid } from "../ui/Field";
 import { ToggleRow } from "../ui/Toggle";
 import { Icon } from "../Icon";
+import { MultiDropdown } from "../ui/Dropdown";
 import { CalendarConnect } from "./Slots";
 import { WorkWeekSection } from "./WorkWeek";
-import { AGENT as A, PUB, SPECIALISMS, INDUSTRIES, INTENTS, AGENT_NOTIF_TOGGLES, FEE_SPAN, typeNames, AGENT_WORK, type WorkWeek } from "@/data/agent";
+import { AGENT as A, PUB, SPECIALISMS, SPECIALITY_OPTS, INDUSTRIES, INTENTS, AGENT_NOTIF_TOGGLES, FEE_SPAN, typeNames, AGENT_WORK, type WorkWeek } from "@/data/agent";
 import { FEE_TRACKS } from "@/data/fees";
 import { SettingRow, LockTip } from "../ui/SettingRow";
 import p from "../candidate/profile.module.css";
@@ -150,7 +151,7 @@ function Mine({ ind, setInd, int, setInt, specs, setSpecs, week, setWeek }: {
       <CalendarConnect connected={calOn} setConnected={setCalOn} email={A.email} />
       <Section>
         <SectionHeader title="Specialities" actions={edit === "specs" ? acts(() => setEdit(null), listChanged("specs")) : pen("specs")} />
-        {edit === "specs" ? <Editable list={specs} onChange={setSpecs} placeholder="Add a speciality" /> : <Chips items={specs} />}
+        {edit === "specs" ? <Form><MultiDropdown value={specs} onChange={setSpecs} placeholder="Choose specialities" options={SPECIALITY_OPTS.map((x) => ({ value: x, label: x }))} /></Form> : <Chips items={specs} />}
       </Section>
       <Section>
         <SectionHeader title="Industries you work with" actions={edit === "ind" ? acts(() => setEdit(null), listChanged("ind")) : pen("ind", "Add Industry")} />
@@ -165,26 +166,6 @@ function Mine({ ind, setInd, int, setInt, specs, setSpecs, week, setWeek }: {
         <ToggleRow title="Listed in the marketplace" desc="Candidates on your track can find and book you" disabled={!!tip} tip={tip} />
       </Section>
     </>
-  );
-}
-
-/* Removable chips + an add field (the candidate's Skills editor). */
-function Editable({ list, onChange, placeholder }: { list: string[]; onChange: (v: string[]) => void; placeholder: string }) {
-  const [adding, setAdding] = useState("");
-  return (
-    <Stack gap={4}>
-      <div className={p.chips}>
-        {list.map((k) => (
-          <Text key={k} role="label" as="span" className={p.chip}>
-            {k}<button className={p.chipX} aria-label={`Remove ${k}`} onClick={() => onChange(list.filter((x) => x !== k))}><Icon name="close" /></button>
-          </Text>
-        ))}
-      </div>
-      <Stack row gap={3}>
-        <Input value={adding} placeholder={placeholder} onChange={(e) => setAdding(e.target.value)} />
-        <Button kind="link" icon="add" onClick={() => { if (adding.trim()) { onChange([...list, adding.trim()]); setAdding(""); } }}>Add</Button>
-      </Stack>
-    </Stack>
   );
 }
 
