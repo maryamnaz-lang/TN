@@ -89,14 +89,14 @@ export function InterviewsHome() {
           and how a session works. When the next step is an interview, one card says so and
           "Choose Your Agent" opens the agents page, which carries the listing. */}
       {choosing && (
-        <Section kind="block">
-          <div className={s.tile}>
-            <Text role="h3">{stage === "day90" ? "Book your re-interview" : "Book your interview"}</Text>
-            <Text role="body">{stage === "day90"
+        /* A plain section, no card (Maryam 22 Dec 2026): heading + line left, the button at the
+           right end, a divider under it before How it works. */
+        <Section>
+          <SectionHeader title={stage === "day90" ? "Book your re-interview" : "Book your interview"}
+            desc={stage === "day90"
               ? "You have finished your course. Your next step is a re-interview with a talent agent, who will confirm your next level."
-              : "Your next step is a 45-minute recorded interview with a talent agent. Choose an agent and pick a time that suits you."}</Text>
-            <div><Button kind="primary" go href={`${BASE}/agents/`}>Choose Your Agent</Button></div>
-          </div>
+              : "Your next step is a 45-minute recorded interview with a talent agent. Choose an agent and pick a time that suits you."}
+            actions={<Button kind="primary" go href={`${BASE}/agents/`}>Choose Your Agent</Button>} />
         </Section>
       )}
       {past.length > 0 && (
