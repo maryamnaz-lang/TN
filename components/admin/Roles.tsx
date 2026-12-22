@@ -35,6 +35,11 @@ export function AdminRoles() {
   const [draft, setDraft] = useState<string[]>([]);
   const [sheet, setSheet] = useState<null | { k: "new" } | { k: "edit"; id: string }>(null);
   const [del, setDel] = useState<string | null>(null);
+  /* Opening another role while one is being edited with unsaved ticks asks first (Maryam 22 Dec
+     2026): Discard drops the draft, leaves edit mode and opens the role that was clicked. */
+  const [leave, setLeave] = useState<string | null>(null);
+  const dirty = !!edit && !sameSet(draft, PERMSET[edit] ?? []);
+  const flip = (k: string) => setOpen((o) => (o.includes(k) ? o.filter((x) => x !== k) : [...o, k]));
   const roles = [...internal()].sort((a, b) => (a.k === "admin" ? -1 : b.k === "admin" ? 1 : 0));
 
   return (
@@ -60,7 +65,7 @@ export function AdminRoles() {
             const isOpen = open.includes(r.k) || edit === r.k;
             const set = edit === r.k ? draft : PERMSET[r.k] ?? [];
             const sa = r.k === "admin";
-            const toggle = () => setOpen((o) => (o.includes(r.k) ? o.filter((x) => x !== r.k) : [...o, r.k]));
+            const toggle = () => (dirty && edit !== r.k && !open.includes(r.k) ? setLeave(r.k) : flip(r.k));
             return (
               <div key={r.k} className={s.item}>
                 <div className={s.head}>
@@ -85,6 +90,11 @@ export function AdminRoles() {
           })}
         </div>
       </Section>
+      {leave && edit && (
+        <Confirm icon="warning" title="Discard your changes?" ok="Discard Changes" danger
+          desc={`Your changes to ${ROLE_BY_K[edit]?.name ?? "this role"}’s permissions haven’t been saved. They will be lost if you open another role.`}
+          onCancel={() => setLeave(null)} onOk={() => { setEdit(null); flip(leave); setLeave(null); }} />
+      )}
       {sheet && <RoleSheet sheet={sheet} close={() => setSheet(null)} />}
       {del && (() => {
         const n = holders(del), r = ROLE_BY_K[del];
