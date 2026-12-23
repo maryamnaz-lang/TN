@@ -34,6 +34,15 @@ const depts = (): string[] => RAW.DEPARTMENTS.map((d: { name: string }) => d.nam
 const NO_DEPTS = "No departments have been added yet. Users cannot be invited until at least one exists.";
 const INTERNAL_ROLES: [string, string][] = STAFF_ROLE_KEYS.filter((k) => k !== "admin").map((k) => [k, ROLE_BY_K[k].name]);
 const opt = ([value, label]: [string, string]) => ({ value, label });
+/* The candidate TALENT types an agent interviews (Maryam, 23 Dec 2026). AUTHORED PLACEHOLDER (§74):
+   the seed has no such field, so each agent gets a stable set of two to four types off a name hash. */
+const AG_TYPES = ["Top Performer", "Athlete", "Leader", "Entrepreneur", "Team Player"];
+const agTypes = (u: { name: string }) => {
+  let h = 0; for (const c of u.name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const n = 2 + (h % 3), start = (h >> 4) % AG_TYPES.length;
+  return Array.from({ length: n }, (_, i) => AG_TYPES[(start + i) % AG_TYPES.length]);
+};
+
 export type SheetKey = { k: string; id?: string } | null;
 
 export function AdminUsers() {
@@ -60,9 +69,8 @@ export function AdminUsers() {
   const setRole = (v: string) => setF({ role: v, status: "all" });
 
   let rows = usersBase().filter((u) => roleMatch(u, f.role)).filter((u) => fv("status") === "all" || userStatusKey(u) === fv("status"));
-  if (g === "candidate") rows = rows.filter((u) => fv("ctrack") === "all" || userTrack(u) === fv("ctrack")).filter((u) => fv("clevel") === "all" || userCand(u)?.level === fv("clevel"));
-  if (g === "agent") rows = rows.filter((u) => fv("agstate") === "all" || agState(u) === fv("agstate")).filter((u) => fv("agtrain") === "all" || agTraining(u) === fv("agtrain"))
-    .filter((u) => fv("agrange") === "all" || rangeCovers(agRange(u), fv("agrange"))).sort((a, b) => (a.rank || 99) - (b.rank || 99) || a.name.localeCompare(b.name));
+  if (g === "candidate") rows = rows.filter((u) => fv("ctrack") === "all" || userTrack(u) === fv("ctrack"));
+  if (g === "agent") rows = rows.filter((u) => fv("agstate") === "all" || agState(u) === fv("agstate")).filter((u) => fv("agtype") === "all" || agTypes(u).includes(fv("agtype"))).sort((a, b) => (a.rank || 99) - (b.rank || 99) || a.name.localeCompare(b.name));
   if (g === "internal") rows = rows.filter((u) => fv("dept") === "all" || u.dept === fv("dept"));
   const ql = q.toLowerCase();
   rows = rows.filter((u) => !q || [u.name, u.email, u.job, userCand(u)?.level].some((x) => String(x || "").toLowerCase().includes(ql)));
@@ -73,11 +81,10 @@ export function AdminUsers() {
   const filters = [
     <Dropdown key="role" label="Role" value={f.role} onChange={setRole} options={ROLE_FILTER.map(opt)} />,
     g !== "agent" && dd("status", "Status", USER_STATUS_OPTS),
-    ...(g === "candidate" ? [dd("ctrack", "Track", [["all", "All"], ["Explorer", "Explorer"], ["Builder", "Builder"], ["Trailblazer", "Trailblazer"]]), dd("clevel", "Level", [["all", "All"], ...LVL_CODES.map((l) => [l, l] as [string, string])])] : []),
+    ...(g === "candidate" ? [dd("ctrack", "Track", [["all", "All"], ["Explorer", "Explorer"], ["Builder", "Builder"], ["Trailblazer", "Trailblazer"]])] : []),
     ...(g === "agent" ? [
-      dd("agstate", "Listing", [["all", "All"], ["listed", "Listed"], ["paused", "Paused"], ["notlisted", "Not listed"], ["invited", "Invited"], ["deactivated", "Deactivated"]]),
-      dd("agtrain", "Training", [["all", "All"], ["complete", "Complete"], ["notcomplete", "Not complete"], ["overridden", "Overridden"]]),
-      dd("agrange", "Assesses", [["all", "All"], ...LVL_CODES.map((l) => [l, l] as [string, string])]),
+      dd("agstate", "Listing", [["all", "All"], ["listed", "Listed"], ["notlisted", "Not listed"], ["invited", "Invited"], ["deactivated", "Deactivated"]]),
+      dd("agtype", "Candidate types", [["all", "All"], ...AG_TYPES.map((t) => [t, t] as [string, string])]),
     ] : []),
     ...(g === "internal" ? [dd("dept", "Department", [["all", "All"], ...depts().map((d) => [d, d] as [string, string])])] : []),
   ].filter(Boolean);
