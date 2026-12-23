@@ -9,6 +9,7 @@ import { Facts, Fact, Stats, Stat } from "../ui/Figures";
 import { Field, Input, TextArea, Form, FormRow, FormGrid } from "../ui/Field";
 import { ToggleRow } from "../ui/Toggle";
 import { Icon } from "../Icon";
+import { MultiDropdown } from "../ui/Dropdown";
 import { PhotoSheet } from "../candidate/Profile";
 import { CalendarConnect } from "./Slots";
 import { WorkWeekSection } from "./WorkWeek";
@@ -157,7 +158,9 @@ function Mine({ photo, setPhoto, ind, setInd, int, setInt, specs, setSpecs, week
       <CalendarConnect connected={calOn} setConnected={setCalOn} email={A.email} />
       <Section>
         <SectionHeader title="Specialities" actions={edit === "specs" ? acts(() => setEdit(null), listChanged("specs")) : pen("specs")} />
-        {edit === "specs" ? <SpecField list={specs} setList={setSpecs} /> : <Chips items={specs} />}
+        {/* The picks sit BELOW the field, not inside it (Maryam 23 Dec 2026); the dropdown,
+            its chevron and its check boxes are the platform's own, unchanged. */}
+        {edit === "specs" ? <Form><MultiDropdown chipsBelow value={specs} onChange={setSpecs} placeholder="Choose specialities" options={SPECIALITY_OPTS.map((x) => ({ value: x, label: x }))} /></Form> : <Chips items={specs} />}
       </Section>
       <Section>
         <SectionHeader title="Industries you work with" actions={edit === "ind" ? acts(() => setEdit(null), listChanged("ind")) : pen("ind", "Add Industry")} />
@@ -172,37 +175,6 @@ function Mine({ photo, setPhoto, ind, setInd, int, setInt, specs, setSpecs, week
         <ToggleRow title="Listed in the marketplace" desc="Candidates on your track can find and book you" disabled={!!tip} tip={tip} />
       </Section>
       {photoOpen && <PhotoSheet current={photo} onClose={() => setPhotoOpen(false)} onSave={(x) => { setPhoto(x); setPhotoOpen(false); }} />}
-    </>
-  );
-}
-
-/* SPECIALITIES: AN EMPTY FIELD OVER THE CHIPS, NOT CHIPS INSIDE THE FIELD (Maryam 23 Dec 2026).
-   The MultiDropdown kept every chosen speciality inside the control, so eight of them filled the
-   trigger two rows deep and the field read as congested with nowhere left to type. The field is a
-   plain input now: it is ALWAYS empty, Enter (or Add) commits what was typed, and the specialities
-   already held sit as removable chips BELOW it — the candidate Skills field's behaviour, which is
-   the one Maryam named. Typing is free text, so a speciality that is not in SPECIALITY_OPTS can be
-   added; the list is offered as suggestions rather than as the only choices. */
-function SpecField({ list, setList }: { list: string[]; setList: (v: string[]) => void }) {
-  const [adding, setAdding] = useState("");
-  const add = () => { const v = adding.trim(); if (v && !list.includes(v)) setList([...list, v]); setAdding(""); };
-  return (
-    <>
-      <Stack row gap={3}>
-        <Input list="speciality-opts" value={adding} placeholder="Add a speciality"
-          onChange={(e) => setAdding(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} />
-        <Button kind="link" icon="add" onClick={add}>Add</Button>
-      </Stack>
-      <datalist id="speciality-opts">{SPECIALITY_OPTS.map((x) => <option key={x} value={x} />)}</datalist>
-      <ChipRow>
-        {list.map((k) => (
-          <Chip key={k}>
-            {k}
-            <button aria-label={`Remove ${k}`} onClick={() => setList(list.filter((x) => x !== k))}><Icon name="close" /></button>
-          </Chip>
-        ))}
-      </ChipRow>
     </>
   );
 }

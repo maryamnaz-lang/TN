@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import s from "./dropdown.module.css";
 import t from "./table.module.css";
 import { Icon } from "../Icon";
+import { Chips, Chip } from "./Chip";
 
 /* `kw` is extra text a SEARCHABLE dropdown matches on, never shown (a city, an offset). */
 export type Option = { value: string; label: string; img?: string; meta?: string; kw?: string };
@@ -136,9 +137,14 @@ export function SearchDropdown({
    It shows as one chip. Unticking one option while "all" is on keeps the others. */
 export const ALL = "*";
 export function MultiDropdown({
-  options, value, onChange, placeholder, disabled, allLabel,
+  options, value, onChange, placeholder, disabled, allLabel, chipsBelow,
 }: {
   options: Option[]; value: string[]; onChange: (v: string[]) => void; placeholder?: string; disabled?: boolean; allLabel?: string;
+  /* THE PICKS SIT BELOW THE FIELD INSTEAD OF INSIDE IT (Maryam 23 Dec 2026: "take the chips
+     out of the field and have the field its own space"). Nothing else changes — the same
+     trigger, the same chevron, the same menu with its own check boxes — so a long list of
+     picks no longer fills the control and leaves nowhere to click. */
+  chipsBelow?: boolean;
 }) {
   const { open, toggle, ref, menuStyle } = useMenu();
   const isAll = !!allLabel && value.includes(ALL);
@@ -163,7 +169,7 @@ export function MultiDropdown({
       <div ref={ref} className={`${s.dd} ${s.form}`}>
         <div role="combobox" tabIndex={disabled ? -1 : 0} className={`${s.t} ${s.tMulti} t-compact`} aria-haspopup="listbox" aria-expanded={open}
           aria-disabled={disabled || undefined} onClick={() => !disabled && toggle()} onKeyDown={key}>
-          {picked.length ? (
+          {picked.length && !chipsBelow ? (
             <span className={s.picks}>
               {picked.map((o) => (
                 <span key={o.value} className={s.pick}>
@@ -177,6 +183,24 @@ export function MultiDropdown({
           ) : <span className={s.ph}>{placeholder ?? "Select"}</span>}
           <Icon name="chevDown" />
         </div>
+        {/* In their own space the picks are the platform's ordinary CHIP, the same size the
+            section's read view and the Industries and Intents rows use (Maryam 23 Dec 2026) —
+            not the small in-field pill, which was only small to fit inside the trigger. Each
+            keeps its × so a speciality can be removed from here without opening the menu. */}
+        {chipsBelow && !!picked.length && (
+          <div className={s.tagRow}>
+            <Chips>
+              {picked.map((o) => (
+                <Chip key={o.value}>
+                  {o.label}
+                  {!disabled && (
+                    <button type="button" aria-label={`Remove ${o.label}`} onClick={(e) => { e.stopPropagation(); remove(o); }}><Icon name="close" /></button>
+                  )}
+                </Chip>
+              ))}
+            </Chips>
+          </div>
+        )}
         {open && (
           <div className={s.menu} role="listbox" aria-multiselectable="true" style={menuStyle}>
             {allLabel && (
