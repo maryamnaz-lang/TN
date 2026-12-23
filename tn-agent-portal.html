@@ -36,7 +36,7 @@
      rule sweep clean on 21 screens, 84 screen-width combos with no overflow,
      zero thrown errors.
      ========================================================================== -->
-<link rel="stylesheet" href="design-system/talentnext-ds.css?b=ad5ea3cd">
+<link rel="stylesheet" href="design-system/talentnext-ds.css?b=fc49ce94">
 
 <style>
 /* ==========================================================================
@@ -292,6 +292,28 @@
    uses `.mem-av` instead, so this only touches rows that kept an icon. */
 .app .main .cardrow-ic{width:auto; height:auto; background:transparent;
   background-image:none; border:0}
+
+/* ==========================================================================
+   RESPONSIVE CORRECTIONS — project-wide audit, 23 Dec 2026. Agent-local; the
+   shared half is §140.
+   ========================================================================== */
+/* A ROW WHOSE ACTION IS A WORDED LINK PUTS IT UNDER THE TEXT ON A PHONE. Beside
+   it, "Update Payout Destination" left the bank name 77px and five lines. The
+   inset is the leading mark plus the row's gap, so the link starts on the text. */
+@container app (max-width:599.98px){
+  .app .cardrow:has(> .cardrow-a > .acc-link){flex-wrap:wrap}
+  .app .cardrow:has(> .cardrow-a > .acc-link) > .cardrow-b{flex:1 1 0}
+  .app .cardrow:has(> .cardrow-a > .acc-link) > .cardrow-a{flex:1 0 100%; margin-left:0; padding-left:calc(36px + var(--s05))}
+  .app .cardrow:has(> .cardrow-ic):has(> .cardrow-a > .acc-link) > .cardrow-a{padding-left:calc(24px + var(--s05))}
+}
+/* "The recording" carries a button in its heading, so its heading does not go in
+   the 184px label column: the button hung out of it over the paragraph. */
+@container app (min-width:900px){
+  .app .page:not(.form-page) .sec:has(> .sec-h.aih > .aih-a > .btn){display:block; padding-left:var(--pad-x); padding-right:var(--pad-x)}
+  .app .page:not(.form-page) .sec:has(> .sec-h.aih > .aih-a > .btn) > :not(.sec-h){padding-left:0; padding-right:0}
+}
+/* 24px targets, WCAG 2.5.8 */
+.app .btn.acc-link{min-height:24px}
 </style>
 </head>
 <body>
@@ -333,7 +355,7 @@
        somebody choosing a stage would want it. -->
 </div>
 
-<script src="design-system/talentnext-ds.js?b=ad5ea3cd"></script>
+<script src="design-system/talentnext-ds.js?b=fc49ce94"></script>
 <script>
 /* ==========================================================================
    THE TALENT AGENT PORTAL
@@ -1722,7 +1744,7 @@ const PAGESUM = {
        this page too, and what the agent did to it was confirm the time. Where
        the fee sits at that moment is the one thing `S.req`'s note flags as not
        modelled, so the sentence states the half this portal can vouch for. */
-    if(ivSt(v) === 'next') return `${v.n}’s ${v.summary ? 're-interview' : 'interview'} is booked for ${v.day.split(' ')[0]} at ${v.time}. ${v.summary ? 'Their 90-day summary is attached to help you prepare.' : 'They’re straight off the quiz, so no level exists yet.'}`;
+    if(ivSt(v) === 'next' || ivSt(v) === 'req') return `${v.n}’s ${v.summary ? 're-interview' : 'interview'} is booked for ${v.day.split(' ')[0]} at ${v.time}. ${v.summary ? 'Their 90-day summary is attached to help you prepare.' : 'They’re straight off the quiz, so no level exists yet.'}`;
     if(v.st === 'report') return `You interviewed ${v.n} yesterday. Send your recommended level, with strengths, growth areas and your overall read. Tal has a read off the transcript to weigh against, and TalentNext confirms the final level after that.`;
     return `${v.n}, ${v.day.replace(/^\w+ /,'')}, levelled at ${v.level} by TalentNext off the transcript. Follow-up scored ${v.follow} and depth ${v.depth}.`;
   },
@@ -4548,7 +4570,7 @@ V.interview = v => {
      case `trailParts` also has to synthesise a crumb for. */
   const band = (extra, noSum) => head({
     title: x.n,
-    sub: ivSt(x) === 'next' ? '' : `${x.kind} &middot; ${x.day} &middot; ${x.time}`,
+    sub: ivSt(x) === 'next' || ivSt(x) === 'req' ? '' : `${x.kind} &middot; ${x.day} &middot; ${x.time}`,
     back: S.hist.length ? S.hist[S.hist.length - 1].view : 'interviews',
     plate: extra, noSum
   });
@@ -4576,7 +4598,11 @@ V.interview = v => {
      `daysOut` answers both, and `chipOf`'s own vocabulary — today, tomorrow,
      the weekday — is what the phrase is built from so this page and the diary
      column cannot describe one appointment two ways. */
-  if(ivSt(x) === 'next'){
+  /* A RECORD WITH NO ANSWER ON IT IS AN UPCOMING INTERVIEW (audit, 23 Dec 2026).
+     Accept / decline went on 15 Sep 2026, so `'req'` has no page of its own; it
+     fell through to the finished one and printed "undefined" for a level, a
+     date and two scores that do not exist before the call. */
+  if(ivSt(x) === 'next' || ivSt(x) === 'req'){
     const s = slotForIv(x.id), out = s ? daysOut(s) : null;
     const soon = out !== null && out <= 1;
     const when = out === 0 ? 'today' : out === 1 ? 'tomorrow'
@@ -5037,7 +5063,7 @@ function calTime(v, days){
     <div class="calw-head">
       <span class="calw-corner"></span>
       ${days.map(dd => `<div class="calw-dh${isToday(dd) ? ' today' : ''}">
-        <span class="calw-dw">${WD_S[dd.wd]}</span>
+        <span class="calw-dw">${WD_S[dd.wd ?? wdOf(dd.y, dd.m, dd.d)]}</span>
         <span class="calw-dn">${dd.d}</span></div>`).join('')}
     </div>
     <div class="calw-body">

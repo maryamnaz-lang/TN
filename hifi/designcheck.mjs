@@ -44,12 +44,14 @@ if(!/^https?:/.test(TARGET) && !fs.existsSync(fileURLToPath(TARGET))){
 const WIDTHS = (opt('widths') || '390,744,1024,1280').split(',').map(Number).filter(Boolean);
 
 const PW_HINTS = [
+  /* a folder with playwright (or playwright-core) in its node_modules */
+  ...(process.env.TN_PLAYWRIGHT ? [path.join(process.env.TN_PLAYWRIGHT, 'node_modules', '')] : []),
   '/Users/maryam.naz/.npm/_npx/9833c18b2d85bc59/',
   path.join(HERE, 'node_modules', ''),
   path.join(HERE, '..', 'node_modules', ''),
 ];
 function loadPlaywright(){
-  for(const h of PW_HINTS){ try { return createRequire(h)('playwright'); } catch(e){} }
+  for(const h of PW_HINTS) for(const n of ['playwright', 'playwright-core']){ try { return createRequire(h)(n); } catch(e){} }
   try { return createRequire(import.meta.url)('playwright'); } catch(e){}
   console.error('designcheck: cannot resolve `playwright`. Looked in: ' + PW_HINTS.join(', '));
   process.exit(2);

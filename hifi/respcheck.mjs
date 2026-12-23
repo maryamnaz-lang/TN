@@ -77,13 +77,16 @@ const QUIET = has('--quiet'), QUICK = has('--quick');
    this repo. If either moves, the failure is one clear message rather than a
    stack trace. */
 const PW_HINTS = [
+  /* a folder with playwright (or playwright-core) in its node_modules */
+  ...(process.env.TN_PLAYWRIGHT ? [path.join(process.env.TN_PLAYWRIGHT, 'node_modules', '')] : []),
   '/Users/maryam.naz/.npm/_npx/9833c18b2d85bc59/',
   path.join(HERE, 'node_modules', ''),
   path.join(HERE, '..', 'node_modules', ''),
 ];
 function loadPlaywright(){
   for(const h of PW_HINTS){
-    try { return createRequire(h)('playwright'); } catch(e){ /* next */ }
+    for(const n of ['playwright', 'playwright-core'])
+      try { return createRequire(h)(n); } catch(e){ /* next */ }
   }
   try { return createRequire(import.meta.url)('playwright'); } catch(e){}
   console.error('respcheck: cannot resolve the `playwright` package.\n' +

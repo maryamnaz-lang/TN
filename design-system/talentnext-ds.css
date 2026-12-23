@@ -14,7 +14,7 @@
 
        cd design-system && python3 build-ds.py
 
-   Rules kept: 6453.  Rules dropped as product-specific: 225.
+   Rules kept: 6518.  Rules dropped as product-specific: 225.
    Fonts are embedded, so this one file is the whole dependency.
    Hover state layers are disarmed, as in the portal.
    ========================================================================== */
@@ -10310,3 +10310,108 @@ button.btn-p:active,
 .app .page > .sec:last-child::after{display:none}
 .app .page > .sec.dark-card + .sec:has(> .sec-h){padding-top:var(--s05)}
 .app .page > .sec:not(.dark-card):is(:has(> .stats), :has(> .facts), :has(> .certban), :has(> .tile-stack), :has(> .tile), :has(> .cardrow), :has(> .gcard), :has(> .kv), :has(> .stat), :has(> .note), :has(> .plate), :has(> .lcal-row)):has(+ .sec > .sec-h){padding-bottom:var(--s05)}
+
+/* ---- 140-responsive.css ---- */
+.app .page .stats{grid-template-columns:repeat(auto-fit,minmax(max(
+    clamp(25% - 1px, (880px - 100%) * 999, 50% - 1px),
+    clamp(0px, (430px - 100%) * 999, 100%)),1fr))}
+.app .page .stats > .stat:last-child:nth-child(odd){grid-column:auto / -1}
+.app .shell-logo,
+.app .shell-logo img{flex-shrink:0}
+.app .shell-right{flex-shrink:0}
+.app .crumb-bar{overflow:hidden}
+.app .crumb-trail{max-width:100%}
+.app .dark-card .dc-hd-r > .dc-t:has(~ .dc-when){flex:1 1 auto}
+.app .dark-card .dc-hd-r > .dc-when{margin-left:0}
+.app .view-col:has(> .rev-float) > .main > .page{padding-bottom:176px}
+.app .tq.scene{display:grid; gap:var(--s04); padding:var(--s05) var(--pad-x); border-bottom:1px solid var(--rule); cursor:default}
+@container app (max-width:899.98px){
+  .app .call-foot{order:3}
+  .app .call-body:not(:has(.call-col)) .call-main{flex:1 1 auto; aspect-ratio:auto}
+  .app .call-col{flex:1 1 auto}
+}
+.app .call-people > .call-p:last-child:nth-child(odd){grid-column:1 / -1}
+@container app (max-width:599.98px){
+  .app .wing-lvl .prog-top{flex-wrap:wrap; row-gap:var(--s03)}
+  .app .wing-lvl .prog-top > div:first-child{flex:1 1 100%}
+  .app .wing-lvl .prog-top > .prog-day{margin-left:0; text-align:left; align-items:flex-start}
+}
+@container app (min-width:900px) and (max-width:1199.98px){
+  .app .agt:not(.agt-crs){grid-template-columns:minmax(0,1fr) auto auto var(--agt-act-w)}
+  .app .agt:not(.agt-crs) > .agt-h > .agt-c:nth-child(2){display:none}
+  .app .agt:not(.agt-crs) .agt-who{grid-column:1; grid-row:1}
+  .app .agt:not(.agt-crs) .agt-tags{grid-column:1 / -1; grid-row:2}
+  .app .agt:not(.agt-crs) .agt-exp{grid-column:2; grid-row:1}
+  .app .agt:not(.agt-crs) .agt-fee{grid-column:3; grid-row:1}
+  .app .agt:not(.agt-crs) .agt-act{grid-column:4; grid-row:1}
+  .app .agt:not(.agt-crs) > .agt-r{row-gap:var(--s04)}
+}
+.app .agt-n{flex-wrap:wrap; row-gap:var(--s01)}
+@container app (max-width:899.98px){
+  .app .agt:not(.agt-crs) > .agt-r{grid-template-columns:auto auto minmax(0,1fr); align-items:center; column-gap:var(--s05)}
+  .app .agt:not(.agt-crs) .agt-act{grid-column:3; grid-row:3; justify-content:flex-end}
+}
+@container app (max-width:399.98px){
+  .app .sec-prog .prog-figs > span{flex-direction:column; align-items:flex-start; gap:var(--s02)}
+  .app .sec-prog .prog-ic{align-self:flex-start}
+}
+@container app (min-width:900px) and (max-width:1319.98px){
+  .app .sec-prog .prog-figs > span{flex-direction:column; align-items:flex-start; gap:var(--s02)}
+  .app .sec-prog .prog-ic{align-self:flex-start}
+}
+.app .eo-fl{flex-wrap:wrap; row-gap:var(--s02)}
+@container app (max-width:399.98px){
+  .app .page .facts.eo-facts{grid-template-columns:1fr; row-gap:var(--s05)}
+}
+@container app (max-width:899.98px){
+  .app .payrow > .pay-n,
+  .app .payrow > .pay-a{grid-row:1}
+  .app .payrow > .pay-d{grid-column:1; grid-row:2}
+  .app .payrow > .pay-r{grid-column:2; grid-row:2}
+  .app .payrow > .pay-c{grid-column:1 / -1; grid-row:3}
+  .app .payrow > .pay-c:empty{display:none}
+  .app .view-col .main .page .payrow::after{left:0; right:0}
+}
+.app .cardrow-t:has(> .pill-def){display:flex; flex-wrap:wrap; align-items:center; gap:var(--s01) var(--s04)}
+.app .cardrow-t > .pill-def{margin-left:0}
+.app .ch-m .ai-inline{display:inline-flex; align-items:center; gap:var(--s02); white-space:nowrap}
+@container app (max-width:599.98px){
+  .app .ch-m > .sep:has(+ .ai-inline){display:none}
+}
+@container app (max-width:599.98px){
+  .app .bk-row{flex-wrap:wrap; row-gap:var(--s03)}
+  .app .bk-row > .bk-day{flex:1 0 100%; width:auto; flex-direction:row; align-items:baseline; justify-content:flex-start; gap:var(--s03); padding:0; border-right:0}
+  .app .bk-row > .cardrow-b{flex:1 1 0}
+}
+@container app (max-width:899.98px){
+  .app .page .sec > .sec-h.aih > .aih-a:not(:has(.btn-p)):has(> .btn){flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:flex-start}
+  .app .page .sec > .sec-h.aih > .aih-a:not(:has(.btn-p)) > :is(.btn-g, .btn-t){padding-left:0}
+}
+.app .empty .flag-t svg{margin:0}
+.app .page .sec-h.found-h > .found-t,
+.app .scene-ask,
+.app .disc-act{min-height:24px}
+.app .page .lnk{min-height:24px}
+.app .auth-card .pw-eye{right:8px; width:32px; height:32px}
+.app .auth-card .form-page .ph-back{min-width:24px; min-height:24px}
+.app .notif-all{min-height:24px}
+@container app (max-width:599.98px){
+  .app .modal .sheet-b.dd-open{overflow-y:auto}
+  .app .modal .dd.on > .dd-menu,
+  .app .modal .fdd.on > .fdd-menu,
+  .app .modal .fdate.on > .fdate-pop{position:relative; top:auto; bottom:auto; left:auto; right:auto; margin-top:var(--s02)}
+}
+.app .modal .sheet-b.dd-open:has(.f ~ .f ~ .f ~ .f ~ .f),
+.app .modal .sheet-b.dd-open:has(.f ~ .f ~ .f):has(.fdate.on){overflow-y:auto}
+.app .modal .sheet-b.dd-open:has(.f ~ .f ~ .f ~ .f ~ .f) .fdd.on > .fdd-menu,
+.app .modal .sheet-b.dd-open:has(.f ~ .f ~ .f) .fdate.on > .fdate-pop{position:relative; top:auto; left:auto; right:auto; margin-top:var(--s02)}
+@container app (max-width:599.98px){
+  .app .page .sec > .sec-h:has(> .pfe-acts > .btn + .btn){flex-wrap:wrap; row-gap:var(--s04)}
+  .app .page .sec > .sec-h:has(> .pfe-acts > .btn + .btn) > :not(.pfe-acts){flex:1 0 100%}
+  .app .pfe-acts > .btn{white-space:nowrap}
+}
+@container app (max-width:599.98px){
+  .app .sheet-f .btn{flex:1 1 auto; white-space:nowrap}
+  .app .modal .tm-row:has(.dd.on){align-items:start}
+  .app .modal .tm-row:has(.dd.on) > :not(.dd){align-self:start; padding-top:var(--s04)}
+}

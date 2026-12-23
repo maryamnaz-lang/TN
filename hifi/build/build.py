@@ -1440,7 +1440,13 @@ css = '\n'.join((here / f).read_text() for f in
                  # `opts.shareFor`, inert without it. Last, after §38/§111 (the two
                  # scene components) and §63 (states no type; the glyph white is an
                  # icon treatment, the §134/§135 precedent).
-                 '139-sharescene.css',])
+                 '139-sharescene.css',
+                 # §140 — RESPONSIVE CORRECTIONS from the project-wide audit
+                 # (23 Dec 2026): figure-cell columns, app-bar wordmark, the call
+                 # on a phone, the agents table, the phone ledger, 24px targets.
+                 # Last because every rule corrects a component an earlier layer
+                 # owns. States no type (that is §63). Crosses to the DS.
+                 '140-responsive.css',])
 # ==========================================================================
 # NO HOVER
 # The state layer was fighting the layout everywhere it appeared: a wash on a

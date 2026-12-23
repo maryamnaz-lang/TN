@@ -14,7 +14,7 @@
      The <style> block is PROTOTYPE CHROME AND NOTHING ELSE (the device frame,
      the viewport picker, the wordmark size, a toast host) — no product rule.
      ========================================================================== -->
-<link rel="stylesheet" href="design-system/talentnext-ds.css?b=ad5ea3cd">
+<link rel="stylesheet" href="design-system/talentnext-ds.css?b=fc49ce94">
 <style id="admin-auth-slider">
 /* THE FRONT DOOR IS A SLIDER — ported verbatim from the candidate portal's
    §132 (hifi/build/132-authslide.css). That layer is hifi-only
@@ -1677,6 +1677,139 @@ input:-webkit-autofill:focus{
 .app .lvl-block-d{display:block; color:var(--text-secondary); margin-top:var(--s02)}
 .app .lvl-block-d.awaiting{color:var(--text-helper); font-style:normal}
 .app .lvl-block-lead{display:block; margin-top:var(--s02)}
+
+/* ==========================================================================
+   RESPONSIVE CORRECTIONS — project-wide audit, 23 Dec 2026. Admin-local: every
+   selector here is markup only this portal writes. The shared half is §140.
+   ========================================================================== */
+
+/* HEADING ACTIONS SHARE ONE ROW BELOW 900. The design system stacks them full
+   width, which on a page with Export + Bulk Import + Invite User was three
+   centred lines under every heading; a kebab got a line to itself. They sit in
+   one wrapping row from the left, and a menu alone stays on the heading's row. */
+@container app (max-width:899.98px){
+  .app[data-portal="admin"] .page .sec > .sec-h.aih > .aih-a,
+  .app[data-portal="admin"] .page .sec > .hd-srch > .hd-srch-t > .sec-h.aih > .aih-a{
+    flex-direction:row; flex-wrap:wrap; justify-content:flex-start; align-items:center;
+    gap:var(--s03) var(--s05)}
+  .app[data-portal="admin"] .page .sec .sec-h.aih:has(> .aih-a .rowmenu){flex-wrap:nowrap; align-items:flex-start}
+  .app[data-portal="admin"] .page .sec .sec-h.aih:has(> .aih-a .rowmenu) > .aih-b{flex:1 1 0}
+  .app[data-portal="admin"] .page .sec .sec-h.aih:has(> .aih-a .rowmenu) > .aih-a{
+    width:auto; margin-left:auto; flex-wrap:nowrap; align-self:flex-start}
+}
+
+/* THE PERSON HEAD IS ONE ROW ON A PHONE: face, name, menu. It wrapped whenever
+   the sub-line was long, so the same page had the face beside the name for one
+   record and above it for the next. */
+@container app (max-width:599.98px){
+  .app .idhead:has(> .idhead-act){flex-wrap:nowrap; align-items:flex-start; gap:var(--s04)}
+  .app .idhead:has(> .idhead-act) > :not(.idphoto):not(.idhead-act){flex:1 1 0; min-width:0; overflow-wrap:anywhere}
+  .app .idhead:has(> .idhead-act) > .idhead-act{flex:none; flex-wrap:wrap; justify-content:flex-end}
+}
+
+/* THE FILTERS ARE A TWO-COLUMN GRID ON A PHONE. They were right-aligned pills of
+   four different widths, each date on a line of its own. `!important` answers the
+   inline width `filterDate` writes for desktop. */
+@container app (max-width:599.98px){
+  .app .lst-tools > .srch{flex:1 1 100%; max-width:none}
+  .app .lst-tools > .lst-filters,.app .dash-dates{
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s03);
+    width:100%; margin-left:0}
+  .app :is(.lst-filters,.dash-dates) :is(.fdd,.fdd-t,.fdate-filter){width:100%; min-width:0}
+  .app :is(.lst-filters,.dash-dates) .fdd-t{justify-content:space-between}
+  .app :is(.lst-filters,.dash-dates) .fdate-filter .fdate-t{width:100% !important; flex:1 1 auto; min-width:0}
+  .app :is(.lst-filters,.dash-dates) .fdate-val{overflow:hidden; text-overflow:ellipsis}
+  .app .dash-dates .dash-period{display:flex; margin-left:0; min-width:0}
+  .app .lst-filters > .lc-drange{display:contents}
+  /* a dated field drops its calendar mark: the date and its clear need the room */
+  .app :is(.lst-filters,.dash-dates) .fdate-filter:has(> .fdate-x) .fdate-ic{display:none}
+}
+
+/* A TREND CHART KEEPS ITS SIZE ON A PHONE AND SCROLLS. Scaled to 340px a
+   30-bar chart was 50px tall with 2px axis labels. The axis type is set here in
+   chart units (1000 across), so it renders near 10px at both sizes. */
+.app .lchart-scr{overflow-x:auto; overflow-y:hidden; scrollbar-width:none}
+.app .lchart-scr::-webkit-scrollbar{display:none}
+.app .lchart-svg text{font-size:10px}
+@container app (max-width:699.98px){
+  .app .lchart-scr > .lchart-svg{width:720px; max-width:none}
+  .app .lchart-svg text{font-size:14px}
+}
+
+/* THE TWO MONEY CARDS STACK UNTIL BOTH FIT. The Payouts card takes its own width
+   and at 1024 left the earnings card 2px for "Interview Payments". */
+@container app (min-width:900px) and (max-width:1199.98px){
+  .app .pay-row{grid-template-columns:1fr}
+}
+
+/* THE NOTIFICATIONS PAGE DRAWS ITS MARK LIKE THE PANEL DOES (DESIGN.md §3): a
+   bare glyph, accent while unread and grey once read. It was the avatar disc,
+   black glyph on dark grey. */
+.app .ntf-ic{flex:none; width:24px; display:grid; place-items:center; align-self:flex-start; color:var(--text-secondary)}
+.app .ntf-ic svg{width:20px; height:20px; display:block}
+.app .ntf.un .ntf-ic{color:var(--accent)}
+
+/* 24px targets, WCAG 2.5.8 */
+.app .btn.acc-link,.app .iv-tx-link,.app .perm-acc-c{min-height:24px}
+.app .tbl-cb{min-width:24px}
+.app .gper button,.app .lchart-leg button{min-height:24px}
+
+/* THE RECORD FORM IS THE WHOLE FRAME BELOW 860, which is what §44 says of every
+   side panel. This portal's own width rule for it (37% of the frame) landed later
+   at the same weight, so on a phone the form was a 78px strip with one word of
+   each label showing. */
+@container app (max-width:859.98px){
+  .app .peek.peek-form{--peek-w:100%; width:auto; margin-left:0}
+}
+
+/* A FILTER'S CALENDAR OPENS UNDER THE FILTERS, NOT UNDER ITS OWN PILL. It is
+   266px and hung from the pill's right edge, so from a pill on the left of a
+   phone two thirds of it was off the screen. The group is what it hangs from. */
+@container app (max-width:899.98px){
+  .app :is(.lst-filters,.dash-dates){position:relative}
+  .app :is(.lst-filters,.dash-dates) .fdate-filter{position:static}
+  .app :is(.lst-filters,.dash-dates) .fdate-pop{left:0; right:auto}
+}
+@container app (max-width:599.98px){
+  .app :is(.lst-filters,.dash-dates) .fdate-pop{right:0; width:auto}
+  .app .lst-filters .fdd-t{overflow:hidden; text-overflow:ellipsis}
+  /* a field's calendar in a dialog follows §140.12: in the flow */
+  .app .modal .fdate.on .fdate-pop{width:auto}
+}
+
+/* three figures across only where three fit */
+@container app (max-width:899.98px){
+  .app .page .iv-stats{grid-template-columns:1fr}
+  .app .page .iv-stats > .stat:last-child{grid-column:auto}
+}
+
+/* A PERSON WITH TWO ROLES HAS A SWITCHER BESIDE THE MENU; on a phone the pair
+   takes the line under the name rather than 70px of the name's own line. */
+@container app (max-width:599.98px){
+  .app .idhead:has(.roleswitch){flex-wrap:wrap}
+  .app .idhead:has(.roleswitch) > .idhead-act{flex:1 0 100%; justify-content:space-between}
+  .app .idhead:has(.roleswitch) .roleswitch-menu{left:0; right:auto}
+  .app .cardrow:has(> .cardrow-a > :nth-child(2)){flex-wrap:wrap}
+  .app .cardrow:has(> .cardrow-a > :nth-child(2)) > .cardrow-b{flex:1 1 0}
+  .app .cardrow:has(> .cardrow-a > :nth-child(2)) > .cardrow-a{flex:1 0 100%; margin-left:0; padding-left:calc(40px + var(--s05))}
+}
+
+/* room under the pagination while its menu is open, so the last size is not
+   behind the bulk action bar */
+.app .page:has(.pgn-dd.on){padding-bottom:200px}
+.app .tbl .acct-link{min-width:24px; min-height:24px; text-align:inherit}
+.app .perm-acc .perm-acc-c{min-width:24px}
+.app .perm-grid .btn[aria-pressed]{min-width:24px; min-height:24px}
+.app .fdd-chip-x{width:24px; height:24px; padding:0; align-items:center; justify-content:center; margin:-3px -5px -3px 0}
+/* a role being edited on a phone: Cancel and Update take the line under its name */
+@container app (max-width:599.98px){
+  .app .perm-acc .perm-acc-h:has(.perm-acc-a > .btn + .btn){flex-wrap:wrap; row-gap:var(--s03)}
+  .app .perm-acc .perm-acc-h:has(.perm-acc-a > .btn + .btn) > .perm-acc-a{order:3; flex:1 0 100%}
+}
+/* the fifteen-level filters scroll inside themselves instead of running past the page */
+.app .lst-filters .fdd-menu{max-height:320px; overflow-y:auto}
+/* the date pill draws its box on the wrapper, so the wrapper shows the focus */
+.app .fdate-filter:focus-within{border-color:var(--text-primary)}
 </style>
 </head>
 <body>
@@ -1693,7 +1826,7 @@ input:-webkit-autofill:focus{
   </div>
 </div>
 
-<script src="design-system/talentnext-ds.js?b=ad5ea3cd"></script>
+<script src="design-system/talentnext-ds.js?b=fc49ce94"></script>
 <script>
 /* ==========================================================================
    THE SUPER ADMIN PORTAL
@@ -3385,7 +3518,7 @@ function lineChart(series, opts = {}){
   const leg = opts.noLeg ? '' : series.map(s => `<span class="lc-chip"><span class="lc-dot" style="background:${s.color}"></span>${esc(s.name)}</span>`).join('');
   const filt = opts.filterId ? chartFilter(opts.filterId) : '';
   const anim = opts.filterId && S.gperAnim === opts.filterId ? ' lc-anim' : '';
-  return `<div class="lchart${anim}"><div class="lchart-leg"><span class="lc-chips">${leg}</span>${filt}</div><svg class="lchart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.aria || 'Trend by series')}">${defs}${grid}${areas}${lines}${avgEl}${markEl}${xlab}</svg></div>`;
+  return `<div class="lchart${anim}"><div class="lchart-leg"><span class="lc-chips">${leg}</span>${filt}</div><div class="lchart-scr"><svg class="lchart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.aria || 'Trend by series')}">${defs}${grid}${areas}${lines}${avgEl}${markEl}${xlab}</svg></div></div>`;
 }
 /* GROUPED BAR CHART — side-by-side bars per category, one group of bars per month
    (Figma "Charts", Maryam 21 Sep 2026). Same wrapper/legend/axis language as
@@ -3423,7 +3556,7 @@ function barChart(series, opts = {}){
   const leg = series.map(s => `<span class="lc-chip"><span class="lc-dot" style="background:${s.color}"></span>${esc(s.name)}</span>`).join('');
   const filt = opts.filterId ? chartFilter(opts.filterId) : '';
   const anim = opts.filterId && S.gperAnim === opts.filterId ? ' lc-anim' : '';
-  return `<div class="lchart${anim}"><div class="lchart-leg"><span class="lc-chips">${leg}</span>${filt}</div><svg class="lchart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.aria || 'By month')}">${grid}${bars}${xlab}</svg></div>`;
+  return `<div class="lchart${anim}"><div class="lchart-leg"><span class="lc-chips">${leg}</span>${filt}</div><div class="lchart-scr"><svg class="lchart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.aria || 'By month')}">${grid}${bars}${xlab}</svg></div></div>`;
 }
 /* SEMICIRCLE GAUGE (Figma node 1-601 "Total viewers", Maryam 22 Sep 2026) — a 180°
    arc where the FOREGROUND segment(s) fill a light-grey background track, a centred
@@ -5531,9 +5664,9 @@ function homeNotifs(){
       unreadCount() ? '<button class="btn btn-g btn-sm noic" data-readall="1">Mark All Read</button>' : '')}
     ${filterStrip('nf', 'all', [['all', 'All', ADMIN_NOTIF.length], ['unread', 'Unread', ADMIN_NOTIF.filter(n => !isRead(n)).length]])}
     ${rows.length ? `<div class="tile-stack mt4">
-      ${rows.map(n => `<button class="mem clk${isRead(n) ? '' : ' nrow un'}" data-go="${esc(n.go)}" data-read="${esc(n.h)}">
-        <span class="mem-av" aria-hidden="true">${ic(n.ic)}</span>
-        <span class="mem-b"><span class="mem-n">${esc(n.h)}${isRead(n) ? '' : ' <span class="dot on" style="display:inline-block;vertical-align:middle"></span>'}</span>
+      ${rows.map(n => `<button class="mem clk ntf${isRead(n) ? '' : ' un'}" data-go="${esc(n.go)}" data-read="${esc(n.h)}">
+        <span class="ntf-ic" aria-hidden="true">${ic(n.ic)}</span>
+        <span class="mem-b"><span class="mem-n">${esc(n.h)}</span>
           <span class="mem-m">${esc(n.t)}</span></span>
         <span class="t-caption">${esc(n.w)}</span>
       </button>`).join('')}
@@ -8252,9 +8385,11 @@ function candProfile(c){
     points: 200 + (h % 1600),
     courses: h % 3,
     role: CAND_ROLES[h % CAND_ROLES.length],
-    industry: CAND_INDS[(h >> 3) % CAND_INDS.length],
+    /* `>>>`, NOT `>>`: `h` is an unsigned 32-bit hash and `>>` reads it as signed,
+       so half the names gave a negative index and printed "undefined". */
+    industry: CAND_INDS[(h >>> 3) % CAND_INDS.length],
     years: (1 + h % 12) + ' years',
-    aspiration: CAND_ASP[(h >> 5) % CAND_ASP.length]
+    aspiration: CAND_ASP[(h >>> 5) % CAND_ASP.length]
   };
 }
 /* THE FACT-BAND CELL — the candidate portal's `pfFact` (§105), whole. The
@@ -9112,7 +9247,7 @@ function agentsAll(){
         personCell(a.name, a.email),
         a.rank ? String(a.rank) : '—',
         a.status === 'invited' ? '—' : agScoreCell(a),
-        String(a.interviewed),
+        String(a.interviewed || 0),
         a.status === 'invited' ? '—' : agTrainCell(a),
         rangeLabel(agRange(a)),
         a.fee ? money(a.fee) : '—',
@@ -9159,7 +9294,7 @@ function marketplaceView(){
         personCell(a.name, a.email),
         a.rank ? String(a.rank) : '—',
         agScoreCell(a),
-        String(a.interviewed),
+        String(a.interviewed || 0),
         rangeLabel(agRange(a)),
         a.fee ? money(a.fee) : '—',
         rowActs(agMarketActs(a))
@@ -9255,7 +9390,7 @@ function agentMarketPanel(a){
       ]))}
     ${stats([
       ['star', 'Agent Score', `${starMark} ${n.toFixed(1)}`, scoreLabel(n)],
-      ['video', 'Interviews conducted', String(a.interviewed), 'lifetime'],
+      ['video', 'Interviews conducted', String(a.interviewed || 0), 'lifetime'],
       ['chart', 'Marketplace rank', a.rank ? '#' + a.rank : '—', a.rank ? 'by Agent Score' : 'not ranked'],
       ['route', 'Assessment range', rangeLabel(agRange(a)), 'shown to candidates']
     ])}
@@ -9304,7 +9439,7 @@ function agentsDetail(){
     </div>
     ${stats([
       ['bank', 'Total earnings', money(earnings), 'Net amount'],
-      ['video', 'Interviewed', String(a.interviewed), 'sessions conducted'],
+      ['video', 'Interviewed', String(a.interviewed || 0), 'sessions conducted'],
       ['wallet', 'Own fee', money(a.fee), 'set by the agent'],
       ['route', 'Assessment range', rangeLabel(agRange(a)), 'Cohorts']
     ])}
@@ -10808,9 +10943,9 @@ function cohortsLeaderDetail(){
   <section class="sec">
     ${secHead('Cohorts led')}
     ${led.length ? table(
-      [{label:'Cohort'}, {label:'Track'}, {label:'Started'}, {label:'Progress'}, {label:'Status'}],
+      [{label:'Cohort'}, {label:'Started'}, {label:'Progress'}, {label:'Status'}],
       led.map(c => ({id:c.id, go:'cohorts/detail/' + c.id, cells:[
-        esc(c.name), esc(c.track || '—'),
+        esc(c.name),
         c.start ? esc(mdy(c.start)) : '—',
         cohortProgress(c) || (c.status === 'forming' ? 'Not started' : cap(c.status)),
         tag(c.status)
@@ -15815,6 +15950,16 @@ function tidyPh(){
     ph.querySelectorAll('.ph-main > *, .ph > *:not(.ph-main)').length === 1 &&
     ph.querySelectorAll('.ph-top > *').length === 1);
 }
+/* THE SELECTED TAB IS ALWAYS ON SCREEN (audit, 23 Dec 2026). A strip scrolls
+   sideways when it does not fit, and every render rebuilds it at scrollLeft 0, so
+   on a phone the last tabs of Settings opened with nothing in view selected. Sets
+   the strip's own scroll only; the page does not move. */
+function tabsInView(){
+  for(const s of device.querySelectorAll('.cs')){
+    const on = s.querySelector(':scope > .on');
+    if(on && s.scrollWidth > s.clientWidth) s.scrollLeft = on.offsetLeft - (s.clientWidth - on.offsetWidth) / 2;
+  }
+}
 function placeTopbar(){
   try { drawTrail(); tidyPh(); } catch(e){ console.warn('topbar', e); }
 }
@@ -16156,6 +16301,7 @@ function render(){
     }
   } catch(e){ console.warn('talsum', e); }
 
+  try { tabsInView(); } catch(e){ console.warn('tabs', e); }
   try { syncSheetSubmit(); } catch(e){ console.warn('sheetsubmit', e); }
   S.gperAnim = null;   /* one-render marker: the just-switched chart has painted its grow-in, clear it */
   writeHash();

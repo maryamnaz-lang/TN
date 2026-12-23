@@ -1096,6 +1096,10 @@ LAYERS = [
     # spacing rides in via §10/§75/§101, which already cross. (§137 is skipped —
     # it is hifi-only in NOT_IN_DS; §138 is not.) Crosses to every portal.
     '138-secrhythm.css',
+    # §140 — responsive corrections to shared components (audit, 23 Dec 2026).
+    # Crosses whole: the figure cells, the app bar, the black card's time slot
+    # and the 24px targets are the agent and admin portals' too.
+    '140-responsive.css',
 ]
 
 # ==========================================================================

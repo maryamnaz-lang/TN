@@ -1,0 +1,271 @@
+/* ==========================================================================
+   §140 — RESPONSIVE CORRECTIONS FROM THE PROJECT-WIDE AUDIT (23 Dec 2026)
+
+   One late layer for the faults a browser sweep of every screen at ten
+   viewports (360 to 1920) found in SHARED components. Each rule is a
+   correction to a component an earlier layer owns, and has to land after it;
+   none of them changes how a component looks where it already had room.
+
+   IT STATES NO TYPE. Sizes, weights, case and ink are §63's.
+   IT CROSSES TO THE DESIGN SYSTEM, so the two hand-written portals get the
+   same corrections from the same line.
+   ========================================================================== */
+
+/* ------------------------------------------------------------------ 140.1 ---
+   THE FIGURE CELLS CHOOSE THEIR COLUMNS FROM THE ROOM THEY ACTUALLY HAVE
+
+   §29 draws a cell as mark | label | figure, with the figure right-middle
+   (Maryam, 1 Sep 2026). That needs about 220px. §10.628 gave two columns below
+   a 700px APP and four above it, so a 390 phone made 171px cells and a tablet
+   175, and after the mark, the figure and the padding the label was left with
+   8 to 60px: "Learning Time" set one letter to a line.
+
+   STACKING THE FIGURE UNDER THE LABEL WAS THE OTHER WAY OUT AND IS NOT TAKEN,
+   because the right-middle figure is an instruction. Fewer columns keep it.
+
+   THE SUM IS A SWITCH, NOT A SIZE. `clamp(low, (T - 100%) * 999, high)` is
+   `low` when the row is wider than T and `high` when it is narrower, so the
+   minimum track is a quarter of the row, then half, then all of it: 4, 2, 1
+   and never the 3 + 1 that leaves a grey hole in a grid whose hairlines are
+   its gaps. It reads the ROW's width rather than the app's, which is what lets
+   it hold with the drawer open, the peek panel open or the centred gutter on.
+   The 1px off each share is the grid's own 1px gap. */
+.app .page .stats{
+  grid-template-columns:repeat(auto-fit,minmax(max(
+    clamp(25% - 1px, (880px - 100%) * 999, 50% - 1px),
+    clamp(0px, (430px - 100%) * 999, 100%)),1fr))}
+
+/* A three-cell row in the two-column state: the last cell takes the row, so
+   the grid ground does not show through where a fourth would be. */
+.app .page .stats > .stat:last-child:nth-child(odd){grid-column:auto / -1}
+
+/* ------------------------------------------------------------------ 140.2 ---
+   THE APP BAR'S WORDMARK DOES NOT GIVE WAY, THE TRAIL DOES
+
+   Both were `0 1 auto`, so on a phone the bar took the shortfall out of the
+   image as well and drew the wordmark 5% too narrow for its height. §78.1's
+   argument is that the trail absorbs the slack; it should absorb the shortage
+   too, and it is the one item that knows how to (it ellipsises). */
+.app .shell-logo,.app .shell-logo img{flex-shrink:0}
+.app .shell-right{flex-shrink:0}
+.app .crumb-bar{overflow:hidden}
+.app .crumb-trail{max-width:100%}
+
+/* ------------------------------------------------------------------ 140.3 ---
+   A TIME THAT WRAPS IN A BLACK CARD'S HEADING READS FROM THE LEFT
+
+   §75's auto margin holds the slot right whether or not the row wrapped. That
+   is right for the button and wrong for the fact: "Today, 2:00 PM" alone on a
+   second line, hard right, belongs to nothing. The heading takes the slack
+   instead, which puts the time in the same place on one line and under the
+   heading's first letter on two. */
+.app .dark-card .dc-hd-r > .dc-t:has(~ .dc-when){flex:1 1 auto}
+.app .dark-card .dc-hd-r > .dc-when{margin-left:0}
+
+/* ------------------------------------------------------------------ 140.4 ---
+   A PAGE CARRYING THE FLOATING RATING PILL ENDS ABOVE IT
+
+   `.page` closes with 96px, which clears the Tal dock (66 + 16) and not the
+   pill §130 pins above the dock, so the last row of a held or finished page
+   could not be scrolled out from under it. */
+.app .view-col:has(> .rev-float) > .main > .page{padding-bottom:176px}
+
+/* ------------------------------------------------------------------ 140.5 ---
+   A MARKED LINE IN THE INTERVIEW TRANSCRIPT IS STILL A LINE
+
+   The row is `.tq.scene` and `.scene` is ALSO §38's clip card, which lands
+   later at the same weight: `display:flex`, `padding:0`. So the marked lines,
+   the ones the page exists to point at, lost their time column and ran to the
+   wall at every width. The row's own geometry (§16.123), restated by the pair. */
+.app .tq.scene{
+  display:grid;gap:var(--s04);
+  padding:var(--s05) var(--pad-x);
+  border-bottom:1px solid var(--rule);cursor:default}
+
+/* ------------------------------------------------------------------ 140.6 ---
+   THE CALL FILLS A PHONE
+
+   §60 holds the feed at 16:9 below 900 so it does not take the whole screen.
+   With a column under it that is right. An interview has no column: the feed
+   was 219px, the controls sat in the middle of the frame and the lower half
+   was blank. With nothing under it the feed takes the height, and in both
+   cases the controls are the last thing on the screen, where a thumb is. */
+@container app (max-width:899.98px){
+  .app .call-foot{order:3}
+  .app .call-body:not(:has(.call-col)) .call-main{flex:1 1 auto;aspect-ratio:auto}
+  .app .call-col{flex:1 1 auto}
+}
+/* an odd head-count left the grid's grey ground showing as an empty tile */
+.app .call-people > .call-p:last-child:nth-child(odd){grid-column:1 / -1}
+
+/* ------------------------------------------------------------------ 140.7 ---
+   THE LEVEL CARD'S POSITION GOES UNDER THE LEVEL ON A PHONE
+
+   "1–5 of 15 levels / Levels in this track" beside a two-line sub-heading had
+   72px to say it in, and took three lines each. */
+@container app (max-width:599.98px){
+  .app .wing-lvl .prog-top{flex-wrap:wrap;row-gap:var(--s03)}
+  .app .wing-lvl .prog-top > div:first-child{flex:1 1 100%}
+  .app .wing-lvl .prog-top > .prog-day{margin-left:0;text-align:left;align-items:flex-start}
+}
+
+/* ------------------------------------------------------------------ 140.8 ---
+   THE AGENTS TABLE
+
+   AT 900 TO 1199 the reading column is about 640px and holds five tracks, one
+   of them the 200 the ask control reserves: "B1–B4 · 121 interviews" stood
+   three lines tall beside "Recommended" hanging into the next column. There is
+   no room for the chips as a column, so they take a line under the person,
+   which is where the phone card puts them, and their heading goes with them.
+
+   ON A PHONE the experience and rate sat on one loose row and Book on another
+   below it. Three facts about one decision: they are one row now. */
+@container app (min-width:900px) and (max-width:1199.98px){
+  .app .agt:not(.agt-crs){
+    grid-template-columns:minmax(0,1fr) auto auto var(--agt-act-w)}
+  .app .agt:not(.agt-crs) > .agt-h > .agt-c:nth-child(2){display:none}
+  .app .agt:not(.agt-crs) .agt-who{grid-column:1;grid-row:1}
+  .app .agt:not(.agt-crs) .agt-tags{grid-column:1 / -1;grid-row:2}
+  .app .agt:not(.agt-crs) .agt-exp{grid-column:2;grid-row:1}
+  .app .agt:not(.agt-crs) .agt-fee{grid-column:3;grid-row:1}
+  .app .agt:not(.agt-crs) .agt-act{grid-column:4;grid-row:1}
+  .app .agt:not(.agt-crs) > .agt-r{row-gap:var(--s04)}
+}
+.app .agt-n{flex-wrap:wrap;row-gap:var(--s01)}
+@container app (max-width:899.98px){
+  .app .agt:not(.agt-crs) > .agt-r{grid-template-columns:auto auto minmax(0,1fr);align-items:center;column-gap:var(--s05)}
+  .app .agt:not(.agt-crs) .agt-act{grid-column:3;grid-row:3;justify-content:flex-end}
+}
+
+/* ------------------------------------------------------------------ 140.9 ---
+   THE DASHBOARD'S THREE FIGURES, WHERE THE WING IS NARROW
+
+   At 360 and again from 900 to about 1100 (two columns, the wing 271px) each
+   figure has 85px and the mark takes 32 of it, so "Learning time" ran over the
+   divider. The mark goes above the pair in those two bands. */
+@container app (max-width:399.98px){
+  .app .sec-prog .prog-figs > span{flex-direction:column;align-items:flex-start;gap:var(--s02)}
+  .app .sec-prog .prog-ic{align-self:flex-start}
+}
+@container app (min-width:900px) and (max-width:1319.98px){
+  .app .sec-prog .prog-figs > span{flex-direction:column;align-items:flex-start;gap:var(--s02)}
+  .app .sec-prog .prog-ic{align-self:flex-start}
+}
+/* the enrolment card's "N seats left" chip drops under its heading when the
+   two do not fit, instead of crossing into the next cell; and under 400 the
+   four facts are one column, where "8 members enrolled" was three lines */
+.app .eo-fl{flex-wrap:wrap;row-gap:var(--s02)}
+@container app (max-width:399.98px){
+  .app .page .facts.eo-facts{grid-template-columns:1fr;row-gap:var(--s05)}
+}
+
+/* ----------------------------------------------------------------- 140.10 ---
+   THE PHONE LEDGER
+
+   Name | amount over date | card | receipt, in two columns the placement left
+   to auto-flow: a row with no card put its receipt on the date's line and a
+   row with one put it on the next, so no two rows lined up. Every cell has a
+   line: name and amount, date and receipt, card. */
+@container app (max-width:899.98px){
+  .app .payrow > .pay-n,.app .payrow > .pay-a{grid-row:1}
+  .app .payrow > .pay-d{grid-column:1;grid-row:2}
+  .app .payrow > .pay-r{grid-column:2;grid-row:2}
+  .app .payrow > .pay-c{grid-column:1 / -1;grid-row:3}
+  .app .payrow > .pay-c:empty{display:none}
+  /* the row is already inside the gutter; §18's inset hairline paid it twice */
+  .app .view-col .main .page .payrow::after{left:0;right:0}
+}
+
+/* THE "DEFAULT" PILL WRAPPED WITH ITS OWN LEFT MARGIN, so on a phone it sat
+   indented under the card's name. The gap is the line's now. */
+.app .cardrow-t:has(> .pill-def){display:flex;flex-wrap:wrap;align-items:center;gap:var(--s01) var(--s04)}
+.app .cardrow-t > .pill-def{margin-left:0}
+
+/* A FLAG IN A CHAPTER'S META LINE stays with its dot; on a phone, where it
+   always wraps, the middot in front of it was left hanging on the line above. */
+.app .ch-m .ai-inline{display:inline-flex;align-items:center;gap:var(--s02);white-space:nowrap}
+@container app (max-width:599.98px){
+  .app .ch-m > .sep:has(+ .ai-inline){display:none}
+}
+
+/* ---------------------------------------------------------------- 140.10b ---
+   A DIARY ROW ON A PHONE PUTS ITS DAY ABOVE THE BOOKING
+
+   §31's row is day | face | text | arrow, and the day takes 104 with its rule.
+   At 390 that left the text 74px and a two-line description seven lines. The
+   day and time become the row's first line and the rule between the two halves
+   goes with the column it divided. */
+@container app (max-width:599.98px){
+  .app .bk-row{flex-wrap:wrap;row-gap:var(--s03)}
+  .app .bk-row > .bk-day{
+    flex:1 0 100%;width:auto;flex-direction:row;align-items:baseline;justify-content:flex-start;
+    gap:var(--s03);padding:0;border-right:0}
+  .app .bk-row > .cardrow-b{flex:1 1 0}
+}
+
+/* A HEADING'S QUIET ACTIONS DO NOT STRETCH ON A PHONE. §73 stacks a heading's
+   actions full width, which suits a filled button and leaves a bare link
+   centred in the middle of nothing. They start on the heading's own edge. */
+@container app (max-width:899.98px){
+  .app .page .sec > .sec-h.aih > .aih-a:not(:has(.btn-p)):has(> .btn){
+    flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start}
+  .app .page .sec > .sec-h.aih > .aih-a:not(:has(.btn-p)) > :is(.btn-g,.btn-t){padding-left:0}
+}
+/* an icon inside a flag inside an empty state is the flag's, not the state's:
+   it took the 12px under-margin the big mark carries and dropped the word */
+.app .empty .flag-t svg{margin:0}
+
+/* ----------------------------------------------------------------- 140.11 ---
+   NOTHING YOU TAP IS UNDER 24px
+
+   WCAG 2.5.8's floor. These are controls an earlier layer cut to the size of
+   their glyph or their line of text. Height only, so no label moves sideways;
+   the eye in a password field keeps its 16px glyph in a 32px box, re-centred
+   on the same point. */
+.app .page .sec-h.found-h > .found-t,
+.app .scene-ask,.app .disc-act{min-height:24px}
+.app .page .lnk{min-height:24px}
+.app .auth-card .pw-eye{right:8px;width:32px;height:32px}
+.app .auth-card .form-page .ph-back{min-width:24px;min-height:24px}
+.app .notif-all{min-height:24px}
+
+/* ----------------------------------------------------------------- 140.12 ---
+   AN OPEN DROPDOWN IN A DIALOG CAN ALWAYS BE REACHED
+
+   §123.4 lifts the sheet body's clip so a menu can float over the footer, which
+   is right for a short dialog in a tall frame. It fails twice: on a phone the
+   sheet is docked to the bottom, so a menu under the last field opened below
+   the screen; and a form taller than the sheet lost its scroll along with its
+   clip and pushed its own footer off the frame. In those two cases the menu
+   lies in the flow under its field and the body goes on scrolling. */
+@container app (max-width:599.98px){
+  .app .modal .sheet-b.dd-open{overflow-y:auto}
+  .app .modal .dd.on > .dd-menu,
+  .app .modal .fdd.on > .fdd-menu,
+  .app .modal .fdate.on > .fdate-pop{position:relative;top:auto;bottom:auto;left:auto;right:auto;margin-top:var(--s02)}
+}
+.app .modal .sheet-b.dd-open:has(.f ~ .f ~ .f ~ .f ~ .f),
+.app .modal .sheet-b.dd-open:has(.f ~ .f ~ .f):has(.fdate.on){overflow-y:auto}
+.app .modal .sheet-b.dd-open:has(.f ~ .f ~ .f ~ .f ~ .f) .fdd.on > .fdd-menu,
+.app .modal .sheet-b.dd-open:has(.f ~ .f ~ .f) .fdate.on > .fdate-pop{
+  position:relative;top:auto;left:auto;right:auto;margin-top:var(--s02)}
+
+/* ----------------------------------------------------------------- 140.13 ---
+   A SECTION IN EDIT MODE GIVES ITS HEADING A LINE ON A PHONE
+
+   Discard Changes and Save Changes are 230px together and cannot shrink, so
+   beside them "Industries you work with" had 31px and eight lines. */
+@container app (max-width:599.98px){
+  .app .page .sec > .sec-h:has(> .pfe-acts > .btn + .btn){flex-wrap:wrap;row-gap:var(--s04)}
+  .app .page .sec > .sec-h:has(> .pfe-acts > .btn + .btn) > :not(.pfe-acts){flex:1 0 100%}
+  .app .pfe-acts > .btn{white-space:nowrap}
+}
+
+/* a dialog's two answers share the row by what they say, so the longer label
+   ("Create Discount Code") stays on one line beside "Cancel"; and an open time
+   menu grows its own column only, leaving the other field where it was */
+@container app (max-width:599.98px){
+  .app .sheet-f .btn{flex:1 1 auto;white-space:nowrap}
+  .app .modal .tm-row:has(.dd.on){align-items:start}
+  .app .modal .tm-row:has(.dd.on) > :not(.dd){align-self:start;padding-top:var(--s04)}
+}
