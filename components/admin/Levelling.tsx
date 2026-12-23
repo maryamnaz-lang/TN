@@ -53,6 +53,9 @@ const Face = ({ name }: { name: string }) => name === "System" ? <>System</> : (
 );
 const exportToast = (n: number) => toast(n ? `Exporting ${n} row${n === 1 ? "" : "s"}. A download link will reach your notifications, valid 7 days.` : "Nothing to export in this filter", n ? "ok" : "warn");
 
+/* MVP: an interview source always reads "First interview" (Maryam, 23 Dec 2026). */
+const srcLabel = (s: string) => (s === "Re-interview" ? "First interview" : s);
+
 /* ---------------- 5.1 The Levelling Log ---------------- */
 export function AdminLevellingLog() {
   useStore();
@@ -63,7 +66,7 @@ export function AdminLevellingLog() {
   const [ovr, setOvr] = useState<string | null>(null);
   const ql = q.toLowerCase();
   const rows = LEVEL_LOG
-    .filter((r) => src === "all" || r.source === src)
+    .filter((r) => src === "all" || srcLabel(r.source) === src)
     .filter((r) => { const d = logISO(r.date); return !d || ((!from || d >= from) && (!to || d <= to)); })
     .filter((r) => !q || [r.cand, r.email || candEmail(r.cand)].some((x) => String(x).toLowerCase().includes(ql)));
   const acts = (r: any): RowAction[] => {
@@ -79,7 +82,7 @@ export function AdminLevellingLog() {
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by candidate name or email" />}
           filters={<>
-            <Dropdown label="Source" value={src} onChange={setSrc} options={["all", "Preliminary quiz", "First interview", "Re-interview"].map((v) => ({ value: v, label: v === "all" ? "All" : v }))} />
+            <Dropdown label="Source" value={src} onChange={setSrc} options={["all", "Preliminary quiz", "First interview"].map((v) => ({ value: v, label: v === "all" ? "All" : v }))} />
             <DateRangeFilter value={[from, to]} onChange={([a, b]) => { setFrom(a); setTo(b); }} />
           </>} />
         {rows.length ? (
@@ -89,7 +92,7 @@ export function AdminLevellingLog() {
             { key: "t", label: "To", cell: (r) => levelLetters(r.to, r.toLetters) },
             { key: "p", label: "Proposed by", cell: (r) => r.proposedBy || "—" },
             { key: "a", label: "Approved by", cell: (r) => r.approvedBy || "—" },
-            { key: "s", label: "Source", cell: (r) => r.source || "—" },
+            { key: "s", label: "Source", cell: (r) => srcLabel(r.source) || "—" },
             { key: "dt", label: "Date", cell: (r) => r.date },
           ]} />
         ) : <div className={`${s.empty} empty-fill`}><Icon name="growth" /><Text role="h4" as="span">No level changes match</Text><Text role="desc" as="span">Nothing in this filter yet.</Text></div>}
@@ -134,7 +137,7 @@ export function AdminLevelChange({ id }: { id: string }) {
           <Fact icon="user" label="Talent agent" value={r.proposedBy ? <Face name={r.proposedBy} /> : "—"} />
           <Fact icon="verified" label="Approved by" value={r.approvedBy ? <Face name={r.approvedBy} /> : "—"} />
           <Fact icon="calendar03" label="Date" value={r.date} />
-          <Fact icon="flag" label="Source" value={r.source || "—"} />
+          <Fact icon="flag" label="Source" value={srcLabel(r.source) || "—"} />
           <Fact icon="captions" label="Transcript" value={quiz || !bk ? "—" : <Link href={`/admin/interviews/recordings/${bk.id}/?tab=transcript`} className={l.tx}>Ready<Icon name="arrowRight" /></Link>} />
         </Facts></div>
       </Section>
@@ -169,7 +172,7 @@ export function AdminApprovals() {
   const [kind, setKind] = useState("all"), [agent, setAgent] = useState("all");
   const ql = q.toLowerCase();
   const rows = pending()
-    .filter((x) => kind === "all" || (kind === "re") === isRe(x.kind))
+    
     .filter((x) => agent === "all" || x.agent === agent)
     .filter((x) => !q || [x.cand, x.agent, x.kind].some((v) => String(v).toLowerCase().includes(ql)));
   return (
@@ -178,7 +181,7 @@ export function AdminApprovals() {
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by candidate or agent" />}
           filters={<>
-            <Dropdown label="Type" value={kind} onChange={setKind} options={[{ value: "all", label: "All" }, { value: "first", label: "First interview" }, { value: "re", label: "Re-interview" }]} />
+            <Dropdown label="Type" value={kind} onChange={setKind} options={[{ value: "all", label: "All" }, { value: "first", label: "First interview" }]} />
             <Dropdown label="Talent agent" value={agent} onChange={setAgent} options={[{ value: "all", label: "All" }, ...AGENTS().map((u) => ({ value: u.name, label: u.name }))]} />
           </>} />
         {rows.length ? (
@@ -208,7 +211,7 @@ function decide(iv: any, decision: string, level: string, letters: string[], dec
     const num = Math.max(100, ...LEVEL_LOG.map((x) => parseInt(String(x.id).slice(2)) || 0)) + 1;
     LEVEL_LOG.unshift({ id: `lc${num}`, candId: c?.id ?? null, cand: iv.cand, email: emailOf(iv.cand), from, fromLetters, to: level, toLetters: letters,
       direction: direction(from, level), proposedBy: iv.agent, decidedOn, approvedBy: "Derek Sole", approvedRole: "Super Admin",
-      source: from ? "Re-interview" : "First interview", date: todayStr(), filed: iv.filed, rating: iv.rating, talType: iv.talType,
+      source: "First interview", date: todayStr(), filed: iv.filed, rating: iv.rating, talType: iv.talType,
       agentLevel: iv.agentLevel, agentLetters: iv.agentLetters, talLevel: iv.talLevel, talLetters: iv.talLetters,
       strengths: iv.strengths, growth: iv.growth, note: iv.note, tal: iv.tal, ...(reason ? { reason } : {}) });
   }, `${iv.cand} set to ${levelLetters(level, letters)}`);
@@ -221,7 +224,7 @@ export function AdminApproval({ id }: { id: string }) {
   const [ovr, setOvr] = useState(false);
   if (!iv) return null;
   const decided = !!iv.decision;
-  const type = isRe(iv.kind) ? "Re-interview" : "First interview";
+  const type = "First interview";
   return (
     <Page>
       <PageHeader back="/admin/levelling/approvals/" title="Level approval" desc={`${iv.cand} · ${iv.agent} · ${iv.when}`} />

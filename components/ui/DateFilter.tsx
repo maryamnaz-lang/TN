@@ -95,7 +95,7 @@ export function DateFilter({ label: l, value, onChange, min, max }: { label: str
    backwards); hovering previews the range; Escape or a click away closes without changing it.
    `onClear` (optional) decides what × does: lists clear to "All dates", the dashboard returns
    to its selected period. Values are ISO, [] for none. */
-export function DateRangeFilter({ value, onChange, onClear, placeholder = "All dates", label = "Date range" }: {
+export function DateRangeFilter({ value, onChange, onClear, placeholder = "Select date range", label = "Date range" }: {
   value: [string, string]; onChange: (v: [string, string]) => void; onClear?: () => void; placeholder?: string; label?: string;
 }) {
   const [from, to] = value;
@@ -119,7 +119,7 @@ export function DateRangeFilter({ value, onChange, onClear, placeholder = "All d
   };
   const text = from && to ? `${usOf(from)} – ${usOf(to)}` : placeholder;
   return (
-    <div ref={ref} className={s.f}>
+    <div ref={ref} className={`${s.f} ${s.rng}`}>
       <button type="button" className={`${s.t} t-compact`} aria-haspopup="dialog" aria-expanded={open} aria-label={`${label}: ${text}`} onClick={() => (open ? close() : setOpen(true))}>
         <Icon name="calendar" /><span className={from && to ? "" : s.ph}>{text}</span>
       </button>

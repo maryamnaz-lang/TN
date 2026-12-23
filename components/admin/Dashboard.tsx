@@ -233,9 +233,8 @@ export function AdminDashboard() {
                 below is the period's VOLUME. D-11: "Evaluation" is the one word; the deadline follows Settings → Interviews. */}
             <Stat icon="document" label="Submitted on time" value={String(ivOnTime)} desc={`Evaluations within ${deadline} hours`} />
           </Stats>
-          <LineChart vmax={12} step={2} aria="First interviews and re-interviews" base={[
+          <LineChart vmax={12} step={2} aria="First interviews" base={[
             { name: "First interview", color: "var(--accent)", pts: zero ? [0] : [4, 5, 6, 5, 7, 8, 7, 9, 8, 10, 9, 11] },
-            { name: "Re-interview", color: "var(--text-primary)", fillOpacity: 0.04, pts: zero ? [0] : [2, 2, 3, 3, 4, 4, 5, 4, 6, 5, 7, 6] },
           ]} />
         </Panel>
       )}

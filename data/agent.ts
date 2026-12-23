@@ -362,4 +362,5 @@ export const ivEmail = (x: Iv) => `${x.n.toLowerCase().replace(/[^a-z ]/g, "").t
 export const ivIntent = (x: Iv) => INTENTS[IVS.indexOf(x) % INTENTS.length] ?? INTENTS[0];
 /* The day the candidate booked, MM/DD/YYYY, off "Paid at booking, 18 August". */
 export const bookedOn = (x: Iv) => (x.paid ? dayDate(`- ${x.paid.split(", ").pop()}`) : "");
-export const kindLabel = (x: Iv) => (x.kind === "First interview" ? "First interview" : "Re-interview");
+/* MVP: one interview type, "First interview" (Maryam, 23 Dec 2026). */
+export const kindLabel = (_x: Iv) => "First interview";

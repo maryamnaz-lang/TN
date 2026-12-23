@@ -19,12 +19,11 @@ const sizeOf = (len: string) => {
 
 /* A recording is DOWNLOADED, never opened or played, on every portal (Maryam 22 Dec 2026). One
    message for every download control; prototype, no file leaves the browser. */
-export const downloadRecording = (cand: string) =>
-  toast(`Interview with ${cand}.mp4: a download link will reach your notifications, valid 7 days.`, "ok", true);
+/* No toast on download (Maryam, 23 Dec 2026): the control stays clickable and shows nothing. */
+export const downloadRecording = (_cand: string) => {};
 
-/* The transcript downloads the same way: toast-only, no file leaves the browser. */
-export const downloadTranscript = (cand: string) =>
-  toast(`Transcript, interview with ${cand}.txt: a download link will reach your notifications, valid 7 days.`, "ok", true);
+/* The transcript downloads the same way: clickable, no toast. */
+export const downloadTranscript = (_cand: string) => {};
 
 /* `onTranscript` (optional): an underlined "View transcript" link left of the download mark,
    so the recording and its transcript are one asset (Maryam 22 Dec 2026, level approval). */

@@ -51,7 +51,7 @@ export function AdminInterviews() {
   const [from, setFrom] = useState(""), [to, setTo] = useState("");
   const ql = q.toLowerCase();
   const base = BOOKINGS
-    .filter((b) => kind === "all" || (kind === "re") === /re-?interview/i.test(b.kind))
+    
     .filter((b) => inRange(b.date || "", from, to))
     .filter((b) => !q || [b.cand, b.agent, candEmail(b.cand), emailOf(b.agent)].some((x) => x.toLowerCase().includes(ql)))
     .sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.slot).localeCompare(String(a.slot)));
@@ -66,7 +66,7 @@ export function AdminInterviews() {
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by candidate or agent" />}
           filters={<>
-            <Dropdown label="Type" value={kind} onChange={setKind} options={[{ value: "all", label: "All" }, { value: "first", label: "First interview" }, { value: "re", label: "Re-interview" }]} />
+            <Dropdown label="Type" value={kind} onChange={setKind} options={[{ value: "all", label: "All" }, { value: "first", label: "First interview" }]} />
             <DateRangeFilter value={[from, to]} onChange={([a, b]) => { setFrom(a); setTo(b); }} />
           </>} />
         {rows.length ? (
@@ -232,7 +232,7 @@ export function AdminRecordings() {
   };
   return (
     <Page>
-      <PageHeader title="Recordings & transcripts" desc="Every interview recording with its transcript. The register shows that a recording exists, not any of its content." />
+      <PageHeader title="Recordings & transcripts" desc="Every interview recording and its transcript." />
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by candidate or agent" />}
           filters={<>

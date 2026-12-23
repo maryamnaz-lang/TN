@@ -82,7 +82,8 @@ const BK_STAGE_HUE: Record<string, string> = D.BK_STAGE_HUE;
 export const bkStageTone = (b: any): [Tone, string] => [toneOf(BK_STAGE_HUE[bkStage(b)] || ""), BK_STAGE[bkStage(b)]];
 export const isRe = (kind: string) => /re-?interview/i.test(String(kind || ""));
 export const bkFirst = (b: any) => /first/i.test(String(b.kind || ""));
-export const bkType = (b: any) => (isRe(b.kind) ? "Re-interview" : "First interview");
+/* MVP has one interview type (Maryam, 23 Dec 2026): every interview reads "First interview". */
+export const bkType = (_b: any) => "First interview";
 /* A first interview is free, not discounted (Maryam 26 Oct 2026): TalentNext pays the agent. */
 export const bkFunding = (b: any) => (bkFirst(b) ? "TalentNext (free first interview)" : "Candidate");
 /* A booking's `fee` is the AGENT's fee for it (their track fee, paid in full); what the

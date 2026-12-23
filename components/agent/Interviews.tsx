@@ -68,9 +68,7 @@ export function AgentInterviews() {
               {next.slice(1).map((x) => (
                 <PersonRow key={x.id} href={`${BASE}/${x.id}/`} img={PHOTO[x.id]} name={x.n}
                   day={schedDay(x.day)} time={x.time}
-                  lines={[ivEmail(x), x.kind === "Re-interview"
-                    ? "Re-interview · 45 minutes · Recorded"
-                    : `First interview · 45 minutes · Recorded · $${ivFee(x)} your fee`]} />
+                  lines={[ivEmail(x), `First interview · 45 minutes · Recorded · $${ivFee(x)} your fee`]} />
               ))}
             </PersonList>
           </Section>
@@ -137,7 +135,7 @@ function Upcoming({ x }: { x: Iv }) {
   const level = x.kind === "First interview" ? levelLine(x) : (x.band ?? "").replace(", set ", " · Set ");
   return (
     <Page>
-      <PageHeader back={`${BASE}/`} title={x.n} desc={`${x.kind} · ${dayDate(x.day)} · ${x.time}`} />
+      <PageHeader back={`${BASE}/`} title={x.n} desc={`${kindLabel(x)} · ${dayDate(x.day)} · ${x.time}`} />
       <AgentCall />
       <DarkCard title={`Upcoming ${x.kind === "First interview" ? "first interview" : "re-interview"}`} slot={<When>{dayDate(x.day)} · {x.time}</When>}>
         {/* Join only (Maryam 17 Dec 2026): an agent cannot cancel a booked interview, and a booking
@@ -196,7 +194,7 @@ function Recommend({ x }: { x: Iv }) {
   const diff = LVL_CODES.indexOf(pick) - LVL_CODES.indexOf(talCode);
   return (
     <Page>
-      <PageHeader back={`${BASE}/?tab=eval`} title={x.n} desc={`${x.kind} · ${dayDate(x.day)} · ${x.time}`} />
+      <PageHeader back={`${BASE}/?tab=eval`} title={x.n} desc={`${kindLabel(x)} · ${dayDate(x.day)} · ${x.time}`} />
       <Section kind="block" noline>
         <SectionHeader title="The interview" />
         <Stats>
@@ -373,7 +371,7 @@ function PastView({ x }: { x: Iv }) {
 function Done({ x }: { x: Iv }) {
   return (
     <Page>
-      <PageHeader back={`${BASE}/?tab=done`} title={x.n} desc={`${x.kind} · ${dayDate(x.day)} · ${x.time}`} />
+      <PageHeader back={`${BASE}/?tab=done`} title={x.n} desc={`${kindLabel(x)} · ${dayDate(x.day)} · ${x.time}`} />
       <Section>
         <SectionHeader title="The outcome" />
         <KV rows={[
@@ -415,11 +413,6 @@ export function AgentTranscript({ id }: { id: string }) {
           <Icon name="search" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a word in the transcript" aria-label="Find a word in the transcript" />
         </label>
-        <div className={s.txFilters}>
-          {TX_TAGS.map(([k, l]) => (
-            <button key={k} type="button" className={`${s.txF} ${f === k ? s.on : ""} t-caption`} aria-pressed={f === k} onClick={() => setF(k)}>{l}</button>
-          ))}
-        </div>
         <div>
           {lines.map(([t, who, text, , scene]) => (
             <div key={t} className={`${s.txLine} ${who === "you" ? s.me : ""}`}>
@@ -427,7 +420,6 @@ export function AgentTranscript({ id }: { id: string }) {
               <div className={s.txB}>
                 <Text role="label" as="span" strong className={s.txW}>
                   {who === "you" ? "You" : them}
-                  {scene && <span className={`${s.txScene} t-caption`}><Icon name="video" />Marked scene</span>}
                 </Text>
                 <Text role="body" as="p">{text}</Text>
               </div>

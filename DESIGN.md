@@ -548,3 +548,8 @@ Format: `screen · what differs · why · date`.
 - Roles & permissions accordion (Maryam, 23 Dec 2026): ONE row open at a time, opening a row closes the previous. While a role is in edit mode, opening any other row (or pressing another row's Edit) asks the "Discard your changes?" confirmation first, whether or not anything changed. Every other row keeps its Edit button during an edit.
 - An Actions column never sorts, on every portal: the shared `Table` drops the sort control on any column labelled "Actions" (Maryam, 23 Dec 2026).
 - No Export button anywhere on any portal: removed from Interview register, Recordings & transcripts, Levelling log, the Finance registers and the module page header (Maryam, 23 Dec 2026).
+- MVP has ONE interview type, "First interview" (Maryam, 23 Dec 2026): every Type cell, fact, filter option, levelling source, agent interview line and the dashboard interviews chart read "First interview"; no "Re-interview" label is shown. The data keeps its `kind`; only the label is fixed (`bkType`, `kindLabel`, `srcLabel`).
+- Date range filter (`DateRangeFilter`, every portal): placeholder "Select date range", and the empty field already holds its selected width (241px) so it does not grow when a range is picked (Maryam, 23 Dec 2026).
+- Recording / transcript downloads show NO toast; the control stays clickable and does nothing visible (Maryam, 23 Dec 2026).
+- Transcript pages (agent + admin) have the search only: no topic chips after it and no "Marked scene" label on a line (Maryam, 23 Dec 2026).
+- Recordings & transcripts description: "Every interview recording and its transcript." (Maryam, 23 Dec 2026).

@@ -195,7 +195,7 @@ export function AdminPayouts() {
           <Table rows={rows} rowKey={(p) => p.id} cols={[
             { key: "a", label: "Agent", cell: (p) => <PersonCell name={p.agent} img={face(p.agent)} sub={p.agentEmail} /> },
             { key: "c", label: "Candidate", cell: (p) => <PersonCell name={p.candidate} img={face(p.candidate)} /> },
-            { key: "i", label: "Interview", cell: (p) => twoLine(dpFmt(p.ivDate), p.ivKind) },
+            { key: "i", label: "Interview", cell: (p) => twoLine(dpFmt(p.ivDate), "First interview") },
             { key: "m", label: "Amount", cell: (p) => twoLine(money(p.gross), `${money(p.agentShare)} to agent`) },
             { key: "f", label: "Funded by", cell: (p) => p.funder },
             { key: "s", label: "State", cell: (p) => <St m={RAW.PO_STATE_META} k={p.state} /> },

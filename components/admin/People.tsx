@@ -127,7 +127,7 @@ function Candidate({ u, menu }: { u: U; menu: React.ReactNode }) {
         <SectionHeader title="Interviews" />
         {ivs.length ? (
           <Table rows={ivs} rowKey={(b) => b.id} cols={[
-            { key: "t", label: "Type", cell: (b) => (/re-?interview/i.test(b.kind) ? "Re-interview" : "First interview") },
+            { key: "t", label: "Type", cell: () => "First interview" },
             { key: "a", label: "Talent agent", cell: (b) => b.agent },
             { key: "p", label: "Price", cell: (b) => (b.fee ? money(b.fee) : "Free") },
             { key: "w", label: "When", cell: (b) => dpFmt(b.date) },
@@ -195,7 +195,7 @@ function Agent({ u, menu }: { u: U; menu: React.ReactNode }) {
   /* The agent is paid for every interview, first included: the first is free to the
      candidate only, so this page always shows the agent's fee, never "Free". */
   const fee = (f: number) => money(f || u.fee || 0);
-  const kind = (k: string) => (/re-?interview/i.test(k) ? "Re-interview" : "First interview");
+  const kind = (_k: string) => "First interview";
   /* A rating always reads to one decimal: "5.0", never "5" (Maryam 18 Dec 2026). */
   const rating = (r: number | undefined) => (r ? <span className={s.score}><Icon name="star" />{Number(r).toFixed(1)}</span> : <Text role="caption" as="span">—</Text>);
   const who = (n: string) => <PersonCell name={n} img={face(n)} sub={candEmail(n)} />;
@@ -304,7 +304,7 @@ export function AgentInterviewDetail({ agentId, id }: { agentId: string; id: str
     const first = b.cand.split(" ")[0];
     return (
       <Page>
-        <PageHeader back={back} title={`Interview with ${b.cand}`} desc={`${b.agent} · ${/re-?interview/i.test(b.kind) ? "Re-interview" : "First interview"} · ${bkWhen(b)}`} />
+        <PageHeader back={back} title={`Interview with ${b.cand}`} desc={`${b.agent} · First interview · ${bkWhen(b)}`} />
         <UpcomingBody b={b} />
       </Page>
     );
@@ -351,16 +351,11 @@ export function Transcript({ cand }: { cand: string }) {
   return (
     <Section>
       <label className={a.txSrch}><Icon name="search" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a word in the transcript" aria-label="Find a word in the transcript" /></label>
-      <div className={a.txFilters}>
-        {(RAW.TX_TAGS_ADM as [string, string][]).map(([k, l]) => (
-          <button key={k} type="button" className={`${a.txF} ${f === k ? a.on : ""} t-caption`} aria-pressed={f === k} onClick={() => setF(k)}>{l}</button>
-        ))}
-      </div>
       {shown.map(([t, who, text, , sc]) => (
         <div key={t} className={`${a.txLine} ${who === "agent" ? a.me : ""}`}>
           <Text role="caption" as="span">{t}</Text>
           <div className={a.txB}>
-            <Text role="label" as="span" strong className={a.txW}>{who === "agent" ? "Agent" : first}{sc && <span className={`${a.txScene} t-caption`}><Icon name="video" />Marked scene</span>}</Text>
+            <Text role="label" as="span" strong className={a.txW}>{who === "agent" ? "Agent" : first}</Text>
             <Text role="body" as="p">{text}</Text>
           </div>
         </div>
@@ -386,7 +381,7 @@ export function UpcomingBody({ b }: { b: any }) {
         <Facts>
           <Fact icon="user" label="Candidate" value={b.cand} />
           <Fact icon="wallet" label="Interview fee" value={agentFee(b.fee, b.agent)} />
-          <Fact icon="video" label="Type" value={/re-?interview/i.test(b.kind) ? "Re-interview" : "First interview"} />
+          <Fact icon="video" label="Type" value="First interview" />
           <Fact icon="calendar" label="When" value={bkWhen(b)} />
         </Facts>
       </Section>
