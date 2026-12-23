@@ -214,7 +214,7 @@ function ConnectSheet({ close }: { close: () => void }) {
 export function AdminSettings({ tab: _tab }: { tab?: string }) {
   return (
     <Page>
-      <PageHeader title="Settings" desc="How the platform runs: its standing values." />
+      <PageHeader title="Settings" desc="Departments and finance settings for the platform." />
       <Platform />
     </Page>
   );

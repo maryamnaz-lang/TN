@@ -553,3 +553,4 @@ Format: `screen · what differs · why · date`.
 - Recording / transcript downloads show NO toast; the control stays clickable and does nothing visible (Maryam, 23 Dec 2026).
 - Transcript pages (agent + admin) have the search only: no topic chips after it and no "Marked scene" label on a line (Maryam, 23 Dec 2026).
 - Recordings & transcripts description: "Every interview recording and its transcript." (Maryam, 23 Dec 2026).
+- Page descriptions audited against page content on all three portals (Maryam, 23 Dec 2026): candidate interview report "Your level, the scenes to keep and your interview details."; agent dashboard "Your earnings, your next interview and quick actions."; admin Settings "Departments and finance settings for the platform." The rest already matched.

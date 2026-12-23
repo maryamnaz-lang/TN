@@ -380,7 +380,7 @@ export function ReportPage({ kind }: { kind: "level" | "re" }) {
 
   return (
     <Page>
-      <PageHeader title="Interview report" back={`${BASE}/`} desc="Your level, what your agent saw in the interview, and the scenes you kept." />
+      <PageHeader title="Interview report" back={`${BASE}/`} desc="Your level, the scenes to keep and your interview details." />
       <LevelCard card={{ kind: "level", level: lv.level, rung: lv.rung, when: lv.when }} />
 
       {kept ? (

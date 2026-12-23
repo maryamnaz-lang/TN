@@ -28,7 +28,7 @@ export function AgentDashboard() {
           (Maryam 16 Oct 2026): no divider between them, the band's own bottom stroke, the
           page wash inside it, the earnings row at full width. */}
       <HeadBand>
-      <PageHeader greeting={A.first} desc={next ? "Your next interview and what needs your attention today." : "What needs your attention today."} />
+      <PageHeader greeting={A.first} desc={next ? "Your earnings, your next interview and quick actions." : "Your earnings and quick actions."} />
       <Section>
         <ProgressWing full title="Your earnings"
           big={`$${A.earned}`} bigLabel="Earned this month"
