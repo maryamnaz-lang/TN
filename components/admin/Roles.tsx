@@ -34,7 +34,7 @@ const holders = (k: string) => USERS.filter((u) => (DEFAULTS.includes(k) && k !=
 
 export function AdminRoles() {
   useStore();
-  const [open, setOpen] = useState<string[]>([]);
+  const [open, setOpen] = useState<string | null>(null);
   const [edit, setEdit] = useState<string | null>(null);
   const [draft, setDraft] = useState<string[]>([]);
   const [sheet, setSheet] = useState<null | { k: "new" } | { k: "edit"; id: string }>(null);
@@ -43,7 +43,12 @@ export function AdminRoles() {
      2026): Discard drops the draft, leaves edit mode and opens the role that was clicked. */
   const [leave, setLeave] = useState<string | null>(null);
   const dirty = !!edit && !sameSet(draft, PERMSET[edit] ?? []);
-  const flip = (k: string) => setOpen((o) => (o.includes(k) ? o.filter((x) => x !== k) : [...o, k]));
+  /* ONE row open at a time (Maryam, 23 Dec 2026): opening a row closes the one before. While a role
+     is in edit mode, opening any other row asks first, changed or not. */
+  const flip = (k: string) => setOpen((o) => (o === k ? null : k));
+  /* Edit stays on every row while another is being edited (Maryam, 23 Dec 2026); pressing it
+     goes through the same leave confirmation, then opens that role in edit mode. */
+  const startEdit = (k: string) => { setDraft([...(PERMSET[k] ?? [])]); setEdit(k); setOpen(k); };
   const roles = [...internal()].sort((a, b) => (a.k === "admin" ? -1 : b.k === "admin" ? 1 : 0));
   const listed = [roles[0], ...["candidate", "agent"].map((k) => ROLE_BY_K[k]).filter(Boolean), ...roles.slice(1)];
 
@@ -67,10 +72,10 @@ export function AdminRoles() {
         <SectionHeader title="Permissions" desc="Each role lists what it can do across every module. A tick is a granted permission; the Super Admin holds them all." />
         <div className={s.acc}>
           {roles.map((r) => {
-            const isOpen = open.includes(r.k) || edit === r.k;
+            const isOpen = open === r.k || edit === r.k;
             const set = edit === r.k ? draft : PERMSET[r.k] ?? [];
             const sa = r.k === "admin";
-            const toggle = () => (dirty && edit !== r.k && !open.includes(r.k) ? setLeave(r.k) : flip(r.k));
+            const toggle = () => (edit && edit !== r.k ? setLeave(r.k) : flip(r.k));
             return (
               <div key={r.k} className={s.item}>
                 <div className={s.head}>
@@ -85,7 +90,7 @@ export function AdminRoles() {
                         <Button kind="primary" size="sm" disabled={sameSet(draft, PERMSET[r.k] ?? [])}
                           onClick={() => { commit(() => { PERMSET[r.k] = draft; }, `${r.name} permissions updated`); setEdit(null); }}>Update Permissions</Button>
                       </>
-                    ) : !edit && <Button kind="ghost" size="sm" icon="edit" onClick={() => { setDraft([...(PERMSET[r.k] ?? [])]); setEdit(r.k); }}>Edit</Button>)}
+                    ) : <Button kind="ghost" size="sm" icon="edit" onClick={() => (edit ? setLeave(`edit:${r.k}`) : startEdit(r.k))}>Edit</Button>)}
                   </span>
                   <button type="button" className={`${s.chev} ${isOpen ? s.flip : ""}`} aria-label={isOpen ? "Collapse" : "Expand"} onClick={toggle}><Icon name="chevDown" /></button>
                 </div>
@@ -97,8 +102,9 @@ export function AdminRoles() {
       </Section>
       {leave && edit && (
         <Confirm icon="warning" title="Discard your changes?" ok="Discard Changes" danger
-          desc={`Your changes to ${ROLE_BY_K[edit]?.name ?? "this role"}’s permissions haven’t been saved. They will be lost if you open another role.`}
-          onCancel={() => setLeave(null)} onOk={() => { setEdit(null); flip(leave); setLeave(null); }} />
+          desc={dirty ? `Your changes to ${ROLE_BY_K[edit]?.name ?? "this role"}’s permissions haven’t been saved. They will be lost if you open another role.`
+            : `You are editing ${ROLE_BY_K[edit]?.name ?? "this role"}’s permissions. Opening another role leaves edit mode.`}
+          onCancel={() => setLeave(null)} onOk={() => { setEdit(null); if (leave.startsWith("edit:")) startEdit(leave.slice(5)); else setOpen(leave); setLeave(null); }} />
       )}
       {sheet && <RoleSheet sheet={sheet} close={() => setSheet(null)} />}
       {del && (() => {

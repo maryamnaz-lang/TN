@@ -88,7 +88,8 @@ export function Table<R>({
                 </th>
               )}
               {cols.map((c) => {
-                if (c.sort === false) return <th key={c.key} className="t-compact w-strong">{c.label}</th>;
+                /* An Actions column never sorts, on any portal (Maryam, 23 Dec 2026). */
+                if (c.sort === false || /^actions?$/i.test(c.label)) return <th key={c.key} className="t-compact w-strong">{c.label}</th>;
                 const on = sort?.key === c.key ? sort.dir : 0;
                 return (
                   <th key={c.key} className="t-compact w-strong" aria-sort={on === 1 ? "ascending" : on === -1 ? "descending" : "none"}>

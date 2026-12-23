@@ -545,3 +545,5 @@ Format: `screen · what differs · why · date`.
 - Dashboard "Level changes" blocks are Talent agent approved · Tal approved · Admin overrides, counted off the levelling log's decided-on (agent proposal / Tal proposal), replacing Promoted / Moved down (Maryam, 23 Dec 2026). Internal users line shortened to "Admins and staff roles".
 - US spelling: "enrollment", "enroll in" everywhere in the product copy (Maryam, 23 Dec 2026).
 - The dashboard "Tal approved" block uses the robot `bot` icon: Tal is a robot (Maryam, 23 Dec 2026).
+- Roles & permissions accordion (Maryam, 23 Dec 2026): ONE row open at a time, opening a row closes the previous. While a role is in edit mode, opening any other row (or pressing another row's Edit) asks the "Discard your changes?" confirmation first, whether or not anything changed. Every other row keeps its Edit button during an edit.
+- An Actions column never sorts, on every portal: the shared `Table` drops the sort control on any column labelled "Actions" (Maryam, 23 Dec 2026).
