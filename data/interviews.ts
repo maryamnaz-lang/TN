@@ -113,7 +113,7 @@ export const HOW_IT_WORKS = {
     ["Choose your agent", "Browse available agents and choose your preferred interview slot."],
     ["Complete your interview", "Join a 45-minute video call to discuss real-life situations based on your answers. No preparation or passing score required."],
     ["Get your level", "Within 48 hours, your interview is evaluated to determine your level, strengths, and growth areas."],
-    ["Access your report", "Your report stays in your account. Your confirmed level determines which course you can enroll in."],
+    ["Access your report", "Your report stays in your account, with your level, strengths and growth areas."],
   ] as const,
 };
 

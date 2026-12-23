@@ -11,7 +11,7 @@ import { Confirm } from "../ui/Confirm";
 import { Dialog } from "../ui/Dialog";
 import { Button } from "../ui/Button";
 import { Toasts } from "../ui/Toasts";
-import { PORTALS, STAGES, ACCOUNT_PAGES, TN_QUIZ_URL, href, resolve, type PortalKey, type NavItem } from "@/lib/portals";
+import { PORTALS, MENU_STAGES, ACCOUNT_PAGES, TN_QUIZ_URL, href, resolve, type PortalKey, type NavItem } from "@/lib/portals";
 import { useDemo, type Frame } from "@/lib/demo";
 import { PREVIEW_ROLES, type PreviewRole } from "@/lib/preview-role";
 import { useCrumb } from "@/lib/crumb";
@@ -306,7 +306,7 @@ export function DemoMenu({ portal }: { portal: PortalKey }) {
             <label>
               <Text role="label" ink="secondary">Journey stage</Text>
               <select className={c.select} value={stage} onChange={(e) => pickStage(e.target.value)}>
-                {STAGES.map((x) => <option key={x.key} value={x.key}>{x.title}</option>)}
+                {MENU_STAGES.map((x) => <option key={x.key} value={x.key}>{x.title}</option>)}
               </select>
             </label>
           )}

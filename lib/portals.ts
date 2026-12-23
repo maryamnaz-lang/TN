@@ -41,14 +41,19 @@ export const STAGES: { key: string; title: string }[] = [
   { key: "booked", title: "Interview booked" },
   { key: "resched", title: "Interview reschedule" },
   { key: "held", title: "Interview held, report pending" },
-  { key: "assessed", title: "Levelled, not enrolled" },
+  { key: "assessed", title: "Levelled" },
   /* Self-paced course (Maryam 16 Oct 2026): the keys stay as URL values, the names say where the course is. */
   { key: "week1", title: "Course started" },
   { key: "day34", title: "Course in progress" },
   { key: "day90", title: "Course completed" },
   { key: "promoted", title: "Promoted to E4" },
 ];
-export const DEFAULT_STAGE = "day34";
+/* NO COURSES IN THE MVP (Maryam, 23 Dec 2026): the course stages (week1, day34, day90,
+   promoted) leave the stage menu and the candidate's rail. They stay in STAGES because code
+   compares stage order; MENU_STAGES is what the menu offers and a ?stage= link may select. */
+const COURSE_STAGES = ["week1", "day34", "day90", "promoted"];
+export const MENU_STAGES = STAGES.filter((x) => !COURSE_STAGES.includes(x.key));
+export const DEFAULT_STAGE = "assessed";
 /* The TalentNext website's quiz page (Maryam 16 Dec 2026). A talent agent invited as a
    candidate is sent here from the quiz gate.
    Link supplied by Maryam 16 Dec 2026 (she typed "vaercel.app"; the vercel.app spelling is the
@@ -71,9 +76,6 @@ export const PORTALS: Record<PortalKey, Portal> = {
     nav: [
       { key: "", title: "Dashboard", icon: "dashboard" },
       { key: "level", title: "My level", icon: "growth" },
-      { key: "enrollment", title: "Course enrollment", icon: "book", stages: CHOOSING },
-      { key: "coursework", title: "Coursework", icon: "book", stages: STUDYING },
-      { key: "progress", title: "Course progress", icon: "chart", stages: ENROLLED },
       { key: "interviews", title: "Interviews", icon: "calendar" },
       /* No Payments module in Phase 0 (Maryam 17 Dec 2026); components/candidate/Payments.tsx is
          kept, unrouted, for a later phase. */

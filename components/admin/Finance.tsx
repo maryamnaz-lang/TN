@@ -262,7 +262,7 @@ function discActs(d: any, open: (x: DSheet) => void, go?: (h: string) => void): 
      discount (Maryam 26 Oct 2026). Every code here is one an admin created. */
   if (st === "scheduled" || st === "live") {
     a.push({ icon: "edit", label: "Edit", onClick: () => open({ k: "edit", id: d.id }) });
-    a.push({ icon: "close", label: "Deactivate", onClick: () => open({ k: "deact", id: d.id }) });
+    a.push({ icon: "deactivate", label: "Deactivate", onClick: () => open({ k: "deact", id: d.id }) });
   }
   return a;
 }

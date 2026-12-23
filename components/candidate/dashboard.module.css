@@ -143,3 +143,7 @@
   .eoHdA:has(> [data-kind="accent"]) { margin-left: 0; flex-basis: 100%; }
   .eoHdA > [data-kind="accent"] { flex: 1 1 0; justify-content: center; }
 }
+
+/* The levelled card's line (Maryam, 23 Dec 2026). */
+.lvlLine { color: var(--on-dark-2); }
+.lvlLine b { color: var(--on-dark); font-weight: var(--t-w-strong); }

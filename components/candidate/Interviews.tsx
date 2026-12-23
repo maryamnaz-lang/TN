@@ -366,6 +366,7 @@ export function BookedDialog() {
    offer the rest), the kept scenes with share, Interview Details, Enroll.
    CUT (G2): "Ask Tal: Why were these scenes selected…".
    ============================================================ */
+const SCENES_ON = false, COURSES_ON = false;
 export function ReportPage({ kind }: { kind: "level" | "re" }) {
   const { stage, ui, setUi } = useDemo();
   const lv = REPORT[kind];
@@ -380,10 +381,11 @@ export function ReportPage({ kind }: { kind: "level" | "re" }) {
 
   return (
     <Page>
-      <PageHeader title="Interview report" back={`${BASE}/`} desc="Your level, the scenes to keep and your interview details." />
+      <PageHeader title="Interview report" back={`${BASE}/`} desc="Your level and your interview details." />
       <LevelCard card={{ kind: "level", level: lv.level, rung: lv.rung, when: lv.when }} />
 
-      {kept ? (
+      {/* No scenes in the MVP (Maryam, 23 Dec 2026): the pick, the kept row and the upsell are off. */}
+      {SCENES_ON && (kept ? (
         <Section>
           <SectionHeader title="Scenes" />
           <div className={s.kept}>
@@ -398,7 +400,7 @@ export function ReportPage({ kind }: { kind: "level" | "re" }) {
             {SCENES.map((_, i) => <SceneCell key={i} i={i} selectable selected={pick.includes(i)} onToggle={() => toggle(i)} />)}
           </div>
         </Section>
-      )}
+      ))}
 
       <Section>
         <SectionHeader title="Interview details" />
@@ -420,7 +422,8 @@ export function ReportPage({ kind }: { kind: "level" | "re" }) {
         <div className={s.note}><SigCard tone="blue" icon="comment" title="Priya’s note" text={d.note} /></div>
       </Section>
 
-      {!enrolled && (
+      {/* No "Enroll in Course" in the MVP (Maryam, 23 Dec 2026). */}
+      {COURSES_ON && !enrolled && (
         <Section kind="block"><Button kind="primary" go asIs href="/candidate/enrollment/">Enroll in Course</Button></Section>
       )}
 

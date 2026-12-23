@@ -5,7 +5,7 @@
    `frame`  : Mobile / Tablet / Desktop (this reader's preference)
    ============================================================ */
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { DEFAULT_STAGE, STAGES } from "./portals";
+import { DEFAULT_STAGE, STAGES, MENU_STAGES } from "./portals";
 import { PREVIEW_ROLES, type PreviewRole } from "./preview-role";
 
 export type Frame = "mobile" | "tablet" | "desktop";
@@ -33,7 +33,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const q = new URLSearchParams(location.search).get("stage");
     const s = q ?? read("p0-stage");
-    if (s && STAGES.some((x) => x.key === s)) setStageS(s);
+    if (s && MENU_STAGES.some((x) => x.key === s)) setStageS(s);
     const f = read("p0-frame") as Frame | null;
     if (f) setFrameS(f);
     const r = read("p0-role") as PreviewRole | null;

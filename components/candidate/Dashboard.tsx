@@ -155,6 +155,15 @@ function StageCard({ card, stage }: { card: Card; stage: string }) {
           <CallRow />
         </DarkCard>
       );
+    /* Levelled (Maryam, 23 Dec 2026): no course in the MVP, so the card is the level itself and
+       the interview report, never a course offer or an "enroll" path. */
+    case "levelled":
+      return (
+        <DarkCard title="Your level is set" slot={<Button kind="onDark" go href="/candidate/level/">View My Level</Button>}>
+          <Text role="body" as="p" className={s.lvlLine}>You are <b>Explorer – E3</b>, level 3 of 15. Your interview report has your strengths, growth areas and your agent’s note.</Text>
+          <DarkCardActions><Button kind="accent" go href="/candidate/interviews/report/level/">View Interview Report</Button></DarkCardActions>
+        </DarkCard>
+      );
     case "enrol":
       return (
         <CourseOffer course={courseByKey(card.level)} recommended opens={card.opens}

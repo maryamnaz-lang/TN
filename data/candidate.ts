@@ -42,6 +42,7 @@ export type Card =
   | { kind: "rec"; title: string; charged?: boolean }
   | { kind: "call"; when: string; resched?: boolean }
   | { kind: "held" }
+  | { kind: "levelled" }
   | { kind: "enrol"; level: "E3" | "E4"; opens?: string }
   | { kind: "pulse"; spent: number; left: number; ch: number };
 
@@ -88,9 +89,8 @@ export const STAGE: Record<string, StageView> = {
   assessed: {
     desc: "Explorer track – E3 · Level 3 of 15",
     journeyStep: 2,
-    card: { kind: "enrol", level: "E3" },
+    card: { kind: "levelled" },
     qa: [
-      { icon: "book", title: "What the course covers", desc: "Explore the chapters of your course.", href: "/candidate/enrollment/" },
       { icon: "document", title: "What the interview found", desc: "Review your agent’s interview evaluation.", href: "/candidate/interviews/report/level/" },
     ],
   },

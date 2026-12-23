@@ -213,7 +213,8 @@ function MyProfile() {
           </span>
           <span className={s.idB}>
             <Text role="h2" as="span">{g.name}</Text>
-            <Text role="desc" as="span">{g.nickname}</Text>
+            {/* The email, not a username: MVP has no usernames (Maryam, 23 Dec 2026). */}
+            <Text role="desc" as="span">{g.email}</Text>
           </span>
           <span className={s.idAct}>{edit === "general" ? editActs : <Button kind="secondary" icon="edit" size="sm" onClick={() => open("general")}>Edit Details</Button>}</span>
         </div>
@@ -336,7 +337,6 @@ function GeneralForm({ g, onChange, nameError }: { g: typeof PF.general; onChang
     <Form>
       <FormGrid>
         <Field label="Name" required error={nameError}><Input value={g.name} onChange={set("name")} /></Field>
-        <Field label="Nickname"><Input value={g.nickname} placeholder="A short name others can call you" onChange={set("nickname")} /></Field>
         <Field label="Email"><Input value={g.email} readOnly /></Field>
         <Field label="Current role"><Input value={g.role} placeholder="e.g. Operations Lead — or Student" onChange={set("role")} /></Field>
         <Field label="Industry"><Input value={g.industry} placeholder="e.g. Software" onChange={set("industry")} /></Field>
