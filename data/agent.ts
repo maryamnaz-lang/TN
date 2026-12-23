@@ -74,7 +74,7 @@ export const IVS: Iv[] = [
     seedGrowth: "Initiating difficult conversations and asking for support before problems become urgent.",
     seedWhy: "E3 reflects Sofia’s demonstrated delegation skills, including a detailed plan for handing over the vendor review. E4 is not yet supported because her examples of difficult conversations involved situations she was asked to handle, rather than ones she initiated." },
   { id: "grace", n: "Grace Liu", st: "report", day: "Monday 17 August", time: "4:30 PM", kind: "First interview", band: "Explorer, predicted by the quiz", level: "Explorer – E2", asked: "Picking up a team halfway through a project", talLevel: "Explorer – E2", talType: "Team Player",
-    talEval: "<p>Tal suggests <b>Explorer – E2</b>. Grace is <b>calm on a handover</b> and reads a half-built plan quickly, but most of what she described was <b>keeping a plan running</b> rather than setting one.</p>", talParts: ["She picked up a team halfway through a project and kept it on its dates, with a clear account of what she checked first.", "The decisions she named were continuations of someone else's. There is little evidence yet of a call she made from scratch.", "Ask her for one decision she made on her own and the trade-off behind it."],
+    talEval: "<p>Tal suggests <b>Explorer – E2</b>. Grace is <b>calm on a handover</b> and reads a half-built plan quickly, but most of what she described was <b>keeping a plan running</b> rather than setting one.</p>", talParts: ["She picked up a team halfway through a project and kept it on its dates, with a clear account of what she checked first.", "The decisions she named were continuations of someone else’s. There is little evidence yet of a call she made from scratch.", "Ask her for one decision she made on her own and the trade-off behind it."],
     seedWhy: "E2 matches what she evidenced: steady continuation of an inherited plan, read and kept moving. Below E3 because the decisions were continuations, not ones she originated.",
     seedStrength: "Reads a half-finished plan fast and keeps it moving without dropping threads. Steady on a mid-project handover.",
     seedGrowth: "Owning a decision from the start: naming the trade-off and making the call, not only maintaining one already made." },
@@ -84,12 +84,12 @@ export const IVS: Iv[] = [
     seedStrength: "Opens a difficult conversation early and comes with the trade-off already worked out. Clear with a client under pressure.",
     seedGrowth: "Delegating the work he is strongest at instead of keeping it, and trusting the team with the parts he defaults to owning." },
   { id: "farah", n: "Farah Nasser", st: "report", overdue: 2, day: "Thursday 13 August", time: "5:30 PM", kind: "First interview", band: "Explorer, predicted by the quiz", level: "Explorer – E3", asked: "Turning around a report that had gone quiet", talLevel: "Explorer – E3", talType: "Leader",
-    talEval: "<p>Tal suggests <b>Explorer – E3</b>. Farah is <b>specific about people</b>. She named where a report had disengaged and what she changed, with dates.</p>", talParts: ["A re-engagement she planned and ran, evidenced move by move.", "The strategy behind the turnaround was mostly her manager's, not her own.", "Ask her what she would have done differently if she had set the plan herself."],
+    talEval: "<p>Tal suggests <b>Explorer – E3</b>. Farah is <b>specific about people</b>. She named where a report had disengaged and what she changed, with dates.</p>", talParts: ["A re-engagement she planned and ran, evidenced move by move.", "The strategy behind the turnaround was mostly her manager’s, not her own.", "Ask her what she would have done differently if she had set the plan herself."],
     seedWhy: "E3 matches the planned, evidenced re-engagement she ran. Below E4 because the strategy was set above her. She executed it well rather than shaping it.",
     seedStrength: "Reads where a person has checked out and acts on it early, with concrete steps and dates rather than a general read.",
     seedGrowth: "Shaping the strategy, not only running it: bringing the plan she would set if the call were hers." },
   { id: "daniel", n: "Daniel Okafor", st: "report", day: "Wednesday 12 August", time: "2:00 PM", kind: "First interview", band: "Builder, predicted by the quiz", level: "Builder – B2", asked: "A call that went wrong, and what he did next", talLevel: "Builder – B2", talType: "Top Performer",
-    talEval: "<p>Tal suggests <b>Builder – B2</b>, unchanged. Daniel is <b>honest about a miss</b>. He walked through a call that went wrong and the repair without softening it.</p>", talParts: ["A sound repair after the call went wrong, told plainly and in order.", "The repair was reactive. There is no evidence yet of a check he put in so the same miss cannot recur.", "Ask him what he changed afterwards so it would not happen again."],
+    talEval: "<p>Tal suggests <b>Builder – B2</b>, unchanged. Daniel is <b>honest about a miss</b>. He walked through a call that went wrong and the repair without softening it.</p>", talParts: ["A sound repair after the call went wrong, told plainly and in order.", "The repair was reactive. There is no evidence yet of a check he put in so the same miss cannot recur.", "Ask him what he changed afterward so it would not happen again."],
     seedWhy: "B2 holds: a clear-eyed account of a mistake and a sound repair. Not yet B3 because the fix was reactive, with no system change to stop a repeat.",
     seedStrength: "Names his own miss plainly and repairs it without defensiveness. Quick to make an unhappy stakeholder whole.",
     seedGrowth: "Turning a repair into a guardrail: the change that stops the same failure happening twice." },
@@ -150,15 +150,15 @@ export const PAYMENTS: PayRow[] = [
 export const PAYOUT = { bank: "Wells Fargo", last: "4417", verified: "06/12/2026" };
 
 export const PUB = {
-  about: "I came to interviewing from running delivery teams, which is where I learned that what somebody says about a week and what they did in it are two different accounts. I ask for the second one. Eleven years in delivery, six of them managing managers, means most of what I probe for I have had to do myself under a deadline. In the room I am listening for how a decision actually got made — who was there, what was traded off, what you would do differently — not for the version that sounds best in an interview. You will leave with one thing to work on, named plainly, and a report you can point at the evidence for.",
+  about: "I came to interviewing from running delivery teams, which is where I learned that what somebody says about a week and what they did in it are two different accounts. I ask for the second one. Eleven years in delivery, six of them managing managers, means most of what I probe for I have had to do myself under a deadline. In the room, I listen for how a decision actually got made: who was there, what was traded off, and what you would do differently. I am not looking for the version that sounds best in an interview. You will leave with one thing to work on, named plainly, and a report you can point at the evidence for.",
   industries: ["Technology", "Sales"],
   intents: ["Develop in my current role", "Develop for ownership"],
-  yrs: "11 yrs", hoursFig: "2–3h",
+  yrs: "11 years", hoursFig: "2–3h",
 };
-export const SPECIALISMS = ["Delegation", "Hard conversations", "First-time managers", "Delivery under pressure", "Prioritisation", "Stakeholder management", "Coaching for growth", "Remote and hybrid teams"];
+export const SPECIALISMS = ["Delegation", "Hard conversations", "First-time managers", "Delivery under pressure", "Prioritization", "Stakeholder management", "Coaching for growth", "Remote and hybrid teams"];
 /* The fixed list an agent picks specialities from: a multi-select dropdown, never free text
    (Maryam 22 Dec 2026, supplied list, kept in her order). */
-export const SPECIALITY_OPTS = ["Delegation", "Hard conversations", "First-time managers", "Delivery under pressure", "Prioritisation", "Stakeholder management", "Coaching for growth", "Remote and hybrid teams", "Giving and receiving feedback", "Strategic thinking", "Decision making", "Leading change", "Managing managers", "Building and scaling teams", "Communication and influence", "Conflict resolution"];
+export const SPECIALITY_OPTS = ["Delegation", "Hard conversations", "First-time managers", "Delivery under pressure", "Prioritization", "Stakeholder management", "Coaching for growth", "Remote and hybrid teams", "Giving and receiving feedback", "Strategic thinking", "Decision making", "Leading change", "Managing managers", "Building and scaling teams", "Communication and influence", "Conflict resolution"];
 export const INDUSTRIES = ["Security", "Franchise ownership", "Retail", "Food and hospitality", "Trades and construction", "Healthcare", "Transportation and logistics", "Sales", "Education", "Technology"];
 export const INTENTS = ["Develop in my current role", "Develop for another role", "Develop for ownership"];
 
@@ -305,11 +305,11 @@ export const CANCEL_REASONS = ["Unwell", "Emergency", "Double booked", "Candidat
 /* ---- The transcript (Phase 1 TX_LINES, Sofia; authored placeholder) ---- */
 export const TX_TAGS: [string, string][] = [["all", "Everything"], ["scene", "Marked scenes"], ["delegation", "Delegation"], ["conflict", "Hard conversations"], ["decisions", "Decisions"]];
 export const TX: [string, "you" | "them", string, string, boolean][] = [
-  ["00:42", "you", "Before we start — nothing here is a test you can fail. Tell me about a handover you planned rather than announced.", "", false],
+  ["00:42", "you", "Before we start, nothing here is a test you can fail. Tell me about a handover you planned rather than announced.", "", false],
   ["01:58", "them", "The vendor review. I wrote down who owned each thread and set two checkpoints before I handed it over.", "delegation", true],
   ["03:10", "you", "Who did it go to, and what did you keep hold of?", "", false],
   ["03:24", "them", "It went to my second, Sam. I kept the two checkpoints and the final sign-off, nothing in between.", "delegation", false],
-  ["06:47", "you", "Tell me about a conversation you had to open yourself — one nobody handed you.", "", false],
+  ["06:47", "you", "Tell me about a conversation you had to open yourself, one nobody handed you.", "", false],
   ["07:05", "them", "Honestly, most of those came to me. I handle them once they land, but I could be earlier.", "conflict", true],
   ["09:31", "you", "When a deadline moved on that review, who made the call to change scope?", "", false],
   ["09:49", "them", "I did. I cut the second checkpoint rather than push the date, and told the team why the same afternoon.", "decisions", true],
@@ -352,7 +352,7 @@ export const schedDay = (day: string) => dayDate(day);
    interview, "Builder – B1 · Level set 4 March" for a re-interview. */
 export const levelLine = (x: Iv) =>
   x.kind === "First interview"
-    ? `${(x.band ?? "").split(",")[0]} track predicted by quiz`
+    ? `${(x.band ?? "").split(",")[0]} track, based on the quiz`
     : (x.band ?? "").replace(/, set /, " · Level set ");
 /* The candidate's email on the agent's cards (Maryam 17 Dec 2026). AUTHORED PLACEHOLDER: first.last
    at a mail domain, until the seed carries real addresses. */

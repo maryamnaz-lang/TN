@@ -54,7 +54,7 @@ export function PersonDetail({ id }: { id: string }) {
   return (
     <Page>
       <PageHeader back="/admin/users/all/" title={u.internal ? "User details" : u.roles.includes("candidate") && userCand(u) ? "Candidate details" : "Talent agent details"}
-        desc={u.internal ? "The account, its role and its permissions." : u.roles.includes("candidate") && userCand(u) ? "The candidate's profile, interviews and CV." : "The agent's profile, marketplace standing and interviews."} />
+        desc={u.internal ? "The user’s account, role, and permissions." : u.roles.includes("candidate") && userCand(u) ? "The candidate’s profile, interviews, and résumé." : "The agent’s profile, marketplace standing, and interviews."} />
       {body}
       <UserSheets sheet={sheet} close={() => setSheet(null)} />
     </Page>
@@ -109,14 +109,14 @@ function Candidate({ u, menu }: { u: U; menu: React.ReactNode }) {
       <Section kind="block">
         <Facts cols={3}>
           <Fact icon="stairs" label="Track" value={`${userTrack(u)} track`} />
-          <Fact icon="growth" label="Current level" value={c?.level ? `${LEVEL_NAME(c.level)}${letters ? ` (${letters})` : ""}` : "Not yet levelled"} />
+          <Fact icon="growth" label="Current level" value={c?.level ? `${LEVEL_NAME(c.level)}${letters ? ` (${letters})` : ""}` : "No level yet"} />
           <Fact icon="calendar" label="Member since" value={u.joined || "—"} />
           <Fact icon="user" label="Current role" value={pr.role} />
           <Fact icon="factory" label="Industry" value={pr.industry} />
           <Fact icon="calendar03" label="Years of experience" value={pr.years} />
           <Fact icon="target" label="Intent" value={pr.aspiration} />
           <Fact icon="phone" label="Phone number" value={phoneOf(u.name)} />
-          <Fact icon="location" label="Postal code" value={postalOf(u.name)} />
+          <Fact icon="location" label="ZIP code" value={postalOf(u.name)} />
         </Facts>
       </Section>
       {/* Courses, Payments, Linked accounts and Quiz results are off this page (Maryam 18 Dec 2026). */}
@@ -170,12 +170,12 @@ export function Quiz({ first }: { first: string }) {
   const hi = [...sc].sort((x, y) => y[1] - x[1])[0], lo = [...sc].sort((x, y) => x[1] - y[1])[0];
   return (
     <Section>
-      <SectionHeader title="Quiz results" desc="How the levelling quiz scored this candidate across the five bands." />
+      <SectionHeader title="Quiz results" desc="How this candidate scored across the five areas of the Leadership Quiz." />
       <div className={s.quiz}>
-        <Text role="body" as="p"><b>{hi[0]}</b> at {hi[1]} is {first}’s strongest band, {lo[0].toLowerCase()} at {lo[1]} the weakest. An agent pushes hardest on the two lowest, and both are honest starting points.</Text>
+        <Text role="body" as="p"><b>{hi[0]}</b> at {hi[1]} is {first}’s strongest area. {lo[0]} at {lo[1]} is the weakest. The agent focuses on the two lowest areas during the interview.</Text>
         <div className={s.quizG}>
-          <div><Text role="h4" as="span" className={s.qzOk}>What they do well</Text><ol>{RAW.ADM_QZ_STR.map((x: string) => <li key={x}><Text role="compact" as="span">{x}</Text></li>)}</ol></div>
-          <div><Text role="h4" as="span" className={s.acc}>Where they lose ground</Text><ol>{RAW.ADM_QZ_DEV.map((x: string) => <li key={x}><Text role="compact" as="span">{x}</Text></li>)}</ol></div>
+          <div><Text role="h4" as="span" className={s.qzOk}>Strengths</Text><ol>{RAW.ADM_QZ_STR.map((x: string) => <li key={x}><Text role="compact" as="span">{x}</Text></li>)}</ol></div>
+          <div><Text role="h4" as="span" className={s.acc}>Growth areas</Text><ol>{RAW.ADM_QZ_DEV.map((x: string) => <li key={x}><Text role="compact" as="span">{x}</Text></li>)}</ol></div>
         </div>
       </div>
     </Section>
@@ -247,7 +247,7 @@ function Agent({ u, menu }: { u: U; menu: React.ReactNode }) {
         ]} />
       </Section>
       <Section>
-        <SectionHeader title="Earnings" desc="What this talent agent has earned per interview, and who funded it." />
+        <SectionHeader title="Earnings" desc="What this talent agent earned from each interview and who funded it." />
         {/* One row per interview, off the payout record (Maryam 18 Dec 2026): no Recorded column. */}
         <Table rows={pays} rowKey={(x) => x.id} cols={[
           { key: "c", label: "Candidate", cell: (x) => who(x.candidate) },
@@ -283,7 +283,7 @@ function Staff({ u, menu }: { u: U; menu: React.ReactNode }) {
           <Fact icon="phone" label="Phone" value={u.phone || "—"} />
           <Fact icon="calendar" label="Added" value={u.joined || "—"} />
           <Fact icon="user" label="Invited by" value={inviter} />
-          <Fact icon="time" label="Last signed in" value={u.last || "Never"} />
+          <Fact icon="time" label="Last login" value={u.last || "Never"} />
         </Facts>
       </Section>
     </>
@@ -350,7 +350,7 @@ export function Transcript({ cand }: { cand: string }) {
   const shown = lines.filter(([, , t, tag, sc]) => (f === "all" || (f === "scene" ? sc : tag === f)) && (!q || t.toLowerCase().includes(q.toLowerCase())));
   return (
     <Section>
-      <label className={a.txSrch}><Icon name="search" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a word in the transcript" aria-label="Find a word in the transcript" /></label>
+      <label className={a.txSrch}><Icon name="search" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the transcript" aria-label="Search the transcript" /></label>
       {shown.map(([t, who, text, , sc]) => (
         <div key={t} className={`${a.txLine} ${who === "agent" ? a.me : ""}`}>
           <Text role="caption" as="span">{t}</Text>
@@ -399,7 +399,7 @@ export { RecCard };
 export function RecSection({ cand, agent, len = "48:00", title = "Interview recording", desc, action, onTranscript }: { cand: string; agent: string; len?: string; title?: string; desc?: string; action?: ReactNode; onTranscript?: () => void }) {
   return (
     <Section>
-      <SectionHeader title={title} desc={desc ?? `The recorded ${parseInt(len)} minutes interview of ${cand} with ${agent}.`} actions={action} />
+      <SectionHeader title={title} desc={desc ?? `The recorded ${parseInt(len)}-minute interview of ${cand} with ${agent}.`} actions={action} />
       <RecCard cand={cand} len={len} onTranscript={onTranscript} />
     </Section>
   );
@@ -431,10 +431,10 @@ export function TalEval({ x, kv }: { x: any; kv?: boolean }) {
   const first = x.cand.split(" ")[0];
   return (
     <Section>
-      <SectionHeader title="Tal’s evaluation" desc="What Tal read from the interview." />
+      <SectionHeader title="Tal’s evaluation" desc="What Tal found in the interview." />
       <div className={a.talEval}><Rich html={x.tal} /></div>
-      {x.talType && <div className={a.talEval}><Text role="body" as="p" ink="secondary">Tal reads {first} as a <b>{x.talType}</b>.</Text></div>}
-      {kv && <KV rows={[["Suggested level", x.talLevel], ["Acronyms", (x.talLetters || []).join(", ")]]} />}
+      {x.talType && <div className={a.talEval}><Text role="body" as="p" ink="secondary">Tal identifies {first} as a <b>{x.talType}</b>.</Text></div>}
+      {kv && <KV rows={[["Proposed level", x.talLevel], ["TALENT letters", (x.talLetters || []).join(", ")]]} />}
     </Section>
   );
 }
@@ -446,7 +446,7 @@ export function AgentEval({ x }: { x: any }) {
   return (
     <Section>
       <SectionHeader title={`${agent}’s evaluation`} desc="What the agent recorded after the interview." />
-      <KV rows={[["Suggested level", x.agentLevel], ["Acronyms", (x.agentLetters || []).join(", ")]]} />
+      <KV rows={[["Proposed level", x.agentLevel], ["TALENT letters", (x.agentLetters || []).join(", ")]]} />
       <div className={s.sig}>
         <SigCard tone="green" icon="growth" title="Strengths" tag="Strong" text={x.strengths} />
         <SigCard tone="violet" icon="flag" title="Growth areas" tag="Focus" text={x.growth} />

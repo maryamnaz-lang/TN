@@ -85,7 +85,7 @@ export const bkFirst = (b: any) => /first/i.test(String(b.kind || ""));
 /* MVP has one interview type (Maryam, 23 Dec 2026): every interview reads "First interview". */
 export const bkType = (_b: any) => "First interview";
 /* A first interview is free, not discounted (Maryam 26 Oct 2026): TalentNext pays the agent. */
-export const bkFunding = (b: any) => (bkFirst(b) ? "TalentNext (free first interview)" : "Candidate");
+export const bkFunding = (b: any) => (bkFirst(b) ? "TALENTnext (free first interview)" : "Candidate");
 /* A booking's `fee` is the AGENT's fee for it (their track fee, paid in full); what the
    candidate paid is that with the 20% commission in (data/fees.ts). */
 export const bkPaid = (b: any) => (bkFirst(b) ? 0 : priceFor(b.fee || 0));
@@ -174,7 +174,7 @@ export function userStatus(u: U): [Tone, string] {
 /* ---- Candidates ---- */
 export const CAND_BY_ID: Record<string, any> = Object.fromEntries(CANDS.map((c) => [c.id, c]));
 export const userCand = (u: U) => CAND_BY_ID[u.id] || null;
-export const candLevel = (u: U) => { const c = CAND_BY_ID[u.id]; return (c && c.level) || (u.level && u.level !== "—" ? u.level : "") || "Not yet levelled"; };
+export const candLevel = (u: U) => { const c = CAND_BY_ID[u.id]; return (c && c.level) || (u.level && u.level !== "—" ? u.level : "") || "No level yet"; };
 export const userTrack = (u: U) => (userCand(u)?.bucket) || "—";
 export const LVL_CODES = ["E1", "E2", "E3", "E4", "E5", "B1", "B2", "B3", "B4", "B5", "T1", "T2", "T3", "T4", "T5"];
 
@@ -186,10 +186,10 @@ export const agTraining = (a: U) => (a.training || "complete") as "complete" | "
 const agDeactivated = (a: U) => a.status === "inactive" && (a.erasure || a.deactivatedOn);
 export function gateReasons(a: U) {
   const r: string[] = [];
-  if (a.status === "invited" || agDeactivated(a)) r.push("Account is not active");
+  if (a.status === "invited" || agDeactivated(a)) r.push("Account isn’t active");
   if (!(a.payoutMethod || PAYOUTS.some((p) => p.agent === a.name && p.method && p.method !== "—"))) r.push("No payout destination on file");
-  if (agTraining(a) === "notcomplete") r.push("LightspeedVT training not complete");
-  if (!(a.profileOK !== false && feesSet(a))) r.push("Public profile or fee not complete");
+  if (agTraining(a) === "notcomplete") r.push("LightspeedVT training isn’t complete");
+  if (!(a.profileOK !== false && feesSet(a))) r.push("Public profile or fee isn’t complete");
   return r;
 }
 export const agState = (a: U) => a.status === "invited" ? "invited"

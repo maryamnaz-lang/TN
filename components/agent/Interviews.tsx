@@ -47,7 +47,7 @@ export function AgentInterviews() {
   const past = IVS.filter((x) => x.st === "done");
   return (
     <Page>
-      <PageHeader title="Interviews" desc="Your upcoming interviews, the evaluations still to send, and past interviews." />
+      <PageHeader title="Interviews" desc="View your upcoming interviews, pending evaluations, and past interviews." />
       <Section kind="tabs">
         <Tabs value={tab} onChange={setTab} items={[
           { key: "next", label: "Upcoming", count: next.length },
@@ -71,7 +71,7 @@ export function AgentInterviews() {
               {next.slice(1).map((x) => (
                 <PersonRow key={x.id} href={`${BASE}/${x.id}/`} img={PHOTO[x.id]} name={x.n}
                   day={schedDay(x.day)} time={x.time}
-                  lines={[ivEmail(x), `First interview · 45 minutes · Recorded · $${ivFee(x)} your fee`]} />
+                  lines={[ivEmail(x), `First interview · 45 minutes · Recorded · $${ivFee(x)} fee`]} />
               ))}
             </PersonList>
           </Section>
@@ -122,13 +122,13 @@ export function AgentInterview({ id }: { id: string }) {
   return <PastView x={x} />;
 }
 
-const overdueText = (n: number) => `Report ${n} day${n === 1 ? "" : "s"} overdue`;
+const overdueText = (n: number) => `Evaluation ${n} day${n === 1 ? "" : "s"} overdue`;
 
 const STEPS = [
   /* Step copy as supplied by Maryam (17 Dec 2026). */
   ["Review the Candidate’s Information", "Take two minutes to review the candidate’s intent and experience."],
   ["Open the Room Early", "Join before the scheduled time. Recording starts when you both join, and the candidate is notified."],
-  ["Submit Your Evaluation", "Tal drafts an evaluation from the transcript. Review it and submit your evaluation. TALENTnext determines the final level after analysis."],
+  ["Submit Your Evaluation", "Tal drafts an evaluation from the transcript. Review it, then submit your evaluation. TALENTnext determines the final level after analysis."],
 ] as const;
 
 function Upcoming({ x }: { x: Iv }) {
@@ -201,7 +201,7 @@ function Recommend({ x }: { x: Iv }) {
         <SectionHeader title="The interview" />
         <Stats>
           <Stat icon="calendar" label="Held" desc={`${dayDate(x.day)} · ${x.time}`} />
-          <Stat icon="time" label="Total duration" desc="48 min" />
+          <Stat icon="time" label="Total duration" desc="48 minutes" />
           <Stat icon="document" label="Transcript" desc={<Link className={s.statLink} href={`${BASE}/${x.id}/transcript/`}>Ready<Icon name="arrowRight" /></Link>} />
           {/* An overdue report swaps the Recording cell for "Due", in red, the chip's own words (Maryam 17 Dec 2026). */}
           {x.overdue
@@ -217,10 +217,10 @@ function Recommend({ x }: { x: Iv }) {
       <Section>
         <SectionHeader title="Your evaluation" />
         <div className={s.evalForm}>
-          <Text role="compact" as="p" className={s.evalLede}>Tal suggests <b>{x.talLevel}</b> based on the transcript. Select the level you would give {f} across the 15 rungs and the TALENT letters that best describe {pr}. TALENTnext will determine {pos} final level after analysis.</Text>
+          <Text role="compact" as="p" className={s.evalLede}>Tal suggests <b>{x.talLevel}</b> based on the transcript. Select the level you propose for {f} on the 15-level ladder and the TALENT letters that best describe {pr}. TALENTnext will determine {pos} final level after analysis.</Text>
           <div>
-            <Text role="label" as="span" strong ink="primary" className={s.lbl}>Your suggested level</Text>
-            <div className={s.ladder} role="radiogroup" aria-label="Your suggested level">
+            <Text role="label" as="span" strong ink="primary" className={s.lbl}>Your proposed level</Text>
+            <div className={s.ladder} role="radiogroup" aria-label="Your proposed level">
               {LVL_CODES.map((c, i) => (
                 <button key={c} type="button" role="radio" aria-checked={c === pick} aria-label={lvlName(c)}
                   className={i < LVL_CODES.indexOf(pick) ? s.done : c === pick ? s.on : ""} onClick={() => setPick(c)}>
@@ -230,7 +230,7 @@ function Recommend({ x }: { x: Iv }) {
             </div>
             <div className={s.ladderLab}><span>Explorer</span><span>Builder</span><span>Trailblazer</span></div>
             {diff !== 0 && (
-              <Text role="desc" as="p" className={s.diverge}>This is <b>{Math.abs(diff)} rung{Math.abs(diff) > 1 ? "s" : ""} {diff > 0 ? "higher" : "lower"}</b> than Tal&apos;s suggestion. The difference and your reason are recorded for the reviewer.</Text>
+              <Text role="desc" as="p" className={s.diverge}>This is <b>{Math.abs(diff)} level{Math.abs(diff) > 1 ? "s" : ""} {diff > 0 ? "higher" : "lower"}</b> than Tal’s suggestion. The difference and your reason are recorded for the reviewer.</Text>
             )}
           </div>
           <div>
@@ -249,7 +249,7 @@ function Recommend({ x }: { x: Iv }) {
           {diff !== 0 && <Field label={`Why not ${x.talLevel}`}><TextArea rows={3} /></Field>}
           <Field label="Strengths"><TextArea rows={3} defaultValue={x.seedStrength} /></Field>
           <Field label="Growth areas"><TextArea rows={3} defaultValue={x.seedGrowth} /></Field>
-          <Field label={`Additional Notes About ${f} (Optional)`}><TextArea rows={3} /></Field>
+          <Field label={`Additional notes about ${f} (optional)`}><TextArea rows={3} /></Field>
         </div>
       </Section>
       {/* The action row is a block: no divider above it (Maryam 16 Oct 2026). */}
@@ -261,12 +261,12 @@ function Recommend({ x }: { x: Iv }) {
       </Section>
       {confirm === "send" && (
         <Confirm icon="send" title="Send this evaluation?" ok="Send Evaluation"
-          desc="Your proposed level and TALENT letters go to a reviewer, who has 24 hours to approve them. You cannot change them after sending."
+          desc="Your proposed level and TALENT letters will go to a reviewer, who has 24 hours to approve them. You can’t change them after sending."
           onCancel={() => setConfirm(null)} onOk={() => { setConfirm(null); router.push(`${BASE}/`); }} />
       )}
       {confirm === "draft" && (
         <Confirm icon="checkOutline" title="Draft saved" ok="Done"
-          desc="Your evaluation is saved and visible only to you. The interview stays in Pending Evaluations until you send it."
+          desc="Your evaluation is saved and visible only to you. The interview stays in Pending evaluations until you send it."
           onCancel={() => setConfirm(null)} onOk={() => setConfirm(null)} />
       )}
     </Page>
@@ -283,7 +283,7 @@ function TalEvalSection({ x }: { x: Iv }) {
           {x.talType && <Text role="desc" as="p">Tal identifies the candidate as <b>{x.talType}</b>.</Text>}
           {x.talParts && (
             <div className={s.talParts}>
-              {[`What earns ${(x.talLevel ?? "").split(" ")[0]}`, "What holds it below the next level", "Ask in the room"].map((h, i) => (
+              {[`What earns ${(x.talLevel ?? "").split(" ").pop()}`, "What holds it below the next level", "Ask in the room"].map((h, i) => (
                 <div key={h} className={s.talPart}>
                   <Text role="h4" as="h3">{h}</Text>
                   <Text role="desc" as="p">{x.talParts![i]}</Text>
@@ -325,7 +325,7 @@ function PastView({ x }: { x: Iv }) {
         <SectionHeader title="The interview" />
         <Stats>
           <Stat icon="calendar" label="Held" desc={`${dayDate(x.day)} · ${x.time}`} />
-          <Stat icon="time" label="Total duration" desc="48 min" />
+          <Stat icon="time" label="Total duration" desc="48 minutes" />
           <Stat icon="document" label="Transcript" desc={<Link className={s.statLink} href={`${BASE}/${x.id}/transcript/`}>Ready<Icon name="arrowRight" /></Link>} />
           {x.st === "done"
             ? <Stat icon="stairs" label="Final level" desc={x.level} />
@@ -342,8 +342,8 @@ function PastView({ x }: { x: Iv }) {
         {e ? (
           <div className={s.evalForm}>
             <div>
-              <Text role="label" as="span" strong ink="primary" className={s.lbl}>Your suggested level</Text>
-              <div className={`${s.ladder} ${s.ladderRo}`} aria-label={`Your suggested level: ${lvlName(pick)}`}>
+              <Text role="label" as="span" strong ink="primary" className={s.lbl}>Your proposed level</Text>
+              <div className={`${s.ladder} ${s.ladderRo}`} aria-label={`Your proposed level: ${lvlName(pick)}`}>
                 {LVL_CODES.map((c, i) => <span key={c} className={i < at ? s.done : c === pick ? s.on : ""}><b>{c}</b></span>)}
               </div>
               <div className={s.ladderLab}><span>Explorer</span><span>Builder</span><span>Trailblazer</span></div>
@@ -359,7 +359,7 @@ function PastView({ x }: { x: Iv }) {
             <ReadField label="Why this level?">{e.why}</ReadField>
             <ReadField label="Strengths">{e.strength}</ReadField>
             <ReadField label="Growth areas">{e.growth}</ReadField>
-            <ReadField label={`Additional notes about ${f}`}>{e.notes || "None added."}</ReadField>
+            <ReadField label={`Additional notes about ${f}`}>{e.notes || "No notes added."}</ReadField>
           </div>
         ) : (
           <EmptyResult icon="document" title="Evaluation not sent yet" desc={`Send your evaluation of ${f} from Pending evaluations.`}
@@ -377,14 +377,14 @@ function Done({ x }: { x: Iv }) {
       <Section>
         <SectionHeader title="The outcome" />
         <KV rows={[
-          ["Level set by TalentNext", x.level], ["Recording confirmed", x.signed],
+          ["Level assigned by TALENTnext", x.level], ["Recording confirmed", x.signed],
           ["Follow-up scored", String(x.follow)], ["Depth scored", String(x.depth)],
         ]} />
       </Section>
       <Section>
         <SectionHeader title="The recording" desc={`Confirmed ${x.signed} · ${x.level}`}
           actions={<Button kind="secondary" size="sm" href={`${BASE}/${x.id}/transcript/`}>Transcript</Button>} />
-        <Text role="body" as="p" ink="secondary">{x.n}&apos;s level was set by TalentNext at {x.level} from the transcript. You ran the interview and confirmed the recording; the level decision was not yours to make.</Text>
+        <Text role="body" as="p" ink="secondary">{x.n}’s level was assigned by TALENTnext as {x.level} based on the transcript. You conducted the interview and confirmed the recording; TALENTnext made the level decision.</Text>
       </Section>
       <Section>
         <SectionHeader title="The fee" />
@@ -413,7 +413,7 @@ export function AgentTranscript({ id }: { id: string }) {
       <Section>
         <label className={s.txSrch}>
           <Icon name="search" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a word in the transcript" aria-label="Find a word in the transcript" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the transcript" aria-label="Search the transcript" />
         </label>
         <div>
           {lines.map(([t, who, text, , scene]) => (

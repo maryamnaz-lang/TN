@@ -6,8 +6,8 @@ import { DemoProvider } from "@/lib/demo";
 import { NavTracker } from "@/lib/navHistory";
 
 export const metadata: Metadata = {
-  title: "TalentNext · Phase 0",
-  description: "TalentNext Phase 0 prototype: Candidate, Talent Agent and Super Admin portals on one design system.",
+  title: "TALENTnext · Phase 0",
+  description: "TALENTnext Phase 0 prototype: Candidate, Talent Agent, and Super Admin portals on one design system.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

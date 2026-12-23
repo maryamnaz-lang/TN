@@ -49,11 +49,11 @@ export type AgentReview = { stars: number; text: string; who: string };
 export type AgentPublic = { about: string; industries: string[]; goals: string[]; reviews: AgentReview[] };
 export const AGENT_PUBLIC: Record<string, AgentPublic> = {
   priya: {
-    about: "I spent nine years leading platform teams before I started interviewing. I ask about the decisions you made under real constraints: who you brought in, what you gave up and what you would change. Expect plain questions and a report that names one thing to work on next.",
+    about: "I spent nine years leading platform teams before I started interviewing. I ask about the decisions you made under real constraints: who you brought in, what you gave up, and what you would change. Expect plain questions and a report that names one thing to work on next.",
     industries: ["Technology", "Healthcare"], goals: ["Develop in my current role", "Develop for another role"],
     reviews: [
       { stars: 5, text: "She made it easy to talk about a project that went badly. The report was specific and fair.", who: "Explorer candidate · August 2026" },
-      { stars: 5, text: "Clear questions, no trick ones. I knew exactly what to work on afterwards.", who: "Explorer candidate · July 2026" },
+      { stars: 5, text: "Clear questions, no trick ones. I knew exactly what to work on afterward.", who: "Explorer candidate · July 2026" },
       { stars: 4, text: "Calm and well prepared. I would have liked a little more time on my second example.", who: "Builder candidate · July 2026" },
     ],
   },
@@ -74,7 +74,7 @@ export const AGENT_PUBLIC: Record<string, AgentPublic> = {
     ],
   },
   samuel: {
-    about: "Analytics and operations lead for ten years. I like examples with numbers in them: what you measured, what changed and how you knew. I will help you find the evidence in your own story.",
+    about: "Analytics and operations lead for ten years. I like examples with numbers in them: what you measured, what changed, and how you knew. I will help you find the evidence in your own story.",
     industries: ["Transportation and logistics", "Retail"], goals: ["Develop in my current role", "Develop for ownership"],
     reviews: [
       { stars: 4, text: "Practical and structured. He asked how I would know my plan was working.", who: "Builder candidate · July 2026" },
@@ -82,7 +82,7 @@ export const AGENT_PUBLIC: Record<string, AgentPublic> = {
     ],
   },
   hana: {
-    about: "I lead research and design teams and interview mostly Builder candidates. I ask about moments when you had to change someone's mind with evidence rather than authority.",
+    about: "I lead research and design teams and interview mostly Builder candidates. I ask about moments when you had to change someone’s mind with evidence rather than authority.",
     industries: ["Technology", "Food and hospitality"], goals: ["Develop for another role", "Develop in my current role"],
     reviews: [
       { stars: 4, text: "Thoughtful questions. The written report was detailed.", who: "Builder candidate · August 2026" },
@@ -113,7 +113,7 @@ export const HOW_IT_WORKS = {
     ["Choose your agent", "Browse available agents and choose your preferred interview slot."],
     ["Complete your interview", "Join a 45-minute video call to discuss real-life situations based on your answers. No preparation or passing score required."],
     ["Get your level", "Within 48 hours, your interview is evaluated to determine your level, strengths, and growth areas."],
-    ["Access your report", "Your report stays in your account, with your level, strengths and growth areas."],
+    ["Access your report", "Your report stays in your account with your level, strengths, and growth areas."],
   ] as const,
 };
 

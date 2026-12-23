@@ -64,7 +64,7 @@ export function InterviewsHome() {
   const joinOpen = stage === "booked";
   return (
     <Page>
-      <PageHeader title="Interviews" desc="Your interviews with talent agents, past and upcoming, and how a session works." />
+      <PageHeader title="Interviews" desc="View your upcoming and past interviews with talent agents, and learn how a session works." />
       {booked && (
         /* JOIN OPENS 10 MINUTES BEFORE THE START, and once it is open there is no Reschedule
            (Maryam 17 Dec 2026). "resched" is two days out: Reschedule, Join still shut. */
@@ -81,7 +81,7 @@ export function InterviewsHome() {
         <Section kind="block">
           <div className={s.tile}>
             <Text role="h3">Interview held</Text>
-            <Text role="body">Your interview is being analysed. TALENTnext will assign your level and notify you when your report is ready, within 48 hours.</Text>
+            <Text role="body">Your interview is being analyzed. TALENTnext will assign your level and notify you when your report is ready, within 48 hours.</Text>
           </div>
         </Section>
       )}
@@ -94,7 +94,7 @@ export function InterviewsHome() {
         <Section>
           <SectionHeader title={stage === "day90" ? "Book your re-interview" : "Book your interview"}
             desc={stage === "day90"
-              ? "You have finished your course. Your next step is a re-interview with a talent agent, who will confirm your next level."
+              ? "You’ve finished your course. Your next step is a re-interview with a talent agent, who will confirm your next level."
               : "Your next step is a 45-minute recorded interview with a talent agent. Choose an agent and pick a time that suits you."}
             actions={<Button kind="primary" go href={`${BASE}/agents/`}>Choose Your Agent</Button>} />
         </Section>
@@ -131,7 +131,7 @@ function AgentsTable({ q = "" }: { q?: string }) {
   const rows = n ? AGENTS.filter((a) => [a.name, a.email, ...a.tags].some((x) => x.toLowerCase().includes(n))) : AGENTS;
   const charged = isReinterview(stage);
   /* A first interview is booked with no price shown anywhere (Maryam 26 Oct 2026): no Rate column. */
-  const heads = charged ? ["Agent", "Expertise", "Experience", "Rate", ""] : ["Agent", "Expertise", "Experience", ""];
+  const heads = charged ? ["Agent", "Expertise", "Experience", "Fee", ""] : ["Agent", "Expertise", "Experience", ""];
   return (
     <div className={`${s.agt} ${charged ? "" : s.noRate}`}>
       {rows.length > 0 && (
@@ -139,7 +139,7 @@ function AgentsTable({ q = "" }: { q?: string }) {
           {heads.map((h, i) => <Text key={i} role="compact" as="span" strong ink="primary">{h}</Text>)}
         </div>
       )}
-      {rows.length === 0 && <div className={s.agtNone}><EmptyResult icon="search" title="No agents match" desc={`Nothing matches “${q.trim()}”. Try a name, email or expertise.`} /></div>}
+      {rows.length === 0 && <div className={s.agtNone}><EmptyResult icon="search" title="No agents match" desc={`Nothing matches “${q.trim()}”. Try a name, email, or expertise.`} /></div>}
       {rows.map((a) => (
         <div key={a.key} className={s.agtR}>
           <div className={s.who}>
@@ -163,8 +163,8 @@ function AgentsTable({ q = "" }: { q?: string }) {
             {a.tags.slice(0, 2).map((t) => <Text key={t} role="label" as="span" className={s.tag}>{t}</Text>)}
             {a.tags.length > 2 && <Text role="label" as="span" className={s.tag}>+{a.tags.length - 2}</Text>}
           </div>
-          <div><Text role="caption" as="span" className={s.cellL}>Experience</Text><Text role="compact" as="span">{a.yrs} yrs</Text></div>
-          {charged && <div><Text role="caption" as="span" className={s.cellL}>Rate</Text><Text role="h4" as="span"><Price amount={a.price} /></Text></div>}
+          <div><Text role="caption" as="span" className={s.cellL}>Experience</Text><Text role="compact" as="span">{a.yrs} years</Text></div>
+          {charged && <div><Text role="caption" as="span" className={s.cellL}>Fee</Text><Text role="h4" as="span"><Price amount={a.price} /></Text></div>}
           {/* With a booking standing, only its agent has a button, and it reschedules (20 Nov 2026). */}
           <div className={s.act}>
             {!hasBooking(stage) ? <Button kind="primary" size="sm" href={bookHref(stage, a.key)}>Book</Button>
@@ -216,7 +216,7 @@ function AgentHead({ a, charged, fixed }: { a: Agent; charged: boolean; fixed?: 
         <Text role="compact" as="span" className={s.meta}>
           {/* A first interview shows no fee line at all (Maryam 26 Oct 2026). */}
           {charged && <span><Icon name="wallet" /><Price amount={a.price} /> Interview Fee</span>}
-          <span><Icon name="video" />45 mins call</span>
+          <span><Icon name="video" />45-minute call</span>
         </Text>
       </div>
     </div>
@@ -250,8 +250,8 @@ export function BookPage({ agent }: { agent: string }) {
   if (a.available === false && !resched) return (
     <Page>
       <Unavailable title={`Book ${a.name}`} />
-      <EmptyResult icon="group" title="This agent is not available any more."
-        desc="Choose another Talent Agent to book your interview."
+      <EmptyResult icon="group" title="This agent is no longer available."
+        desc="Choose another talent agent to book your interview."
         action={<Button kind="primary" href={`${BASE}/agents/`}>All Agents</Button>} />
     </Page>
   );
@@ -266,8 +266,8 @@ export function BookPage({ agent }: { agent: string }) {
   return (
     <Page>
       {resched
-        ? <PageHeader title={`Reschedule with ${first}`} back={`${BASE}/`} desc={`Pick a new time for your interview with ${first}. Your interview stays with ${first} and nothing is charged again.`} />
-        : <PageHeader title={`Book ${a.name}`} back={`${BASE}/`} desc="Pick a time that suits you for your 45-minute recorded interview." />}
+        ? <PageHeader title={`Reschedule with ${first}`} back={`${BASE}/`} desc={`Pick a new time for your interview with ${first}. Your interview stays with ${first}, and you won’t be charged again.`} />
+        : <PageHeader title={`Book ${a.name}`} back={`${BASE}/`} desc="Choose a time that works for your 45-minute recorded interview." />}
       <Section><AgentHead a={a} charged={charged} fixed={resched} /></Section>
       <Section kind="block">
         <div className={s.col}>
@@ -331,8 +331,8 @@ export function CheckoutPage({ agent }: { agent: string }) {
       {paid && (
         <Dialog icon="checkFilled" title="Payment successful"
           fee={{ label: "Interview fee", value: <Price amount={a.price} paid={a.price - (eff?.off ?? 0)} /> }}
-          desc="Your payment was successfully processed. You can now continue to select a time for your interview."
-          actions={<Button kind="primary" onClick={() => router.push(`${BASE}/book/${a.key}/`)}>Pick a slot</Button>} />
+          desc="Your payment was successful. Next, choose a time for your interview."
+          actions={<Button kind="primary" onClick={() => router.push(`${BASE}/book/${a.key}/`)}>Choose a Time</Button>} />
       )}
     </Page>
   );
@@ -350,12 +350,12 @@ export function BookedDialog() {
   const paid = bought ? Number(bought.amount.replace(/[^\d.]/g, "")) : undefined;
   if (b.resched) return (
     <Dialog icon="checkFilled" title="Interview rescheduled" onClose={close}
-      desc={<>Your interview with {a.name} has moved to your new time. Nothing was charged again.</>}
+      desc={<>Your interview with {a.name} has moved to your new time. You weren’t charged again.</>}
       actions={<Button kind="primary" onClick={close}>View My Dashboard</Button>} />
   );
   return (
-    <Dialog icon="checkFilled" title="Interview booked!" onClose={close}
-      desc={<>{b.charged ? <>You have booked an interview with {a.name} for <Price amount={a.price} paid={paid} />.</> : <>You have booked an interview with {a.name}.</>} Join the interview on your selected slot and get to know of your level.</>}
+    <Dialog icon="checkFilled" title="Interview booked" onClose={close}
+      desc={<>{b.charged ? <>You have booked an interview with {a.name} for <Price amount={a.price} paid={paid} />.</> : <>You have booked an interview with {a.name}.</>} Join at your scheduled time. Your level will be assigned after the interview.</>}
       actions={<Button kind="primary" onClick={close}>View My Dashboard</Button>} />
   );
 }
@@ -536,21 +536,21 @@ export function AgentProfilePage({ agent }: { agent: string }) {
             first interview; a re-interview still leads with its fee. */}
         <Stats cols={charged ? 4 : 3}>
           {charged && <Stat icon="wallet" label="Interview fee" value={<Price amount={a.price} />} desc="For your re-interview" />}
-          <Stat icon="work" label="Experience" value={`${a.yrs} yrs`} desc="Interviewing" />
+          <Stat icon="work" label="Experience" value={`${a.yrs} years`} desc="Interviewing" />
           {/* Was "Next slot" (Maryam 17 Nov 2026: a next slot is shown nowhere else in the
               system, so it went). The interview's length takes the cell, the same 45 minutes
               the booking flow states (data/interviews.ts facts), so the band keeps four. */}
-          <Stat icon="hourglass" label="Length" value="45 mins" desc="Recorded call" />
-          <Stat icon="time" label="Your report" value="48 hrs" desc="After your call" />
+          <Stat icon="hourglass" label="Length" value="45 minutes" desc="Recorded call" />
+          <Stat icon="time" label="Your report" value="48 hours" desc="After your call" />
         </Stats>
       </Section>
       <Section>
-        <SectionHeader title="About" />
+        <SectionHeader title="About me" />
         <Text role="body" ink="secondary">{pub.about}</Text>
       </Section>
       <Section noline><SectionHeader title="Expertise" />{a.tags.length ? <Chips>{a.tags.map((t) => <Chip key={t}>{t}</Chip>)}</Chips> : <Text role="body" ink="secondary">-</Text>}</Section>
       <Section noline><SectionHeader title="Industries" /><Chips>{pub.industries.map((t) => <Chip key={t}>{t}</Chip>)}</Chips></Section>
-      <Section><SectionHeader title="Goals they work with" /><Chips>{pub.goals.map((t) => <Chip key={t}>{t}</Chip>)}</Chips></Section>
+      <Section><SectionHeader title="Intents they work with" /><Chips>{pub.goals.map((t) => <Chip key={t}>{t}</Chip>)}</Chips></Section>
       {/* "What candidates say" is HIDDEN (Maryam 17 Nov 2026). The reviews stay in
           AGENT_PUBLIC; the .revs / .rev markup is one revert away in git. */}
     </Page>

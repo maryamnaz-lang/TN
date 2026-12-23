@@ -22,7 +22,7 @@ export const AGENT_PRIYA = {
   /* What this (Explorer) candidate pays Priya: her Explorer fee, $76, with the 20% commission
      in (data/fees.ts, 26 Oct 2026). Same fees as her row in data/interviews.ts. */
   price: priceFor(76, COMMISSION_PCT),
-  call: "45 mins call",
+  call: "45-minute call",
   /* No assessed range anywhere a candidate looks (Maryam 17 Dec 2026). */
   expertise: agentByKey("priya").tags.join(", "),
   /* Names her real expertise (her agent record), not "Architecture" (Maryam 17 Dec 2026). */
@@ -34,7 +34,7 @@ export const AGENT_PRIYA = {
 /* The journey list. CUT (G8): step four read "90-Day Cohort Journey"; the course is self-paced,
    so it is the "Course journey" (Maryam 16 Oct 2026). */
 /* NO COURSES IN PHASE 0 (Maryam 17 Dec 2026): the journey is the quiz and the interview only. */
-export const JOURNEY = ["Leadership Quiz", "Interview & levelling"];
+export const JOURNEY = ["Leadership Quiz", "Interview & leveling"];
 
 export type Progress = { pct: number; seg: number; chapters: string; tasks: string; time: string };
 
@@ -91,7 +91,7 @@ export const STAGE: Record<string, StageView> = {
     journeyStep: 2,
     card: { kind: "levelled" },
     qa: [
-      { icon: "document", title: "What the interview found", desc: "Review your agent’s interview evaluation.", href: "/candidate/interviews/report/level/" },
+      { icon: "document", title: "What the interview found", desc: "Review your agent’s evaluation of your interview.", href: "/candidate/interviews/report/level/" },
     ],
   },
   week1: {
@@ -124,7 +124,7 @@ export const STAGE: Record<string, StageView> = {
     card: { kind: "enrol", level: "E4" },
     qa: [
       { icon: "book", title: "What the course covers", desc: "13 chapters at E4", href: "/candidate/enrollment/" },
-      { icon: "document", title: "What the re-interview found", desc: "Write-up by the agent on re-interview", href: "/candidate/interviews/report/re/" },
+      { icon: "document", title: "What the re-interview found", desc: "Review your agent’s evaluation of your re-interview.", href: "/candidate/interviews/report/re/" },
     ],
   },
 };

@@ -31,7 +31,7 @@ import s from "./admin.module.css";
    ============================================================ */
 /* Read live, so a department added or deleted in Settings shows at once. */
 const depts = (): string[] => RAW.DEPARTMENTS.map((d: { name: string }) => d.name);
-const NO_DEPTS = "No departments have been added yet. Users cannot be invited until at least one exists.";
+const NO_DEPTS = "No departments have been added yet. Add at least one before inviting users.";
 const INTERNAL_ROLES: [string, string][] = STAFF_ROLE_KEYS.filter((k) => k !== "admin").map((k) => [k, ROLE_BY_K[k].name]);
 const opt = ([value, label]: [string, string]) => ({ value, label });
 /* The candidate TALENT types an agent interviews (Maryam, 23 Dec 2026). AUTHORED PLACEHOLDER (§74):
@@ -106,16 +106,16 @@ export function AdminUsers() {
 
   return (
     <Page>
-      <PageHeader title="All users" desc="Everyone with an account on the platform. Pick a role to filter by what matters for it. A row opens the full record."
+      <PageHeader title="All users" desc="Everyone with an account on the platform. Choose a role to see its filters, or select a user to open their details."
         actions={
           <Button kind="primary" size="sm" icon="add" onClick={() => setSheet({ k: "adduser" })}>Invite User</Button>
         } />
       <Section kind="block">
-        <Toolbar search={<Search value={q} onChange={setQ} placeholder={g === "candidate" ? "Search by name, email or level" : "Search by name or email"} />} filters={<>{filters}</>} />
+        <Toolbar search={<Search value={q} onChange={setQ} placeholder={g === "candidate" ? "Search by name, email, or level" : "Search by name or email"} />} filters={<>{filters}</>} />
         {loading || rows.length ? (
           <Table loading={loading} rows={rows} rowKey={(u) => u.id} href={personHref} cols={cols} actions={(u) => rowActs(u, setSheet, router.push)} />
         ) : (
-          <div className={`${s.empty} empty-fill`}><Icon name="group" /><Text role="h4" as="span">No accounts match</Text><Text role="desc" as="span">{q ? `Nothing matches “${q}” in this filter.` : "Nothing in this filter yet."}</Text></div>
+          <div className={`${s.empty} empty-fill`}><Icon name="group" /><Text role="h4" as="span">No accounts match</Text><Text role="desc" as="span">{q ? `Nothing matches “${q}” with the current filters.` : "Nothing matches the current filters."}</Text></div>
         )}
       </Section>
       <UserSheets sheet={sheet} close={() => setSheet(null)} sel={selUsers} clearSel={() => setSel([])} />
@@ -128,8 +128,8 @@ export function rowActs(u: U, open: (s: SheetKey) => void, go?: (href: string) =
   const view: RowAction[] = go ? [{ icon: "view", label: "View", onClick: () => go(personHref(u)) }] : [];
   const active = u.status === "active" || u.status === "ok";
   if (u.status === "invited") return [...view,
-    { icon: "renew", label: "Resend Invite", onClick: () => commit(() => { u.invitedOn = mdy(new Date()); }, `Invite re-sent to ${u.email}`) },
-    { icon: "close", label: "Cancel Invite", onClick: () => commit(() => { const i = USERS.indexOf(u); if (i >= 0) USERS.splice(i, 1); }, `Invite to ${u.name} cancelled`) }];
+    { icon: "renew", label: "Resend Invite", onClick: () => commit(() => { u.invitedOn = mdy(new Date()); }, `Invite resent to ${u.email}`) },
+    { icon: "close", label: "Cancel Invite", onClick: () => commit(() => { const i = USERS.indexOf(u); if (i >= 0) USERS.splice(i, 1); }, `Invite to ${u.name} canceled`) }];
   /* A talent agent's menu is Edit and Deactivate only (Maryam 18 Dec 2026): pause / restore
      listing, assessment range, training gate and invite-as-candidate are out of scope, so
      they are not drawn. Their sheets stay defined. */
@@ -155,41 +155,41 @@ export function UserSheets({ sheet, close, sel = [], clearSel }: { sheet: SheetK
     case "adduser": return <AddUser close={close} />;
     case "candinvite":
       return u ? <Confirm icon="user" title={`Invite ${u.name} as a candidate?`} ok="Send Invite" onCancel={close}
-        desc={`An invitation goes to ${u.email}. Their talent agent account stays as it is. They start as a candidate once they take the TalentNext quiz.`}
+        desc={`An invitation will be sent to ${u.email}. Their talent agent account won’t change. They become a candidate once they take the Leadership Quiz.`}
         onOk={() => { commit(() => { u.candInvited = mdy(new Date()); }, `Candidate invite sent to ${u.email}`); close(); }} /> : null;
     case "editagent": return u ? <EditAgent u={u} close={close} /> : null;
     case "editcand": return u ? <EditCand u={u} close={close} /> : null;
     case "editstaff": return u ? <EditStaff u={u} close={close} /> : null;
     case "deactext": case "deactivate":
       return u ? <Reason title={`Deactivate ${u.name}`} ok="Deactivate" danger close={close} reasons={DEACT_REASONS}
-        ph={sheet.k === "deactext" ? "Type the reason. Internal only." : "Type the reason. Internal only, they never see it."}
+        ph={sheet.k === "deactext" ? "Enter a reason. Internal only." : "Enter a reason. Internal only, never shown to the user."}
         help={DEACT_HELP}
         onOk={() => commit(() => { u.status = "inactive"; u.deactivatedOn = mdy(new Date()); }, `${u.name} deactivated`)} /> : null;
     case "reactext": case "reactivate":
-      return u ? <Reason title={`Reactivate ${u.name}`} ok="Reactivate" close={close} ph="Why access is being restored. Internal only."
+      return u ? <Reason title={`Reactivate ${u.name}`} ok="Reactivate" close={close} ph="Explain why access is being restored. Internal only."
         extra={sheet.k === "reactivate" ? <Field label="Role restored"><Input value={staffRoleName(u)} readOnly /></Field> : undefined}
-        help={sheet.k === "reactivate" ? "Their password is unchanged, so they sign in exactly as before — a one-time code to their email at each sign-in, as always." : undefined}
+        help={sheet.k === "reactivate" ? "Their password hasn’t changed. They log in as before, with a one-time code sent to their email." : undefined}
         onOk={() => commit(() => { u.status = "active"; delete u.deactivatedOn; }, `${u.name} reactivated`)} /> : null;
     case "bulkdeact":
       return <Reason title={`Deactivate ${sel.length} account${sel.length === 1 ? "" : "s"}`} ok={sel.length > 1 ? "Deactivate All" : "Deactivate"} danger close={close} reasons={DEACT_REASONS}
-        ph="Type the reason. Internal only."
+        ph="Enter a reason. Internal only."
         help={DEACT_HELP}
         onOk={() => commit(() => { sel.forEach((x) => { x.status = "inactive"; x.deactivatedOn = mdy(new Date()); }); clearSel?.(); }, `${sel.length} account${sel.length === 1 ? "" : "s"} deactivated`)} />;
     case "agpause":
-      return u ? <Reason title={`Pause ${u.name}’s listing`} ok="Pause Listing" close={close} ph="Required — written to the audit log; never shown to the agent"
-        top={<KV rows={[["Agent", u.name], ["Email", u.email], ["Upcoming interviews", "6 in the diary"]]} />}
+      return u ? <Reason title={`Pause ${u.name}’s listing`} ok="Pause Listing" close={close} ph="Required. Recorded in the audit log and never shown to the agent."
+        top={<KV rows={[["Agent", u.name], ["Email", u.email], ["Upcoming interviews", "6 scheduled"]]} />}
         onOk={() => commit(() => { u.paused = true; }, `${u.name}’s listing is paused`)} /> : null;
     case "agrestore":
-      return u ? <Reason title={`Restore ${u.name}’s listing`} ok="Restore Listing" close={close} ph="Required — written to the audit log; never shown to the agent"
+      return u ? <Reason title={`Restore ${u.name}’s listing`} ok="Restore Listing" close={close} ph="Required. Recorded in the audit log and never shown to the agent."
         top={<KV rows={[["Agent", u.name], ["Email", u.email]]} />}
-        help="They reappear in the marketplace immediately and can receive new bookings. They regain a rank at the next weekly recalculation."
+        help="They’ll reappear in the marketplace immediately and can receive new bookings. Their rank returns at the next weekly update."
         onOk={() => commit(() => { u.paused = false; if (u.status === "inactive") u.status = "active"; }, `${u.name}’s listing is restored`)} /> : null;
     case "agrange": return u ? <AgRange u={u} close={close} /> : null;
     case "agoverride":
-      return u ? <Reason title={`Override training gate — ${u.name}`} ok="Override and List" close={close} ph="Required — recorded against your account; never shown to the agent"
+      return u ? <Reason title={`Override training requirement: ${u.name}`} ok="Override and List" close={close} ph="Required. Recorded under your account and never shown to the agent."
         top={<KV rows={[["Agent", u.name], ["Email", u.email], ["LightspeedVT training", "Not complete"]]} />}
-        help={<>Lists this agent without completing the LightspeedVT training module. The Training column will read <b>Overridden</b> with your name and the date. The account, payout-destination and profile-and-fee gates still apply — the agent is listed only where those also pass. The override stays until normal training completion replaces it.</>}
-        onOk={() => commit(() => { u.training = "overridden"; }, `Training gate overridden for ${u.name}`)} /> : null;
+        help={<>This lists the agent before they complete the LightspeedVT training module. The Training column will show <b>Overridden</b> with your name and the date. The agent still needs an active account, a payout destination, and a completed profile and fee. The override stays in place until they complete the training.</>}
+        onOk={() => commit(() => { u.training = "overridden"; }, `Training requirement overridden for ${u.name}`)} /> : null;
     case "changerole": return u ? <ChangeRole u={u} close={close} /> : null;
     case "markagent": return u ? <MarkAgent u={u} close={close} /> : null;
   }
@@ -197,7 +197,7 @@ export function UserSheets({ sheet, close, sel = [], clearSel }: { sheet: SheetK
 }
 
 /* The line under the Reason on every Deactivate modal (Maryam 18 Dec 2026, supplied copy, kept exactly). */
-const DEACT_HELP = "They are signed out immediately and can’t sign in again. The record, role and history stay intact so the account can be reactivated.";
+const DEACT_HELP = "They’ll be logged out immediately and won’t be able to log in. Their record, role, and history are kept so the account can be reactivated.";
 const Foot = ({ ok, onOk, disabled, danger, close }: { ok: string; onOk: () => void; disabled?: boolean; danger?: boolean; close: () => void }) => (
   <><Button kind="secondary" onClick={close}>Cancel</Button><Button kind={danger ? "danger" : "primary"} disabled={disabled} onClick={onOk}>{ok}</Button></>
 );
@@ -206,7 +206,7 @@ const Foot = ({ ok, onOk, disabled, danger, close }: { ok: string; onOk: () => v
    DROPDOWN of set reasons, and only "Other reason" opens a text field to type one
    (Maryam 3 Nov 2026, on Deactivate). The list is authored placeholder (§74). */
 const OTHER = "Other reason";
-const DEACT_REASONS = ["No longer with the organisation", "Requested by the account holder", "Policy or conduct violation", "Inactive for a long period", "Duplicate account", OTHER];
+const DEACT_REASONS = ["No longer with the organization", "Requested by the account holder", "Policy or conduct violation", "Inactive for a long period", "Duplicate account", OTHER];
 function Reason({ title, ok, ph, onOk, close, danger, top, help, extra, reasons }: {
   title: string; ok: string; ph: string; onOk: () => void; close: () => void; danger?: boolean; top?: ReactNode; help?: ReactNode; extra?: ReactNode; reasons?: string[];
 }) {
@@ -234,12 +234,12 @@ function AgRange({ u, close }: { u: U; close: () => void }) {
   /* Save stays disabled until something changes (Maryam 18 Dec 2026). */
   const changed = from !== r[0] || to !== r[1];
   return (
-    <Sheet title={`Set assessment range — ${u.name}`} onClose={close}
+    <Sheet title={`Set assessment range: ${u.name}`} onClose={close}
       footer={<Foot ok="Save Range" disabled={!changed || !why.trim()} close={close} onOk={() => { commit(() => { u.range = [from, to]; }, `${u.name} now assesses ${rangeLabel([from, to])}`); close(); }} />}>
       <KV rows={[["Agent", u.name], ["Current range", rangeLabel(r)]]} />
       <Field label="From level"><Dropdown variant="form" value={from} onChange={setFrom} options={lv} /></Field>
       <Field label="To level"><Dropdown variant="form" value={to} onChange={setTo} options={lv} /></Field>
-      <Field label="Reason" required><TextArea rows={3} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Required — written to the audit log; never shown to the agent" /></Field>
+      <Field label="Reason" required><TextArea rows={3} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Required. Recorded in the audit log and never shown to the agent." /></Field>
     </Sheet>
   );
 }
@@ -257,8 +257,8 @@ function ChangeRole({ u, close }: { u: U; close: () => void }) {
       <Field label="User"><Input value={`${u.name} · ${u.email}`} readOnly /></Field>
       <Field label="Current roles"><Input value={staffRoleName(u)} readOnly /></Field>
       <Field label="Roles" required><MultiDropdown value={roles} onChange={setRoles} options={INTERNAL_ROLES.map(opt)} placeholder="Select roles" /></Field>
-      <Field label="Reason" required><TextArea rows={3} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Why this role is changing. Required, written to the audit log" /></Field>
-      <Text role="desc" as="p">These replace the roles they hold now. They are notified and their access changes immediately.</Text>
+      <Field label="Reason" required><TextArea rows={3} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Explain why this role is changing. Required. Recorded in the audit log." /></Field>
+      <Text role="desc" as="p">These replace the user’s current roles. They’ll be notified, and their access will change immediately.</Text>
     </Sheet>
   );
 }
@@ -335,7 +335,7 @@ function AgentProfileFields({ p, onChange }: { p: Prof; onChange: (p: Prof) => v
   return (
     <>
       <Field label="Candidate types they interview" required><MultiDropdown value={p.types} onChange={(types) => onChange({ ...p, types })} options={TYPE_OPTS} placeholder="Select candidate types" /></Field>
-      <Field label="Years of experience" required help={!p.years.trim() || yearsOk(p.years) ? undefined : "Enter a whole number between 0 and 60."}><Input value={p.years} inputMode="numeric" onChange={(e) => onChange({ ...p, years: e.target.value })} placeholder="e.g. 8" /></Field>
+      <Field label="Years of experience" required help={!p.years.trim() || yearsOk(p.years) ? undefined : "Enter a whole number between 0 and 60."}><Input value={p.years} inputMode="numeric" onChange={(e) => onChange({ ...p, years: e.target.value })} placeholder="e.g., 8" /></Field>
     </>
   );
 }
@@ -348,10 +348,10 @@ function MarkAgent({ u, close }: { u: U; close: () => void }) {
   return (
     <Sheet title={`Invite ${u.name} to be a talent agent`} onClose={close}
       footer={<Foot ok="Send Invite" disabled={!profOk(prof) || !feesReady(fees, com) || !why.trim()} close={close} onOk={() => { commit(() => { u.roles = [...u.roles, "agent"]; Object.assign(u, feeSave(fees, com)); Object.assign(u, profSave(prof)); u.onboarded = false; }, `Agent invite sent to ${u.email}`); close(); }} />}>
-      <Text role="desc" as="p">{u.name} keeps their current account and role. Set their interview fees; an invitation to the agent workspace is sent.</Text>
+      <Text role="desc" as="p">{u.name} keeps their current account and role. Set their interview fees to send an invitation to the talent agent portal.</Text>
       <FeeFields fees={fees} com={com} setFees={setFees} onCom={setCom} />
       <AgentProfileFields p={prof} onChange={setProf} />
-      <Field label="Reason" required><TextArea rows={3} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Why this role is changing. Required, written to the audit log" /></Field>
+      <Field label="Reason" required><TextArea rows={3} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Explain why this role is changing. Required. Recorded in the audit log." /></Field>
     </Sheet>
   );
 }
@@ -416,7 +416,7 @@ function AddUser({ close }: { close: () => void }) {
     close();
   };
   return (
-    <Slider title="Add a user" open onClose={close} footer={<Foot ok="Send Invite" disabled={!ready} close={close} onOk={send} />}>
+    <Slider title="Invite user" open onClose={close} footer={<Foot ok="Send Invite" disabled={!ready} close={close} onOk={send} />}>
       {/* The person first, then their roles (Maryam 26 Oct 2026): name and email, the Roles
           pick under them, and each picked role's fields in a block of their own. */}
       <Stack gap={6}>
@@ -435,7 +435,7 @@ function AddUser({ close }: { close: () => void }) {
         {staff.length > 0 && (
           /* The internal roles share one block (phone, job title, department are the person's), so its delete removes all of them. */
           <RoleBlock title={andList(staffNames)} onRemove={() => setRoles((r) => r.filter((k) => NOT_STAFF.includes(k)))}>
-            <Field label="Job title" required><Input value={v.job} onChange={set("job")} placeholder="e.g. Level Reviewer" /></Field>
+            <Field label="Job title" required><Input value={v.job} onChange={set("job")} placeholder="e.g., Level Reviewer" /></Field>
             <Field label="Department" required help={depts().length ? undefined : NO_DEPTS}><Dropdown variant="form" disabled={!depts().length} placeholder="Select a department" value={v.dept || undefined} onChange={(d) => setV((x) => ({ ...x, dept: d }))} options={depts().map((d) => ({ value: d, label: d }))} /></Field>
             {/* Last in the block and required (Maryam 26 Oct 2026). */}
             <Field label="Phone number" required group><PhoneInput value={v.phone} onChange={set("phone")} /></Field>
@@ -460,7 +460,7 @@ function EditAgent({ u, close }: { u: U; close: () => void }) {
   const [init] = useState(() => JSON.stringify([v, fees, prof]));
   const changed = JSON.stringify([v, fees, prof]) !== init;
   return (
-    <Slider title={`Edit talent agent — ${u.name}`} open onClose={close}
+    <Slider title={`Edit talent agent: ${u.name}`} open onClose={close}
       footer={<Foot ok="Save Changes" disabled={!changed || !v.first.trim() || !v.last.trim() || !feesReady(fees) || !profOk(prof)} close={close}
         onOk={() => { commit(() => { u.name = `${v.first.trim()} ${v.last.trim()}`; Object.assign(u, feeSave(fees, String(commissionPct(u)))); Object.assign(u, profSave(prof)); }, `${u.name} updated`); close(); }} />}>
       <Stack gap={6}>
@@ -484,11 +484,11 @@ function EditCand({ u, close }: { u: U; close: () => void }) {
   /* Save stays disabled until something changes (Maryam 18 Dec 2026). */
   const changed = `${v.first.trim()} ${v.last.trim()}` !== u.name;
   return (
-    <Slider title={`Edit candidate — ${u.name}`} open onClose={close}
+    <Slider title={`Edit candidate: ${u.name}`} open onClose={close}
       footer={<Foot ok="Save Changes" disabled={!changed || !v.first.trim() || !v.last.trim()} close={close} onOk={() => { commit(() => { u.name = `${v.first.trim()} ${v.last.trim()}`; if (c) c.name = u.name; }, `${u.name} updated`); close(); }} />}>
       <Stack gap={6}>
-        <Field label="First name" required><Input value={v.first} onChange={(e) => setV({ ...v, first: e.target.value })} placeholder="e.g. Ava" /></Field>
-        <Field label="Last name" required><Input value={v.last} onChange={(e) => setV({ ...v, last: e.target.value })} placeholder="e.g. Stone" /></Field>
+        <Field label="First name" required><Input value={v.first} onChange={(e) => setV({ ...v, first: e.target.value })} placeholder="e.g., Ava" /></Field>
+        <Field label="Last name" required><Input value={v.last} onChange={(e) => setV({ ...v, last: e.target.value })} placeholder="e.g., Stone" /></Field>
       </Stack>
     </Slider>
   );
@@ -514,7 +514,7 @@ function EditStaff({ u, close }: { u: U; close: () => void }) {
         <Field label="Last name" required><Input value={v.last} onChange={(e) => setV({ ...v, last: e.target.value })} /></Field>
         <Field label="Email address"><Input value={u.email} readOnly /></Field>
         <Field label="Roles" required><MultiDropdown value={roles} onChange={setRoles} options={INTERNAL_ROLES.map(opt)} placeholder="Select roles" /></Field>
-        {rolesChanged && <Field label="Reason for the role change" required><TextArea rows={3} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Why this role is changing. Required, written to the audit log" /></Field>}
+        {rolesChanged && <Field label="Reason for the role change" required><TextArea rows={3} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Explain why this role is changing. Required. Recorded in the audit log." /></Field>}
         <Field label="Job title" required><Input value={v.job} onChange={(e) => setV({ ...v, job: e.target.value })} /></Field>
         <Field label="Department" required><Dropdown variant="form" value={v.dept} onChange={(x) => setV({ ...v, dept: x })} options={depts().map((d) => ({ value: d, label: d }))} /></Field>
         {/* Below Department and required, as on the invite (Maryam 26 Oct 2026). */}

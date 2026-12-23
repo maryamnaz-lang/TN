@@ -7,5 +7,5 @@ import s from "./coursework.module.css";
    content column and navigates itself (chapter menu → chapter → completion).
    The mock is public/lsvt/index.html, copied from Phase 1's LS_SCREEN. */
 export function CourseworkPage() {
-  return <iframe className={s.frame} src="/lsvt/index.html" title="Coursework — LightspeedVT" />;
+  return <iframe className={s.frame} src="/lsvt/index.html" title="Coursework on LightspeedVT" />;
 }

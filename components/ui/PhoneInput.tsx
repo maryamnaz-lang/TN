@@ -81,7 +81,7 @@ export function PhoneInput({ value, onChange, placeholder = "201 555 0123", labe
                 <span className={`${s.dial} t-label`}>+{x.dial}</span>
               </button>
             ))}
-            {!list.length && <span className={`${s.none} t-label`}>No country matches.</span>}
+            {!list.length && <span className={`${s.none} t-label`}>No countries match.</span>}
           </div>
         </div>
       )}

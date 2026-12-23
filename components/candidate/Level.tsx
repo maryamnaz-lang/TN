@@ -54,7 +54,7 @@ export function ResultPage() {
       <PageHeader title="Explorer track" back="/candidate/level/" desc="Your quiz result and the track it places you on." />
       <Section>
         <SectionHeader title="Your track" desc="Your latest quiz put you on the Explorer track." />
-        <Text role="body" ink="secondary">Your track is the band you start in. Your level is set at your interview, not by the quiz.</Text>
+        <Text role="body" ink="secondary">Your track is your starting point. Your level is assigned after your interview, not by the quiz.</Text>
       </Section>
       <Section kind="block"><Button kind="primary" go href={bookHref(stage)}>Book your interview</Button></Section>
     </Page>
@@ -167,7 +167,7 @@ export function CoursePayPage({ k }: { k: string }) {
   };
   return (
     <Page>
-      <PageHeader title="Payment" back={`/candidate/enrollment/course/${c.key}/`} desc="Choose a saved card to pay for the course and start it." />
+      <PageHeader title="Payment" back={`/candidate/enrollment/course/${c.key}/`} desc="Choose a saved card to pay for the course and get started." />
       <CourseOffer course={c} recommended={c.key === recommendedKey(stage)} />
       <Section kind="block">
         <div className={s.col}>

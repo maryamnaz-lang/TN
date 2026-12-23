@@ -42,7 +42,7 @@ export function AgentEarnings() {
   const [receipt, setReceipt] = useState<PayRow | null>(null);
   return (
     <Page>
-      <PageHeader title="Earnings" desc="What you have earned and where your payouts go." />
+      <PageHeader title="Earnings" desc="View your earnings and payout destination." />
       {/* Every section on Earnings closes with a divider (Maryam 16 Oct 2026), so they are
           text sections even where they hold figures or a table. */}
       <Section>
@@ -53,7 +53,7 @@ export function AgentEarnings() {
           <Stat icon="wallet" label="Earned" value={`$${A.earned}`} desc="Paid to your account" />
           <Stat icon="video" label="Interviews" value={String(A.month)} desc={`${A.ivs} in total`} />
           {/* Per-track fees (26 Oct 2026): the range, set by the candidate's level. */}
-          <Stat icon="creditCard" label="Each" value={FEE_SPAN} desc="Your fee by level, paid in full" />
+          <Stat icon="creditCard" label="Each" value={FEE_SPAN} desc="Paid in full, based on your fee for each track" />
         </Stats>
       </Section>
       <Section>
@@ -65,7 +65,7 @@ export function AgentEarnings() {
           { key: "d", label: "When", cell: (r) => r.d },
           /* "Fee" is what the candidate paid; "Yours" is your fee for their level, paid in full. */
           { key: "f", label: "Fee", cell: (r) => `$${priceFor(payFee(r.n), A.commission)}` },
-          { key: "y", label: "Yours", cell: (r) => `$${payFee(r.n)}` },
+          { key: "y", label: "Your fee", cell: (r) => `$${payFee(r.n)}` },
           { key: "s", label: "Status", cell: (r) => <Status tone={tone(r)}>{r.s}</Status> },
           { key: "r", label: "Receipt", cell: (r) => <button type="button" className={s.lnk} onClick={() => setReceipt(r)}>View Receipt</button> },
         ]} />
@@ -101,7 +101,7 @@ export function AgentStanding() {
     <Page>
       {/* There is no Agent Score (Maryam 10 Nov 2026): the agent stands on their candidates' rating. */}
       {/* No rating on the agent portal (Maryam 17 Dec 2026): Standing is rank, interviews and reliability. */}
-      <PageHeader title="Standing" desc="Your rank among listed agents and your reliability." />
+      <PageHeader title="Standing" desc="Your rank among listed agents and your reliability record." />
       <Section kind="block">
         <Stats cols={3}>
           <Stat icon="trophy" label="Your rank" value={`#${A.rank}`} of={`of ${A.pool}`} desc={`Top ${top}%`} />
@@ -113,7 +113,7 @@ export function AgentStanding() {
       <Section>
         <SectionHeader title="How your standing works" />
         <Text role="desc" as="p">
-          Your rank among listed agents is refreshed every week. Interviews held and cancellations are counted for the current quarter.
+          Your rank among listed agents is updated weekly. Interviews held and cancellations are counted for the current quarter.
         </Text>
       </Section>
     </Page>

@@ -36,8 +36,8 @@ import pr from "../candidate/profile.module.css";
    ============================================================ */
 const St = ({ v }: { v: [Tone, string] | null }) => (v ? <Status tone={v[0]}>{v[1]}</Status> : <>—</>);
 const overdue = (word: string, days: number) => <Status tone="red">{`${word} ${days} day${days === 1 ? "" : "s"} overdue`}</Status>;
-const reportDue = (b: any) => bkStage(b) !== "held" ? "—" : b.overdue ? overdue("Evaluation", b.overdueDays) : "Within 24h";
-const approvalDue = (b: any) => bkStage(b) !== "await" ? "—" : b.apprOverdue ? overdue("Approval", b.apprOverdueDays) : "Within 24h";
+const reportDue = (b: any) => bkStage(b) !== "held" ? "—" : b.overdue ? overdue("Evaluation", b.overdueDays) : "Within 24 hours";
+const approvalDue = (b: any) => bkStage(b) !== "await" ? "—" : b.apprOverdue ? overdue("Approval", b.apprOverdueDays) : "Within 24 hours";
 const twoLine = (a: string, b: string) => <span className={s.two}><span>{a}</span><Text role="caption" as="span">{b}</Text></span>;
 const inRange = (d: string, from: string, to: string) => (!from || d >= from) && (!to || d <= to);
 
@@ -58,7 +58,7 @@ export function AdminInterviews() {
   const rows = base.filter((b) => stage === "all" || bkStage(b) === stage);
   return (
     <Page>
-      <PageHeader title="Interview register" desc="Every interview and the stage it reached. A record of who met whom, and where each one stands." />
+      <PageHeader title="All interviews" desc="Every interview, who took part, and its current stage." />
       <Section kind="tabs">
         <Tabs value={stage} onChange={setStage} items={[{ key: "all", label: "All", count: base.length },
           ...BK_STAGE_ORDER.map((k) => ({ key: k, label: BK_STAGE[k], count: base.filter((b) => bkStage(b) === k).length }))]} />
@@ -88,9 +88,9 @@ export function AdminInterviews() {
     </Page>
   );
 }
-const exportToast = (n: number) => toast(n ? `Exporting ${n} row${n === 1 ? "" : "s"}. A download link will reach your notifications, valid 7 days.` : "Nothing to export in this filter", n ? "ok" : "warn");
+const exportToast = (n: number) => toast(n ? `Exporting ${n} row${n === 1 ? "" : "s"}. A download link will be sent to your notifications. It’s valid for 7 days.` : "There’s nothing to export with the current filters", n ? "ok" : "warn");
 function Empty({ title, q }: { title: string; q?: string }) {
-  return <EmptyResult icon="video" title={title} desc={q ? `Nothing matches “${q}” in this filter.` : "Nothing in this filter yet."} />;
+  return <EmptyResult icon="video" title={title} desc={q ? `Nothing matches “${q}” with the current filters.` : "Nothing matches the current filters."} />;
 }
 
 /* ---------------- One booking ---------------- */
@@ -106,7 +106,7 @@ export function AdminBooking({ id }: { id: string }) {
      then one band of four blocks; then what the candidate wants to talk about. Recording and
      Payment are tables, like the candidate detail's Interviews. */
   const evalStatus: [Tone, string] | null =
-    st === "held" ? (b.overdue ? ["red", `Evaluation ${b.overdueDays} day${b.overdueDays === 1 ? "" : "s"} overdue`] : ["warn", "Evaluation due within 24h"])
+    st === "held" ? (b.overdue ? ["red", `Evaluation ${b.overdueDays} day${b.overdueDays === 1 ? "" : "s"} overdue`] : ["warn", "Evaluation due within 24 hours"])
     : st === "await" ? (b.apprOverdue ? ["red", `Approval ${b.apprOverdueDays} day${b.apprOverdueDays === 1 ? "" : "s"} overdue`] : ["warn", "Evaluation awaiting approval"])
     : st === "reported" ? ["green", "Evaluation approved"]
     : null;
@@ -126,7 +126,7 @@ export function AdminBooking({ id }: { id: string }) {
   const tr = b.transcript === "Ready" ? "green" : b.transcript === "Failed" ? "red" : "warn";
   return (
     <Page>
-      <PageHeader back={back} title="Interview details" desc="The interview, its recording and its payment." />
+      <PageHeader back={back} title="Interview details" desc="The interview, its recording, and the candidate’s review." />
       <Section kind="block">
         <div className={`${pr.idhead} ${pr.fit}`}>
           <span className={pr.photo}>
@@ -172,13 +172,13 @@ export function AdminBooking({ id }: { id: string }) {
         <Section>
           <SectionHeader title="Recording" />
           {!b.recExists ? <Text role="desc" as="p">The interview did not take place, so there is no recording.</Text>
-            : b.recDeleted ? <Text role="desc" as="p">The recording and its transcript were deleted here. The row remains as a record that the interview happened.</Text>
+            : b.recDeleted ? <Text role="desc" as="p">The recording and transcript were deleted. This entry remains as a record that the interview took place.</Text>
             : <Table rows={[b]} rowKey={(x) => x.id} cols={[
                 { key: "r", label: "Recording", cell: () => <Status tone="green">Available</Status> },
                 { key: "t", label: "Transcript", cell: (x) => <Status tone={tr}>{x.transcript}</Status> },
                 /* Recordings are downloaded, not watched here: the same black underlined Download
                    link the candidate and talent agent detail pages carry (Maryam 22 Dec 2026). */
-                { key: "d", label: "Recording file", cell: (x) => <button type="button" className={s.txLink} aria-label={`Download the recording of ${x.cand}'s interview`}
+                { key: "d", label: "Recording file", cell: (x) => <button type="button" className={s.txLink} aria-label={`Download the recording of ${x.cand}’s interview`}
                     onClick={() => downloadRecording(x.cand)}><Icon name="download" />Download</button> },
               ]} />}
         </Section>
@@ -246,7 +246,7 @@ export function AdminRecordings() {
             { key: "i", label: "Interview", cell: (b) => twoLine(dpFmt(b.date), bkType(b)) },
             { key: "t", label: "Transcript", cell: (b) => (
               <span className={s.two}><Status tone={b.transcript === "Ready" ? "green" : b.transcript === "Failed" ? "red" : "warn"}>{b.transcript}</Status>
-                {b.transcript === "Failed" && <Text role="caption" as="span">No transcript, so this interview was not evaluated by Tal.</Text>}</span>) },
+                {b.transcript === "Failed" && <Text role="caption" as="span">Tal couldn’t evaluate this interview because no transcript is available.</Text>}</span>) },
           ]} actions={acts} />
         ) : <Empty title="No recordings match" q={q} />}
       </Section>
@@ -263,20 +263,20 @@ function RecSheets({ sheet, close }: { sheet: NonNullable<RecSheet>; close: () =
   const del = sheet.k === "delete";
   if (ask) {
     return del
-      ? <Confirm icon="warning" danger title={`Delete the recording and transcript for ${b.cand}?`} desc="This cannot be undone. Their level is unaffected." ok="Delete Recording"
+      ? <Confirm icon="warning" danger title={`Delete the recording and transcript for ${b.cand}?`} desc="This can’t be undone. Their level isn’t affected." ok="Delete Recording"
           onCancel={close} onOk={() => { commit(() => { b.recDeleted = true; }, "Recording deleted"); close(); }} />
-      : <Confirm icon="warning" danger title={`Withdraw SCENES consent for ${b.cand}?`} desc="Their SCENES stop being used immediately. The recording and their level are unaffected." ok="Withdraw Consent"
+      : <Confirm icon="warning" danger title={`Withdraw SCENES consent for ${b.cand}?`} desc="Their SCENES will no longer be used. The recording and their level aren’t affected." ok="Withdraw Consent"
           onCancel={close} onOk={() => { commit(() => { b.scenesWithdrawn = true; }, `SCENES consent withdrawn for ${b.cand}`); close(); }} />;
   }
   return (
-    <Sheet title={del ? `Delete recording — ${b.cand} with ${b.agent}` : `Withdraw SCENES consent — ${b.cand}`} onClose={close}
+    <Sheet title={del ? `Delete recording: ${b.cand} with ${b.agent}` : `Withdraw SCENES consent: ${b.cand}`} onClose={close}
       footer={<><Button kind="secondary" onClick={close}>Cancel</Button><Button kind="danger" disabled={!why.trim()} onClick={() => setAsk(true)}>{del ? "Delete Recording" : "Withdraw Consent"}</Button></>}>
       <Stack gap={6}>
         <KV rows={[["Candidate", `${b.cand} · ${candEmail(b.cand)}`], ["Interview", bkWhen(b)], del ? ["Transcript", b.transcript || "—"] : ["SCENES consent", scenesConsent(b)]]} />
-        <Field label="Reason" required><TextArea rows={3} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Required — written to the audit log" /></Field>
+        <Field label="Reason" required><TextArea rows={3} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Required. Recorded in the audit log." /></Field>
         <Text role="desc" as="p">{del
-          ? "The recording and its transcript are deleted at the platform and at Twilio. This cannot be undone. The candidate’s level and the agent’s report both stand."
-          : "Every SCENE cut from this interview stops being used immediately and is hidden from the candidate’s profile. The recording itself and the candidate’s level are unaffected."}</Text>
+          ? "The recording and transcript will be deleted from the platform and from Twilio. This can’t be undone. The candidate’s level and the agent’s evaluation aren’t affected."
+          : "SCENES from this interview will no longer be used and will be hidden from the candidate’s profile. The recording and the candidate’s level aren’t affected."}</Text>
       </Stack>
     </Sheet>
   );
@@ -298,7 +298,7 @@ export function AdminRecording({ id }: { id: string }) {
     <Page>
       <PageHeader back="/admin/interviews/recordings/" title="Interview assets" desc={desc} actions={b.recDeleted ? undefined : menu} />
       {b.recDeleted ? (
-        <Section><Text role="desc" as="p">The recording and its transcript were deleted. The row remains as a record that the interview happened.</Text></Section>
+        <Section><Text role="desc" as="p">The recording and transcript were deleted. This entry remains as a record that the interview took place.</Text></Section>
       ) : (
         <>
           <Section kind="tabs"><Tabs value={tab} onChange={setTab} items={[{ key: "recording", label: "Recording" }, { key: "transcript", label: "Transcript" }]} /></Section>

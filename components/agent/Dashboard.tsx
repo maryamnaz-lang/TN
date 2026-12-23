@@ -28,7 +28,7 @@ export function AgentDashboard() {
           (Maryam 16 Oct 2026): no divider between them, the band's own bottom stroke, the
           page wash inside it, the earnings row at full width. */}
       <HeadBand>
-      <PageHeader greeting={A.first} desc={next ? "Your earnings, your next interview and quick actions." : "Your earnings and quick actions."} />
+      <PageHeader greeting={A.first} desc={next ? "Your earnings, next interview, and quick actions." : "Your earnings and quick actions."} />
       <Section>
         <ProgressWing full title="Your earnings"
           big={`$${A.earned}`} bigLabel="Earned this month"
@@ -44,7 +44,7 @@ export function AgentDashboard() {
           <Stat icon="calendar" label="Upcoming interviews" value={String(upcoming.length)} desc="Booked with you" />
           {/* No agent rating anywhere on the agent portal (Maryam 17 Dec 2026): the third cell is the
               evaluations still to send, the live count. */}
-          <Stat icon="document" label="Pending evaluations" value={String(IVS.filter((x) => x.st === "report").length)} desc="Waiting for you to send" />
+          <Stat icon="document" label="Pending evaluations" value={String(IVS.filter((x) => x.st === "report").length)} desc="Ready for you to send" />
         </Stats>
       </Section>
       </HeadBand>
@@ -62,7 +62,7 @@ export function AgentDashboard() {
       )}
       {ending && (
         <Confirm icon="callEnd" title="End this interview?"
-          desc="The interview will be ended and you won’t be able to rejoin the call after this."
+          desc="The interview will end, and you won’t be able to rejoin the call."
           ok="End Interview" onCancel={() => setEnding(false)}
           onOk={() => { call.end(); setEnding(false); }} />
       )}
@@ -84,7 +84,7 @@ export function NextCall({ id, actions }: { id: string; actions?: React.ReactNod
   const x = IVS.find((i) => i.id === id)!;
   return (
     <CallRow img={PHOTO[x.id]} name={x.n}
-      lines={[ivEmail(x), `${kindLabel(x)} · ${levelLine(x)}`, `45 minutes · Recorded · $${ivFee(x)} your fee`]}
+      lines={[ivEmail(x), `${kindLabel(x)} · ${levelLine(x)}`, `45 minutes · Recorded · $${ivFee(x)} fee`]}
       action={actions ?? <Button kind="accent" iconEnd="video" disabled>Join Call</Button>} />
   );
 }

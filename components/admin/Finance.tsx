@@ -38,7 +38,7 @@ const St = ({ m, k }: { m: Record<string, [string, string]>; k: string }) => { c
 const TXS: any[] = TXNS.filter((t) => t.type !== "rbcredit");
 const inRange = (iso: string, from: string, to: string) => !/^\d{4}-\d{2}-\d{2}$/.test(iso || "") || ((!from || iso >= from) && (!to || iso <= to));
 const twoLine = (a: ReactNode, b?: ReactNode) => <span className={s.two}><span>{a}</span>{b ? <Text role="caption" as="span">{b}</Text> : null}</span>;
-const exportToast = (what: string) => toast(`A download link for the ${what} export will reach your notifications, valid 7 days.`);
+const exportToast = (what: string) => toast(`A download link for the ${what} export will be sent to your notifications. It’s valid for 7 days.`);
 /* No Export anywhere (Maryam, 23 Dec 2026). */
 const ExportBtn = (_: { what: string }) => null;
 const todayISO = () => isoOf(new Date());
@@ -74,12 +74,12 @@ export function AdminTransactions() {
     .filter((t) => !q || [t.ref, t.stripeRef, t.who, t.email, t.desc, methodBrand(t.method)].some((x) => String(x || "").toLowerCase().includes(ql)));
   return (
     <Page>
-      <PageHeader title="Transactions" desc="Every movement of money, each traced to what caused it." actions={<ExportBtn what="Transactions" />} />
+      <PageHeader title="Transactions" desc="Every transaction and the event that triggered it." actions={<ExportBtn what="Transactions" />} />
       <Section kind="tabs">
         <Tabs value={type} onChange={setType} items={[["all", "All"], ["course", "Course fees"], ["interview", "Interview fees"], ["payout", "Payouts"]].map(([k, label]) => ({ key: k, label, count: TXS.filter((t) => k === "all" || t.type === k).length }))} />
       </Section>
       <Section kind="block">
-        <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by reference, Stripe ref, person or email" />}
+        <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by reference, Stripe reference, person, or email" />}
           filters={<>
             <Dropdown label="Status" value={st} onChange={setSt} options={[["all", "All"], ["succeeded", "Succeeded"], ["pending", "Pending"], ["failed", "Failed"]].map(([value, label]) => ({ value, label }))} />
             <Dropdown label="Party type" value={party} onChange={setParty} options={[["all", "All"], ["candidate", "Candidate"], ["agent", "Talent agent"], ["platform", "Platform"]].map(([value, label]) => ({ value, label }))} />
@@ -101,7 +101,7 @@ export function AdminTransactions() {
     </Page>
   );
 }
-const Empty = ({ icon, title, desc = "Nothing in this filter yet." }: { icon: "wallet" | "receipt" | "ticket" | "chart"; title: string; desc?: string }) => (
+const Empty = ({ icon, title, desc = "Nothing matches the current filters." }: { icon: "wallet" | "receipt" | "ticket" | "chart"; title: string; desc?: string }) => (
   <EmptyResult icon={icon} title={title} desc={desc} />
 );
 
@@ -134,7 +134,7 @@ export function AdminTransaction({ id }: { id: string }) {
           {/* The stored split already reads the 26 Oct 2026 rule (data/fees.ts): the candidate's
               price, the agent's fee paid in full, and the commission as a share of the price. */}
           <KV rows={[["Candidate paid", money(t.sp.fee)], ["Agent fee (paid in full)", money(t.sp.share)], [`Commission (${t.sp.pct}%)`, money(t.sp.com)], ["Net", money(t.type === "payout" ? t.sp.share : t.sp.fee)]]} />
-          <Text role="caption" as="p">Read as stored — the share and commission add back to the gross exactly. The split is unchanged by who funded the interview.</Text>
+          <Text role="caption" as="p">The agent share and commission add up to the gross amount. The split is the same regardless of who funded the interview.</Text>
         </Section>
       )}
       {disc && (
@@ -151,7 +151,7 @@ export function AdminTransaction({ id }: { id: string }) {
       )}
       <Section>
         <SectionHeader title="Cause" />
-        <KV rows={[["What caused this", t.cause ? <Link key="c" className={f.link} href={causeHref(t.cause.go)}>{t.cause.l}</Link> : "—"]]} />
+        <KV rows={[["Triggered by", t.cause ? <Link key="c" className={f.link} href={causeHref(t.cause.go)}>{t.cause.l}</Link> : "—"]]} />
       </Section>
     </Page>
   );
@@ -176,17 +176,17 @@ export function AdminPayouts() {
     if (p.state === "paid") return twoLine(dpFmt(p.releasedOn) || "—", "Paid");
     if (p.state === "returned") return <Text role="caption" as="span">—</Text>;
     if (!p.releases) return <Status tone="warn">Evaluation outstanding</Status>;
-    return twoLine(dpFmt(p.releases), p.runFailed ? <span className={f.err}>Last run failed: {p.runFailed}</span> : p.noDest ? <span className={f.warn}>No payout destination — the run skips it</span> : undefined);
+    return twoLine(dpFmt(p.releases), p.runFailed ? <span className={f.err}>Last run failed: {p.runFailed}</span> : p.noDest ? <span className={f.warn}>No payout destination. Skipped in payout runs.</span> : undefined);
   };
   return (
     <Page>
-      <PageHeader title="Payouts" desc="An agent’s share per interview and where it stands. Payouts are released outside TalentNext, through QuickBooks / FAS."
+      <PageHeader title="Payouts" desc="Each agent’s share per interview and its payout status. Payouts are released outside TALENTnext, through QuickBooks / FAS."
         actions={<ExportBtn what="Payouts" />} />
       <Section kind="tabs">
         <Tabs value={state} onChange={setState} items={[["all", "All"], ["escrow", "Funds held"], ["paid", "Paid"], ["returned", "Refunded"]].map(([k, label]) => ({ key: k, label, count: PAYOUTS.filter((p) => k === "all" || p.state === k).length }))} />
       </Section>
       <Section kind="block">
-        <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by agent name, email or candidate" />}
+        <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by agent name, email, or candidate" />}
           filters={<>
             <Dropdown label="Funded by" value={fund} onChange={setFund} options={[["all", "All"], ["candidate", "Candidate"], ["platform", "Platform"]].map(([value, label]) => ({ value, label }))} />
             <DateRangeFilter value={[from, to]} onChange={([a, b]) => { setFrom(a); setTo(b); }} />
@@ -219,12 +219,12 @@ export function AdminFeeSettings() {
     .filter((e) => !q || [e.agent, e.agentEmail, e.changedBy].some((x) => String(x || "").toLowerCase().includes(ql)));
   return (
     <Page>
-      <PageHeader title="Fee settings" desc="The record of every fee value ever set or changed. It is read-only and cannot be edited or cleared by anyone." actions={<ExportBtn what="Fee settings" />} />
+      <PageHeader title="Fee settings" desc="The record of every fee value ever set or changed. It is read-only and can’t be edited or cleared." actions={<ExportBtn what="Fee settings" />} />
       <Section kind="tabs">
         <Tabs value={vt} onChange={setVt} items={[["all", "All"], ["commission", "Agent commission"], ["platform", "Platform fee"], ["delay", "Payout release delay"], ["runday", "Payout run day"]].map(([k, label]) => ({ key: k, label, count: FEE_LOG.filter((e) => k === "all" || e.valueType === k).length }))} />
       </Section>
       <Section kind="block">
-        <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by agent, email or who changed it" />}
+        <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by agent, email, or editor" />}
           filters={<><DateRangeFilter value={[from, to]} onChange={([a, b]) => { setFrom(a); setTo(b); }} /></>} />
         {rows.length ? (
           <Table rows={rows} rowKey={(e) => e.id} cols={[
@@ -279,7 +279,7 @@ export function AdminDiscounts() {
   return (
     <Page>
       {/* No Export and no "funded by" line in this version (Maryam 22 Dec 2026). */}
-      <PageHeader title="Discount codes" desc="Every discount code, what it applies to, when it is valid and how much it has given away."
+      <PageHeader title="Discount codes" desc="Every discount code, what it applies to, when it’s valid, and how much it has given away."
         actions={<Button kind="primary" size="sm" icon="add" onClick={() => setSheet({ k: "create" })}>Create Discount Code</Button>} />
       <Section kind="tabs">
         <Tabs value={st} onChange={setSt} items={["all", "scheduled", "live", "expired", "deactivated"].map((k) => ({ key: k, label: k === "all" ? "All" : DISC_TONE[k][1], count: DISCOUNTS.filter((d) => k === "all" || discStatus(d) === k).length }))} />
@@ -357,8 +357,8 @@ function DiscSheets({ sheet, close }: { sheet: DSheet; close: () => void }) {
   if (sheet.k === "edit") return <DiscForm id={sheet.id} close={close} />;
   const d = DISCOUNTS.find((x) => x.id === sheet.id)!;
   const code = codeLabel(d);
-  return <ReasonThenConfirm title={`Deactivate ${code}`} hint="The code stops working immediately. Discounts already given are unaffected." ask={`Deactivate ${code}?`}
-    desc="It stops working immediately. Discounts already given are unaffected." ok="Deactivate" danger close={close}
+  return <ReasonThenConfirm title={`Deactivate ${code}`} hint="The code will stop working immediately. Discounts already given are unaffected." ask={`Deactivate ${code}?`}
+    desc="The code will stop working immediately. Discounts already given are unaffected." ok="Deactivate" danger close={close}
     onOk={() => commit(() => { d.deactivated = true; }, `Discount code ${code} deactivated`)} />;
 }
 function ReasonThenConfirm({ title, hint, ask, desc, ok, danger, stepup, close, onOk }: { title: string; hint: string; ask: string; desc: string; ok: string; danger?: boolean; stepup?: boolean; close: () => void; onOk: () => void }) {
@@ -367,7 +367,7 @@ function ReasonThenConfirm({ title, hint, ask, desc, ok, danger, stepup, close, 
   return (
     <Sheet title={title} onClose={close} footer={<><Button kind="secondary" onClick={close}>Cancel</Button><Button kind="primary" disabled={!why.trim()} onClick={() => setAsking(true)}>Continue</Button></>}>
       <Stack gap={4}>
-        <Field label="Reason" required><TextArea rows={3} maxLength={500} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Recorded on the audit log (1–500 characters)." /></Field>
+        <Field label="Reason" required><TextArea rows={3} maxLength={500} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Recorded in the audit log (1–500 characters)" /></Field>
         <Text role="desc" as="p">{hint}</Text>
       </Stack>
     </Sheet>
@@ -415,16 +415,16 @@ function DiscForm({ id, close }: { id?: string; close: () => void }) {
   /* Applies to (and its tracks or courses) is fixed once a code exists, scheduled or live (Maryam 22 Dec 2026). */
   const scopeRo = !!d;
   return (
-    <Slider open title={d ? `Edit discount — ${codeLabel(d)}` : "Create discount code"} onClose={close}
+    <Slider open title={d ? `Edit discount: ${codeLabel(d)}` : "Create discount code"} onClose={close}
       footer={<><Button kind="secondary" onClick={close}>Cancel</Button><Button kind="primary" disabled={!!err || (!!d && !changed)} onClick={() => (d ? setAsk(true) : (save(), close()))}>{d ? "Continue" : "Create Discount Code"}</Button></>}>
       <Stack gap={6}>
-        {!platform && <Field label="Code" required={!d}><Input value={d ? d.code.toUpperCase() : v.code} readOnly={!!d} maxLength={24} onChange={(e) => set("code", e.target.value.toUpperCase())} placeholder="The string a candidate enters, e.g. WELCOME20" /></Field>}
-        <Field label="Name" required={!live} help={platform ? "Candidates see this name beside every discounted price." : undefined}><Input value={v.name} readOnly={live} onChange={(e) => set("name", e.target.value)} placeholder={platform ? "e.g. Black Friday sale" : "Internal name for the promotion"} /></Field>
+        {!platform && <Field label="Code" required={!d}><Input value={d ? d.code.toUpperCase() : v.code} readOnly={!!d} maxLength={24} onChange={(e) => set("code", e.target.value.toUpperCase())} placeholder="The code candidates enter, e.g., WELCOME20" /></Field>}
+        <Field label="Name" required={!live} help={platform ? "Candidates see this name beside every discounted price." : undefined}><Input value={v.name} readOnly={live} onChange={(e) => set("name", e.target.value)} placeholder={platform ? "e.g., Black Friday sale" : "An internal name for the promotion"} /></Field>
         <Field label="Discount type" required={!live}>
           {live ? ro(KIND_OPTS.find(([k]) => k === v.kind)?.[1] ?? "") : <Dropdown variant="form" placeholder="Percentage or fixed amount" value={v.kind || undefined} onChange={(x) => set("kind", x)} options={opts(KIND_OPTS)} />}
         </Field>
         <Field label={v.kind === "amount" ? "Amount off ($)" : "Discount (%)"} required={!live}>
-          <Input inputMode="numeric" value={v.value} readOnly={live} onChange={(e) => set("value", e.target.value.replace(/\D/g, ""))} placeholder={v.kind === "amount" ? "e.g. 25" : "1 to 100"} />
+          <Input inputMode="numeric" value={v.value} readOnly={live} onChange={(e) => set("value", e.target.value.replace(/\D/g, ""))} placeholder={v.kind === "amount" ? "e.g., 25" : "1 to 100"} />
         </Field>
         <Field label="Applies to" required={!scopeRo}>
           {scopeRo ? ro(SCOPE_OPTS.find(([k]) => k === v.scope)?.[1] ?? "") : <Dropdown variant="form" placeholder="Choose what the discount covers" value={v.scope || undefined} onChange={(x) => set("scope", x)} options={opts(SCOPE_OPTS)} />}
@@ -442,14 +442,14 @@ function DiscForm({ id, close }: { id?: string; close: () => void }) {
         {/* Past dates are not allowed (Maryam 11 Nov 2026): the calendar disables every day before
             today (the end date, before the start date), and a typed past date is named under its field. */}
         <Field label="Start date" required={!live} help={live ? undefined : "Today or later."}
-          error={!live && v.start && v.start < t ? "The start date can't be in the past. Choose today or a later date." : undefined}>
+          error={!live && v.start && v.start < t ? "The start date can’t be in the past. Choose today or a later date." : undefined}>
           {live ? ro(dpFmt(v.start)) : <DateInput label="Start date" value={v.start} min={t} onChange={(x) => set("start", x)} />}
         </Field>
         <Field label="End date" required help="On or after the start date."
-          error={v.end && v.end < t ? "The end date can't be in the past." : v.end && v.start && v.end < v.start ? "The end date must be on or after the start date." : undefined}>
+          error={v.end && v.end < t ? "The end date can’t be in the past." : v.end && v.start && v.end < v.start ? "The end date must be on or after the start date." : undefined}>
           <DateInput label="End date" value={v.end} min={live ? t : v.start && v.start > t ? v.start : t} onChange={(x) => set("end", x)} />
         </Field>
-        {d && <Field label="Reason" required><TextArea rows={3} maxLength={500} value={v.reason} onChange={(e) => set("reason", e.target.value)} placeholder="Recorded on the audit log (1–500 characters)." /></Field>}
+        {d && <Field label="Reason" required><TextArea rows={3} maxLength={500} value={v.reason} onChange={(e) => set("reason", e.target.value)} placeholder="Recorded in the audit log (1–500 characters)" /></Field>}
         {/* The create-form footnote (checkout + funding) is removed (Maryam 26 Oct 2026); only the
             edit rules remain. */}
         {d && <Text role="desc" as="p">{live ? "While a code is live, only the end date can be changed. The other fields are shown for reference." : "The code and what it applies to are fixed for the life of the code."}</Text>}
@@ -471,7 +471,7 @@ export function AdminReconciliation() {
     .filter((b) => !q || [b.ref, b.providerRef].some((x) => String(x).toLowerCase().includes(ql)));
   return (
     <Page>
-      <PageHeader title="Reconciliation" desc="Match what Stripe says it paid against what the platform released, so a difference is found before it becomes a missing payout." actions={<ExportBtn what="Reconciliation" />} />
+      <PageHeader title="Reconciliation" desc="Compare what Stripe paid with what the platform released to catch differences before a payout is missed." actions={<ExportBtn what="Reconciliation" />} />
       <Section kind="tabs">
         <Tabs value={st} onChange={setSt} items={["all", "sent", "settled", "part", "discrepancy", "failed"].map((k) => ({ key: k, label: k === "all" ? "All" : BATCH[k][1], count: SETTLEMENTS.filter((b) => k === "all" || b.status === k).length }))} />
       </Section>
@@ -507,12 +507,12 @@ export function AdminBatch({ id }: { id: string }) {
       b.list.forEach((it: any) => { if (it.providerAmt == null) { it.providerAmt = it.platformAmt; it.providerState = it.platformState; it.match = "matched"; } });
       b.status = "settled";
     }
-  }, b.status === "sent" || b.status === "part" ? `${b.ref} re-checked — now settled` : `${b.ref} re-checked — the difference still stands`);
+  }, b.status === "sent" || b.status === "part" ? `${b.ref} rechecked. It is now settled.` : `${b.ref} rechecked. The difference remains.`);
   return (
     <Page>
       <PageHeader back="/admin/finance/reconciliation/" title={b.ref} desc={`${b.providerRef} · Sent ${dpFmt(b.sent)} · ${BATCH[b.status][1]}`}
         actions={<Stack row gap={3}>
-          {b.status !== "settled" && <Button kind="ghost" size="sm" icon="renew" onClick={recheck}>Re-check With Provider</Button>}
+          {b.status !== "settled" && <Button kind="ghost" size="sm" icon="renew" onClick={recheck}>Recheck With Provider</Button>}
           {["discrepancy", "part", "failed"].includes(b.status) && <Button kind="ghost" size="sm" icon="check" onClick={() => setRev(true)}>Mark Reviewed</Button>}
         </Stack>} />
       {b.ingestErr && <Section><div className={f.note}><Icon name="warning" /><span><Text role="h4" as="span">Ingestion failed</Text><Text role="desc" as="span">{b.ingestErr}</Text></span></div></Section>}
@@ -534,7 +534,7 @@ export function AdminBatch({ id }: { id: string }) {
             { key: "vs", label: "Provider state", cell: (it) => it.providerState },
             { key: "m", label: "Match", cell: (it) => <St m={RAW.MATCH_META} k={it.match} /> },
           ]} />
-        ) : <Empty icon="chart" title="Nothing unmatched" desc="Every item in this batch matched." />}
+        ) : <Empty icon="chart" title="No unmatched items" desc="Every item in this batch matched." />}
       </Section>
       {rev && <MarkReviewed close={() => setRev(false)} onSave={(note) => commit(() => { b.reviewed = { by: "Derek Sole", on: todayISO(), note }; }, `${b.ref} marked reviewed`)} />}
     </Page>
@@ -545,8 +545,8 @@ function MarkReviewed({ close, onSave }: { close: () => void; onSave: (note: str
   return (
     <Sheet title="Mark as reviewed" onClose={close} footer={<><Button kind="secondary" onClick={close}>Cancel</Button><Button kind="primary" disabled={!note.trim()} onClick={() => { onSave(note.trim()); close(); }}>Mark Reviewed</Button></>}>
       <Stack gap={4}>
-        <Text role="desc" as="p">This records that you have looked at the batch. It changes no figure and resolves nothing.</Text>
-        <Field label="Note" required><TextArea rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What you found (1–500 characters)." /></Field>
+        <Text role="desc" as="p">This records that you reviewed the batch. It doesn’t change any amounts or resolve the difference.</Text>
+        <Field label="Note" required><TextArea rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Describe what you found (1–500 characters)" /></Field>
       </Stack>
     </Sheet>
   );

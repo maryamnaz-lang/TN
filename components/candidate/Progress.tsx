@@ -111,7 +111,7 @@ function Chapters({ v }: { v: ProgressView }) {
                 </span>
                 <Text role="desc" as="span" className={s.meta}>
                   {meta}
-                  {st === "done" && GROWTH.includes(i) && <><span>·</span><span className={s.growth}><i className={s.sk} />Your growth area</span></>}
+                  {st === "done" && GROWTH.includes(i) && <><span>·</span><span className={s.growth}><i className={s.sk} />Growth area</span></>}
                 </Text>
               </span>
               {st === "done" || st === "open" ? (

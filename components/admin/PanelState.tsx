@@ -19,7 +19,7 @@ export type PanelMode = "ready" | "loading" | "error" | "zero";
 
 export function PanelLoading({ rows = 2 }: { rows?: number }) {
   return (
-    <div className={s.skel} aria-busy="true" aria-label="Loading figures">
+    <div className={s.skel} aria-busy="true" aria-label="Loading data">
       {Array.from({ length: rows }, (_, i) => <span key={i} className={s.skelRow} />)}
     </div>
   );

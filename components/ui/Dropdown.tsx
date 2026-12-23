@@ -77,7 +77,7 @@ export function Dropdown({
    keys move the highlight, Enter picks it, Escape or a click away closes and puts the picked
    label back. Same underline, menu and option rows as <Dropdown variant="form">. */
 export function SearchDropdown({
-  options, value, onChange, placeholder = "Type to search", empty = "No match. Try another word.", label,
+  options, value, onChange, placeholder = "Type to search", empty = "No matches. Try a different search.", label,
 }: {
   options: Option[]; value?: string; onChange: (v: string) => void; placeholder?: string; empty?: string; label?: string;
 }) {

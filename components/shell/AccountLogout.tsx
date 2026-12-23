@@ -49,7 +49,7 @@ export function AccountLogout({ portal = "candidate" }: { portal?: PortalKey }) 
         <Confirm
           icon="logout"
           title="Are you sure you want to log out?"
-          desc="If you want to log out please confirm your action below"
+          desc="You’ll need to log in again to access your account."
           ok="Log Out"
           onCancel={() => setConfirm(false)}
           onOk={() => { setConfirm(false); router.push("/auth/login/"); }}

@@ -16,7 +16,7 @@ export function ModulePage({ portal, slug, title, first }: { portal: PortalKey; 
       <PageHeader
         greeting={isDash ? first : undefined}
         title={title}
-        desc={isDash ? (portal === "candidate" ? `Journey stage: ${stageTitle}` : "Here is where things stand today.") : "Being ported from Phase 1."}
+        desc={isDash ? (portal === "candidate" ? `Journey stage: ${stageTitle}` : "An overview of where things stand today.") : "Being ported from Phase 1."}
       />
       <Section kind="block" bare>
         <Grid cols={4}>
@@ -30,10 +30,10 @@ export function ModulePage({ portal, slug, title, first }: { portal: PortalKey; 
         </Grid>
       </Section>
       <Section>
-        <SectionHeader title="Section heading" desc="A section description reads the one description grey." actions={<Button kind="link" go>View all</Button>} />
+        <SectionHeader title="Section heading" desc="A section description reads the one description gray." actions={<Button kind="link" go>View all</Button>} />
         <Text role="body">
           This placeholder shows the shared rhythm: page header, a block row that closes on air, and text
-          sections that close on a hairline 32px apart. Every gap, size and colour here comes from a token.
+          sections that close on a hairline 32px apart. Every gap, size and color here comes from a token.
         </Text>
       </Section>
       <Section>

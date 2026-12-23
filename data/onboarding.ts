@@ -72,9 +72,9 @@ export const OB_WELCOME = {
    Course Enrollment and Course Journey are cut. */
 export const OB_DONE = {
   title: "You’re all set",
-  lede: "That is everything I needed. Here is where you are, and what comes next.",
+  lede: "Thanks, that’s everything I need. Here’s where you are and what comes next.",
   steps: [
-    ["Leadership Quiz", "You have taken it. Explorer track.", "done"],
-    ["Interview & levelling", "You are here. 45 minutes with a talent agent, and it is what sets your level.", "on"],
+    ["Leadership Quiz", "Completed. You’re on the Explorer track.", "done"],
+    ["Interview & leveling", "Your next step is a 45-minute interview with a talent agent. Your level is assigned after the interview.", "on"],
   ] as [string, string, string][],
 };

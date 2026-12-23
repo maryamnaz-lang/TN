@@ -17,7 +17,7 @@ export const NIL_FIELDS: { id: string; label: string; type: string; ph: string; 
   { id: "last", label: "Last name", type: "text", ph: "Last name" },
   { id: "email", label: "Email address", type: "email", ph: "you@example.com", span: true },
   { id: "phone", label: "Phone number", type: "tel", ph: "(555) 123-4567" },
-  { id: "zip", label: "Zip code", type: "text", ph: "12345" },
+  { id: "zip", label: "ZIP code", type: "text", ph: "12345" },
 ];
 
 export const NIL_RESULT = {
@@ -33,7 +33,7 @@ export const NIL_RESULT = {
     ["lightning", "Electrician Business Owner", "Runs electrical services company operations."],
     ["dashboard", "Process Improvement Specialist", "Optimizes workflows and reduces costs."],
   ] as [IconName, string, string][],
-  next: "Download the Builder Playbook, access the Builder Toolkit, or connect with a TALENT Next Agent.",
+  next: "Download the Builder Playbook, access the Builder Toolkit, or connect with a TALENTnext agent.",
   share: "Know someone else trying to figure out their next step? Share this quiz with them.",
 };
 

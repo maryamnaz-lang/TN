@@ -27,7 +27,7 @@ export function PaymentsPage() {
   const [add, setAdd] = useState(false);
   return (
     <Page>
-      <PageHeader title="Payments" desc="Your past payments and receipts, and the cards saved to your account." />
+      <PageHeader title="Payments" desc="View your past payments, receipts, and saved cards." />
       <Section>
         <SectionHeader title="Previous transactions" />
         {/* The shared admin table (Maryam 16 Oct 2026): equal columns, all left-aligned. */}

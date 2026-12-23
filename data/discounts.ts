@@ -111,7 +111,7 @@ export function applyCode(input: string, c: DiscCtx, _cand?: string): DiscResult
   if (d.scope === "track" && !hasAll(d.tracks) && !(d.tracks || []).includes(track)) return { ok: false, reason: "That code isn’t valid for your track." };
   if (c.kind === "course" && d.scope === "course" && !hasAll(d.courses) && !(d.courses || []).includes(c.courseKey)) return { ok: false, reason: "That code isn’t valid for this course." };
   const r = discountFor(d, c);
-  if (r.off <= 0) return { ok: false, reason: "That code takes nothing off this purchase." };
+  if (r.off <= 0) return { ok: false, reason: "That code doesn’t reduce the price of this purchase." };
   return { ok: true, d, ...r };
 }
 

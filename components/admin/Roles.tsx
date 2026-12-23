@@ -54,9 +54,9 @@ export function AdminRoles() {
 
   return (
     <Page>
-      <PageHeader title="Roles & permissions" desc="The internal roles and what each one is allowed to do, module by module." />
+      <PageHeader title="Roles & permissions" desc="Internal roles and what each one can do in every module." />
       <Section kind="block">
-        <SectionHeader title="Roles" desc="Every role and what it grants. Super Admin ships with the platform; custom roles are yours to shape."
+        <SectionHeader title="Roles" desc="Every role and the access it grants. Default roles are built in; you can create and edit custom roles."
           actions={<Button kind="primary" size="sm" icon="add" onClick={() => setSheet({ k: "new" })}>New role</Button>} />
         <Table rows={listed} rowKey={(r) => r.k} cols={[
           { key: "r", label: "Role", cell: (r) => <span className={s.role}>{r.name}{DEFAULTS.includes(r.k) && <Text role="label" as="span" strong className={s.default}>Default</Text>}</span> },
@@ -69,7 +69,7 @@ export function AdminRoles() {
       </Section>
       <div className={s.div} />
       <Section kind="block">
-        <SectionHeader title="Permissions" desc="Each role lists what it can do across every module. A tick is a granted permission; the Super Admin holds them all." />
+        <SectionHeader title="Permissions" desc="What each role can do in every module. A check mark means the permission is granted. Super Admin has every permission." />
         <div className={s.acc}>
           {roles.map((r) => {
             const isOpen = open === r.k || edit === r.k;
@@ -103,16 +103,16 @@ export function AdminRoles() {
       {leave && edit && (
         <Confirm icon="warning" title="Discard your changes?" ok="Discard Changes" danger
           desc={dirty ? `Your changes to ${ROLE_BY_K[edit]?.name ?? "this role"}’s permissions haven’t been saved. They will be lost if you open another role.`
-            : `You are editing ${ROLE_BY_K[edit]?.name ?? "this role"}’s permissions. Opening another role leaves edit mode.`}
+            : `You are editing ${ROLE_BY_K[edit]?.name ?? "this role"}’s permissions. Opening another role will close edit mode.`}
           onCancel={() => setLeave(null)} onOk={() => { setEdit(null); if (leave.startsWith("edit:")) startEdit(leave.slice(5)); else setOpen(leave); setLeave(null); }} />
       )}
       {sheet && <RoleSheet sheet={sheet} close={() => setSheet(null)} />}
       {del && (() => {
         const n = holders(del), r = ROLE_BY_K[del];
         return n ? (
-          <Confirm icon="warning" title={`${r.name} can’t be deleted yet`} ok="OK" desc={`${n} account${n === 1 ? "" : "s"} hold this role. Move every holder to another role first.`} onCancel={() => setDel(null)} onOk={() => setDel(null)} />
+          <Confirm icon="warning" title={`${r.name} can’t be deleted yet`} ok="Got It" desc={`${n} ${n === 1 ? "account has" : "accounts have"} this role. Move everyone to another role first.`} onCancel={() => setDel(null)} onOk={() => setDel(null)} />
         ) : (
-          <Confirm icon="delete" danger stepup title={`Delete ${r.name}?`} ok="Delete" desc="The role leaves the role list and the permissions grid. This can’t be undone."
+          <Confirm icon="delete" danger stepup title={`Delete ${r.name}?`} ok="Delete" desc="The role will be removed from the role list and the permissions table. This can’t be undone."
             onCancel={() => setDel(null)} onOk={() => { commit(() => { const i = ROLES.findIndex((x) => x.k === del); if (i >= 0) ROLES.splice(i, 1); }, `${r.name} deleted`); setDel(null); }} />
         );
       })()}
@@ -188,11 +188,11 @@ function RoleSheet({ sheet, close }: { sheet: { k: "new" } | { k: "edit"; id: st
     close();
   };
   return (
-    <Slider title={cur ? `Edit role — ${cur.name}` : "Create Role"} open onClose={close}
+    <Slider title={cur ? `Edit role: ${cur.name}` : "Create Role"} open onClose={close}
       footer={<><Button kind="secondary" onClick={close}>Cancel</Button><Button kind="primary" disabled={!ok} onClick={save}>{cur ? "Save Changes" : "Create Role"}</Button></>}>
       <Stack gap={6}>
-        <Field label="Role name" required error={taken ? "A role with this name already exists." : undefined}><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={50} placeholder="e.g. Finance Reviewer" /></Field>
-        <Field label="Description" required><TextArea rows={3} value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={255} placeholder="What this role is for" /></Field>
+        <Field label="Role name" required error={taken ? "A role with this name already exists." : undefined}><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={50} placeholder="e.g., Finance Reviewer" /></Field>
+        <Field label="Description" required><TextArea rows={3} value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={255} placeholder="Describe what this role is for" /></Field>
         {!cur && (
           <div>
             <Text role="label" as="span" strong ink="primary" className={s.lbl}>Permissions</Text>
@@ -222,7 +222,7 @@ function validate(rows: Row[]) {
     else if (!EMAIL.test(email)) st = { k: "err", t: "Invalid email" };
     else if (!role) st = { k: "warn", t: "Missing role" };
     else if (["admin", "super admin", "superadmin"].includes(role)) st = { k: "err", t: "Super Admin can’t be imported" };
-    else if (role === "candidate") st = { k: "err", t: "Candidates join on their own" };
+    else if (role === "candidate") st = { k: "err", t: "Candidates create their own accounts" };
     else if (role === "employer") st = { k: "err", t: "Employers can’t be imported" };
     else if (!IMP_ROLES.includes(role)) st = { k: "err", t: `Unknown role "${(r.role || "").trim()}"` };
     else if (existing.has(email.toLowerCase()) || seen[email.toLowerCase()]) st = { k: "err", t: "Duplicate email" };
@@ -245,7 +245,7 @@ export function AdminImport() {
   const idx = step === "upload" ? 0 : step === "review" ? 1 : 2;
   return (
     <Page>
-      <PageHeader back="/admin/users/all/" title="Bulk import" desc="Add many users at once from a CSV file." />
+      <PageHeader back="/admin/users/all/" title="Bulk import" desc="Add multiple users at once from a CSV file." />
       <div className={s.steps}>
         {["Upload", "Review", "Done"].map((t, i) => (
           <span key={t} className={s.step}>
@@ -272,7 +272,7 @@ export function AdminImport() {
             <Text role="h4" as="h3">Or paste CSV rows</Text>
             <TextArea rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder={"first_name,last_name,email,role\nMax,Lee,max@example.com,agent"} />
             <Text role="desc" as="p">Accepted roles: {IMP_ROLES.join(", ")}.</Text>
-            <div className={s.end}><Button kind="primary" go disabled={!text.trim()} onClick={() => { const r = parse(text); if (!r.length) { toast("Nothing to parse — paste rows or load the sample", "warn"); return; } setRows(validate(r)); setStep("review"); }}>Parse rows</Button></div>
+            <div className={s.end}><Button kind="primary" go disabled={!text.trim()} onClick={() => { const r = parse(text); if (!r.length) { toast("There are no rows to review. Paste rows or load the sample data.", "warn"); return; } setRows(validate(r)); setStep("review"); }}>Review Rows</Button></div>
           </div>
         </Section>
       )}
@@ -280,7 +280,7 @@ export function AdminImport() {
         <Section>
           <div className={s.wrap}>
             <table className={s.imp}>
-              <thead><tr>{["Sr. #", "First name", "Last name", "Email", "Role", "Status"].map((h) => <th key={h} className="t-compact w-strong">{h}</th>)}</tr></thead>
+              <thead><tr>{["No.", "First name", "Last name", "Email", "Role", "Status"].map((h) => <th key={h} className="t-compact w-strong">{h}</th>)}</tr></thead>
               <tbody>
                 {rows.map((r, i) => (
                   <tr key={i}>
@@ -310,7 +310,7 @@ export function AdminImport() {
           <div className={s.doneB}>
             <span className={s.doneMk}><Icon name="check" /></span>
             <Text role="h3" as="h3">Imported {count} user{count === 1 ? "" : "s"}</Text>
-            <Text role="desc" as="p">Users have been successfully added to the platform.</Text>
+            <Text role="desc" as="p">The users were added to the platform.</Text>
             <div className={s.row}>
               <Button kind="secondary" href="/admin/users/all/">View all users</Button>
               <Button kind="primary" icon="upload" onClick={() => { setRows([]); setText(""); setStep("upload"); }}>Import more users</Button>

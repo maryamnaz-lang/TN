@@ -57,7 +57,7 @@ function Card({ pill, title, children }: { pill: string; title: string; children
   return (
     <div className={s.wrap}>
       <div className={s.card}>
-        <p className={s.eyebrow}>What’s next Quiz</p>
+        <p className={s.eyebrow}>What’s Next Quiz</p>
         <span className={s.pill}>{pill}</span>
         <h1 className={s.h1}>{title}</h1>
         {children}
@@ -102,7 +102,7 @@ function Phone({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
   return (
     <Card pill="Verify your number" title="Enter the 6-digit code we sent you">
       <p className={s.sub}>
-        We texted a verification code to <b>(555) 123-4567</b>. Enter it below and we will send your results straight through.
+        We texted a verification code to <b>(555) 123-4567</b>. Enter it below and we’ll send your results.
         Wrong number? <button className={s.lnk} onClick={onBack}>Change it</button>.
       </p>
       <div className={s.otp} role="group" aria-label="6-digit verification code">
@@ -112,7 +112,7 @@ function Phone({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
             onInput={(e) => onInput(i, e.currentTarget)} onKeyDown={(e) => onKey(i, e)} />
         ))}
       </div>
-      <p className={s.resend}>Didn’t get it? <b>Resend code in 0:40</b></p>
+      <p className={s.resend}>Didn’t receive a code? <b>Resend code in 0:40</b></p>
       <div className={s.acts}>
         <button className={`${s.btn} ${s.ghost}`} onClick={onBack}><Icon name="arrowLeft" /> Back</button>
         <button className={s.btn} onClick={onNext}>Verify &amp; continue <Icon name="arrowRight" /></button>

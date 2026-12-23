@@ -117,7 +117,7 @@ export function AppShell({ portal, children }: { portal: PortalKey; children: Re
                 drawer shows the TALENTnext wordmark with the close X at its end. */}
             <div className={s.navCell} data-open={open}>
               {open && (
-                <Link href={href(portal)} className={s.brand} aria-label="TalentNext home">
+                <Link href={href(portal)} className={s.brand} aria-label="TALENTnext home">
                   <span dangerouslySetInnerHTML={{ __html: LOGO_SVG }} />
                 </Link>
               )}
@@ -212,12 +212,12 @@ export function AppShell({ portal, children }: { portal: PortalKey; children: Re
 
           <div id="p0-modal" className={s.modalLayer} />
           {gate && (
-            <Dialog icon="document" title="Let's get to know you better"
-              desc="Complete a short diagnostic quiz to help us uncover your skills, recognize your strengths, and understand your potential."
+            <Dialog icon="document" title="Let’s get to know you better"
+              desc="Complete the short Leadership Quiz to help us identify your skills, recognize your strengths, and understand your potential."
               onClose={() => setGate(false)}
               actions={<>
                 <Button kind="secondary" onClick={() => setGate(false)}>Back to Talent Agent</Button>
-                <Button kind="primary" onClick={takeQuiz}>Take the TALENTnext Quiz</Button>
+                <Button kind="primary" onClick={takeQuiz}>Take the Leadership Quiz</Button>
               </>} />
           )}
           <Toasts />
@@ -225,7 +225,7 @@ export function AppShell({ portal, children }: { portal: PortalKey; children: Re
             <Confirm
               icon="logout"
               title="Are you sure you want to log out?"
-              desc="If you want to log out please confirm your action below"
+              desc="You’ll need to log in again to access your account."
               ok="Log Out"
               onCancel={() => setLogout(false)}
               onOk={() => { setLogout(false); router.push("/auth/login/"); }}
@@ -330,7 +330,7 @@ export function DemoMenu({ portal }: { portal: PortalKey }) {
                 </select>
               </label>
               <button type="button" className={`${c.select} t-label`} onClick={() => { setUi({ concurrent: true }); setShow(false); }}>
-                {ui.concurrent ? "Concurrent edit armed: save a Settings group" : "Simulate a concurrent Settings edit"}
+                {ui.concurrent ? "Concurrent edit ready: save a Settings group" : "Simulate a concurrent Settings edit"}
               </button>
             </>
           )}

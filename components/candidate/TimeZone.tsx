@@ -50,7 +50,7 @@ export function TimeZoneSection({ tz, onChange, draft, setDraft, onEdit }: {
         <Form>
           <FormGrid>
             <Field label="Time zone"><SearchDropdown label="Time zone" value={draft} onChange={setDraft} options={zones}
-              placeholder="Type a city, region or UTC offset" empty="No time zone matches. Try a city name." /></Field>
+              placeholder="Type a city, region, or UTC offset" empty="No time zone matches. Try a city name." /></Field>
           </FormGrid>
         </Form>
       ) : (
@@ -58,7 +58,7 @@ export function TimeZoneSection({ tz, onChange, draft, setDraft, onEdit }: {
       )}
       {ask && draft !== null && (
         <Confirm icon="time" title="Confirm your time zone"
-          desc={<>Your device is set to <b>{tzLabel(ask.device)}</b>. Agents&apos; open times and your bookings will show in <b>{tzLabel(draft)}</b>. Continue if that is your time zone.</>}
+          desc={<>Your device is set to <b>{tzLabel(ask.device)}</b>. Agents’ open times and your bookings will show in <b>{tzLabel(draft)}</b>. Continue if that is your time zone.</>}
           ok="Keep This Time Zone" onCancel={() => setAsk(null)} onOk={() => commit(draft)} />
       )}
     </Section>

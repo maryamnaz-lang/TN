@@ -45,13 +45,13 @@ const logISO = (d: string) => {
 };
 const todayStr = () => { const d = new Date(); return `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}/${d.getFullYear()}`; };
 const pending = () => PAST_IVS.filter((x) => !x.decision).sort((a, b) => (a.dueInMin ?? 1e9) - (b.dueInMin ?? 1e9));
-const dueLabel = (m: number) => m <= 0 ? "Overdue" : m < 60 ? `${Math.round(m)} min left` : m < 1440 ? `${Math.round(m / 60)} hr left` : `${Math.round(m / 1440)} day${Math.round(m / 1440) === 1 ? "" : "s"} left`;
+const dueLabel = (m: number) => m <= 0 ? "Overdue" : m < 60 ? `${Math.round(m)} minute${Math.round(m) === 1 ? "" : "s"} left` : m < 1440 ? `${Math.round(m / 60)} hour${Math.round(m / 60) === 1 ? "" : "s"} left` : `${Math.round(m / 1440)} day${Math.round(m / 1440) === 1 ? "" : "s"} left`;
 const Due = ({ iv }: { iv: any }) => iv.dueInMin == null ? <>{iv.deadline || "—"}</> : <span className={iv.dueInMin < 60 ? l.urgent : l.soon}>{dueLabel(iv.dueInMin)}</span>;
 const Face = ({ name }: { name: string }) => name === "System" ? <>System</> : (
   // eslint-disable-next-line @next/next/no-img-element
   <span className={l.face}><img src={face(name)} alt="" />{name}</span>
 );
-const exportToast = (n: number) => toast(n ? `Exporting ${n} row${n === 1 ? "" : "s"}. A download link will reach your notifications, valid 7 days.` : "Nothing to export in this filter", n ? "ok" : "warn");
+const exportToast = (n: number) => toast(n ? `Exporting ${n} row${n === 1 ? "" : "s"}. A download link will be sent to your notifications. It’s valid for 7 days.` : "There’s nothing to export with the current filters", n ? "ok" : "warn");
 
 /* MVP: an interview source always reads "First interview" (Maryam, 23 Dec 2026). */
 const srcLabel = (s: string) => (s === "Re-interview" ? "First interview" : s);
@@ -78,11 +78,11 @@ export function AdminLevellingLog() {
   };
   return (
     <Page>
-      <PageHeader title="Levelling log" desc="Every level change that has gone live, across every candidate. Who moved, who proposed it, who approved it and when it happened." />
+      <PageHeader title="Leveling log" desc="Every approved level change, with who proposed it, who approved it, and when." />
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by candidate name or email" />}
           filters={<>
-            <Dropdown label="Source" value={src} onChange={setSrc} options={["all", "Preliminary quiz", "First interview"].map((v) => ({ value: v, label: v === "all" ? "All" : v }))} />
+            <Dropdown label="Source" value={src} onChange={setSrc} options={["all", "Leadership Quiz", "First interview"].map((v) => ({ value: v, label: v === "all" ? "All" : v }))} />
             <DateRangeFilter value={[from, to]} onChange={([a, b]) => { setFrom(a); setTo(b); }} />
           </>} />
         {rows.length ? (
@@ -95,7 +95,7 @@ export function AdminLevellingLog() {
             { key: "s", label: "Source", cell: (r) => srcLabel(r.source) || "—" },
             { key: "dt", label: "Date", cell: (r) => r.date },
           ]} />
-        ) : <div className={`${s.empty} empty-fill`}><Icon name="growth" /><Text role="h4" as="span">No level changes match</Text><Text role="desc" as="span">Nothing in this filter yet.</Text></div>}
+        ) : <div className={`${s.empty} empty-fill`}><Icon name="growth" /><Text role="h4" as="span">No level changes match</Text><Text role="desc" as="span">Nothing matches the current filters.</Text></div>}
       </Section>
       {ovr && <CandOverride id={ovr} close={() => setOvr(null)} />}
     </Page>
@@ -109,12 +109,12 @@ export function AdminLevelChange({ id }: { id: string }) {
   const [ovr, setOvr] = useState(false);
   if (!r) return null;
   const c = (r.candId && CANDS.find((x) => x.id === r.candId)) || candByName(r.cand);
-  const quiz = r.source === "Preliminary quiz";
+  const quiz = r.source === "Leadership Quiz";
   const bk = BOOKINGS.find((b) => b.cand === r.cand && b.recExists && !b.recDeleted);
   const live = c && !PAST_IVS.some((x) => !x.decision && x.cand === r.cand);
   return (
     <Page>
-      <PageHeader back="/admin/levelling/log/" title="Level change" desc="One level decision: what was proposed, by whom, and what was approved." />
+      <PageHeader back="/admin/levelling/log/" title="Level change" desc="What was proposed, who proposed it, and what was approved." />
       <Section kind="block">
         <div className={`${p.idhead} ${p.fit}`}>
           <span className={p.photo}>
@@ -133,7 +133,7 @@ export function AdminLevelChange({ id }: { id: string }) {
             block. Icons follow the candidate portal: stairs = a move on the ladder, verified = approved,
             calendar03 = a date, captions = a transcript. Section-gap air under the name row. */}
         <div className={l.headGap}><Facts cols={3}>
-          <Fact icon="stairs" label="Levelling" value={r.from ? `${levelLetters(r.from, r.fromLetters)} to ${levelLetters(r.to, r.toLetters)}` : levelLetters(r.to, r.toLetters)} />
+          <Fact icon="stairs" label="Leveling" value={r.from ? `${levelLetters(r.from, r.fromLetters)} to ${levelLetters(r.to, r.toLetters)}` : levelLetters(r.to, r.toLetters)} />
           <Fact icon="user" label="Talent agent" value={r.proposedBy ? <Face name={r.proposedBy} /> : "—"} />
           <Fact icon="verified" label="Approved by" value={r.approvedBy ? <Face name={r.approvedBy} /> : "—"} />
           <Fact icon="calendar03" label="Date" value={r.date} />
@@ -143,7 +143,7 @@ export function AdminLevelChange({ id }: { id: string }) {
       </Section>
       {quiz ? (
         <Section>
-          <SectionHeader title="Preliminary quiz result" desc="The level the candidate’s quiz answers derived, before any interview." />
+          <SectionHeader title="Leadership Quiz result" desc="The level based on the candidate’s quiz answers, before any interview." />
           <KV rows={[["Result", r.quiz?.result || levelLetters(r.to, r.toLetters)], ...((r.quiz?.answers || []) as [string, string][])]} />
         </Section>
       ) : (
@@ -153,7 +153,7 @@ export function AdminLevelChange({ id }: { id: string }) {
           {r.agentLevel && <AgentEval x={{ ...r, agent: r.proposedBy }} />}
           {r.reason && (
             <Section>
-              <SectionHeader title="Override reason" desc="Internal, never shown to the candidate or the agent." />
+              <SectionHeader title="Override reason" desc="Internal only. Never shown to the candidate or the agent." />
               <Text role="body" as="p" ink="secondary">{r.reason}</Text>
             </Section>
           )}
@@ -177,7 +177,7 @@ export function AdminApprovals() {
     .filter((x) => !q || [x.cand, x.agent, x.kind].some((v) => String(v).toLowerCase().includes(ql)));
   return (
     <Page>
-      <PageHeader title="Level approvals" desc="Interviews the agent has submitted with a recording, a level evaluation and their notes. Open one to read Tal’s take and approve the agent’s or Tal’s evaluation, or override it." />
+      <PageHeader title="Level approvals" desc="Interviews submitted by talent agents with a recording, an evaluation, and notes. Open one to review Tal’s evaluation, then approve the agent’s or Tal’s evaluation, or override both." />
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by candidate or agent" />}
           filters={<>
@@ -195,7 +195,7 @@ export function AdminApprovals() {
             { key: "f", label: "Evaluation sent", cell: (x) => x.filed || x.submitted || "—" },
             { key: "d", label: "Due time", cell: (x) => <Due iv={x} /> },
           ]} />
-        ) : <div className={`${s.empty} empty-fill`}><Icon name="checkOutline" /><Text role="h4" as="span">Nothing waiting on you</Text><Text role="desc" as="span">Every submitted interview has a decision.</Text></div>}
+        ) : <div className={`${s.empty} empty-fill`}><Icon name="checkOutline" /><Text role="h4" as="span">No approvals waiting</Text><Text role="desc" as="span">Every submitted interview has a decision.</Text></div>}
       </Section>
     </Page>
   );
@@ -238,7 +238,7 @@ export function AdminApproval({ id }: { id: string }) {
               <Fact icon="user" label="Candidate" value={iv.cand} />
               <Fact icon="group" label="Agent" value={iv.agent} />
               <Fact icon="video" label="Interview" value={`${type} · ${iv.when}`} />
-              <Fact icon="document" label="Recommendation sent" value={iv.filed || iv.submitted || "—"} />
+              <Fact icon="document" label="Evaluation sent" value={iv.filed || iv.submitted || "—"} />
             </Facts>
           </Section>
           <IvAssetsTable cand={iv.cand} when={iv.when} failed={iv.transcript === "Failed"} onTranscript={() => setTx(true)} />
@@ -246,7 +246,7 @@ export function AdminApproval({ id }: { id: string }) {
           <AgentEval x={iv} />
           <Section kind="block" noline>
             {decided ? (
-              <Text role="body" as="p" ink="secondary">Decided: {iv.cand} set to <b>{levelLetters(iv.finalLevel, iv.finalLetters)}</b>{iv.decision === "override" ? " by a reviewer override" : ""}.</Text>
+              <Text role="body" as="p" ink="secondary">Decided: {iv.cand} set to <b>{levelLetters(iv.finalLevel, iv.finalLetters)}</b>{iv.decision === "override" ? " by reviewer override" : ""}.</Text>
             ) : (
               <Stack row gap={5}>
                 <Button kind="primary" icon="checkFilled" onClick={() => setAsk("agent")}>Approve agent’s evaluation</Button>
@@ -258,16 +258,16 @@ export function AdminApproval({ id }: { id: string }) {
         </>
       )}
       {ask === "agent" && <Confirm icon="check" title="Approve agent’s evaluation?" ok="Approve"
-        desc={`This confirms ${iv.agent}’s evaluation. ${iv.cand}’s level and letters are set to ${levelLetters(iv.agentLevel, iv.agentLetters)}. The candidate and the agent are notified.`}
+        desc={`This confirms ${iv.agent}’s evaluation. ${iv.cand}’s level and letters are set to ${levelLetters(iv.agentLevel, iv.agentLetters)}. The candidate and the agent will be notified.`}
         onCancel={() => setAsk(null)} onOk={() => { decide(iv, "approved", iv.agentLevel, [...iv.agentLetters], "Agent proposal"); setAsk(null); }} />}
       {ask === "tal" && <Confirm icon="check" title="Approve Tal’s evaluation?" ok="Approve"
-        desc={`This confirms Tal’s evaluation. ${iv.cand}’s level and letters are set to ${levelLetters(iv.talLevel, iv.talLetters)}. The candidate and the agent are notified.`}
+        desc={`This confirms Tal’s evaluation. ${iv.cand}’s level and letters are set to ${levelLetters(iv.talLevel, iv.talLetters)}. The candidate and the agent will be notified.`}
         onCancel={() => setAsk(null)} onOk={() => { decide(iv, "approved", iv.talLevel, [...iv.talLetters], "Tal proposal"); setAsk(null); }} />}
-      {tx && <Slider open title={`Transcript — ${iv.cand} with ${iv.agent}`} onClose={() => setTx(false)}><Transcript cand={iv.cand} /></Slider>}
+      {tx && <Slider open title={`Transcript: ${iv.cand} with ${iv.agent}`} onClose={() => setTx(false)}><Transcript cand={iv.cand} /></Slider>}
       {ovr && <OverrideSheet title={`Reviewer override for ${iv.cand}`} ok="Set Level"
         /* Off Maryam's reference (22 Dec 2026): only the agent's proposal for context; level and
            letters start EMPTY so the reviewer picks them, the reason reads "Required". */
-        ctx={[["Agent’s proposal", levelLetters(iv.agentLevel, iv.agentLetters)]]}
+        ctx={[["Agent’s proposed level", levelLetters(iv.agentLevel, iv.agentLetters)]]}
         level="" letters={[]} close={() => setOvr(false)}
         onSave={(lv, lt, why) => decide(iv, "override", lv, lt, "Reviewer override", why)} />}
     </Page>
@@ -325,9 +325,9 @@ function CandOverride({ id, close }: { id: string; close: () => void }) {
   return (
     <OverrideSheet title={`Override the level for ${c.name}`} ok="Apply Override" level={c.level} letters={c.letters || []} close={close}
       ctx={[["Candidate", c.name], ["Email", candEmail(c.name)], ["Current level", levelLetters(c.level, c.letters)], ["Became current", cur?.date || "—"],
-        ["Source", cur && cur.source !== "Preliminary quiz" ? "Human-approved" : "Preliminary quiz"]]}
+        ["Source", cur && cur.source !== "Leadership Quiz" ? "Human-approved" : "Leadership Quiz"]]}
       gate={(lv, lt) => !(lv === c.level && same(lt, c.letters || []))}
-      confirm={(lv, lt) => ({ title: `Change ${c.name} from ${levelLetters(c.level, c.letters)} to ${levelLetters(lv, lt)}?`, desc: "They will be notified." })}
+      confirm={(lv, lt) => ({ title: `Change ${c.name} from ${levelLetters(c.level, c.letters)} to ${levelLetters(lv, lt)}?`, desc: "The candidate will be notified." })}
       onSave={(lv, lt, why) => commit(() => {
         const from = c.level, fromLetters = (c.letters || []).slice();
         c.level = lv; c.letters = lt; const u = USER_BY_ID[c.id]; if (u) u.level = lv;

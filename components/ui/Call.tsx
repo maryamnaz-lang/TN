@@ -111,7 +111,7 @@ export function CallScreen({ spec, onLeave }: { spec: CallSpec; onLeave: () => v
           {ctl("share", "screenShare", st.share ? "Stop sharing your screen" : "Share your screen", st.share ? "on" : "", () => flip("share"))}
           {ctl("hand", "raiseHand", st.hand ? "Lower your hand" : "Raise your hand", st.hand ? "on" : "", () => flip("hand"))}
           {ctl("cc", "captions", st.cc ? "Turn captions off" : "Turn captions on", st.cc ? "on" : "", () => flip("cc"))}
-          {ctl("details", "overflow", details ? "Close the session details" : "Session details", details ? "on" : "", () => setDetails((d) => !d))}
+          {ctl("details", "overflow", details ? "Close session details" : "Session details", details ? "on" : "", () => setDetails((d) => !d))}
           <button type="button" className={s.leave} onClick={onLeave}><Icon name="callEnd" /><span>{spec.leave}</span></button>
         </div>
       </div>

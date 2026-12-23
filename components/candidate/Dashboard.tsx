@@ -92,9 +92,9 @@ function Journey({ step, of }: { step: number; of: number }) {
 const insights = (stage: string): { icon: "time" | "restart" | "chart"; v: string; l: string }[] => {
   const pv = progressView(stage), n = pv.scores.length;
   return [
-    { icon: "time", v: "Learning time", l: "14h 31m - 73 minutes per chapter" },
-    { icon: "restart", v: "Chapter retakes", l: "2 - 1 attempt per chapter on average" },
-    { icon: "chart", v: "Assessment average", l: pv.avg ? `${pv.avg}% - across ${n} assessed chapter${n === 1 ? "" : "s"}` : "No chapters assessed yet" },
+    { icon: "time", v: "Learning time", l: "14h 31m · 73 minutes per chapter" },
+    { icon: "restart", v: "Chapter retakes", l: "2 · 1 attempt per chapter on average" },
+    { icon: "chart", v: "Assessment average", l: pv.avg ? `${pv.avg}% · across ${n} assessed chapter${n === 1 ? "" : "s"}` : "No chapters assessed yet" },
   ];
 };
 
@@ -160,7 +160,7 @@ function StageCard({ card, stage }: { card: Card; stage: string }) {
     case "levelled":
       return (
         <DarkCard title="Your level is set" slot={<Button kind="onDark" go href="/candidate/level/">View My Level</Button>}>
-          <Text role="body" as="p" className={s.lvlLine}>You are <b>Explorer – E3</b>, level 3 of 15. Your interview report has your strengths, growth areas and your agent’s note.</Text>
+          <Text role="body" as="p" className={s.lvlLine}>You are <b>Explorer – E3</b>, level 3 of 15. Your interview report has your strengths, growth areas, and your agent’s note.</Text>
           <DarkCardActions><Button kind="accent" go href="/candidate/interviews/report/level/">View Interview Report</Button></DarkCardActions>
         </DarkCard>
       );

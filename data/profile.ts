@@ -59,7 +59,7 @@ export const EMAIL_TOGGLES = [
 export const ALWAYS_ON = [
   ["Payments", "A payment is processed, fails, or is refunded."],
   ["Your level", "Your report is ready, or your level is assigned or updated."],
-  ["Your booking", "An interview is confirmed, rescheduled, or cancelled."],
+  ["Your booking", "An interview is confirmed, rescheduled, or canceled."],
 ];
 
 /* Legal notices (Phase 1 legalDoc), Version 3.2. Clauses about cut features
@@ -67,11 +67,11 @@ export const ALWAYS_ON = [
    FLAG: legal copy needs legal review before launch either way. */
 export const LEGAL: { key: string; title: string; short?: string; sections: [string, string][] }[] = [
   { key: "terms", title: "Terms of Service", sections: [
-    ["1. Your Account", "You sign in through our identity provider and are responsible for keeping your credentials secure. Your sign-in email identifies your account and cannot be changed."],
+    ["1. Your Account", "You log in through our identity provider and are responsible for keeping your credentials secure. Your login email identifies your account and cannot be changed."],
     ["2. Using the Service", "Use TALENTnext for your own leadership development. Do not misuse the platform, access another person’s records without permission, or disrupt the service."],
     /* No "first interview is complimentary" line (Maryam 26 Oct 2026): the first interview carries no price wording anywhere. */
     ["3. Payments", "Any charge is shown before payment. Receipts are available under Payments."],
-    ["4. Changes to These Terms", "We may update these terms. If a change is material, you’ll be asked to accept the updated terms at your next sign-in."],
+    ["4. Changes to These Terms", "We may update these terms. If a change is material, you’ll be asked to accept the updated terms the next time you log in."],
   ] },
   { key: "privacy", title: "Privacy Notice", sections: [
     ["1. What We Collect", "Your profile, quiz results and band scores, interview recordings and reports, and payment records. Card details are handled by our payment processor, not stored by TALENTnext."],
@@ -79,7 +79,7 @@ export const LEGAL: { key: string; title: string; short?: string; sections: [str
     ["3. How Long We Keep It", "Interview recordings are retained for 24 months before deletion. Payment records are kept for seven years to meet accounting obligations. Other data is retained while your account remains active."],
     ["4. Your Rights", "You can review and update your profile, access your reports and transcripts, and close your account at any time through Privacy Settings."],
   ] },
-  { key: "data", title: "Data Use Notice", short: "Your interviews are recorded and analysed to determine your level. TALENTnext assigns your level based on the evaluation, and that decision is final.", sections: [
+  { key: "data", title: "Data Use Notice", short: "Your interviews are recorded and analyzed to determine your level. TALENTnext assigns your level based on the evaluation, and that decision is final.", sections: [
     ["1. What We Record", "All interviews and re-interviews are recorded in video and audio and transcribed to support level assessment. Recordings are retained for 24 months before deletion."],
     ["2. Who Can Access Your Interview", "Your interviewing talent agent can access your interview information. Others cannot access your report unless you choose to share it."],
     ["3. How Your Level Is Determined", "A talent agent conducts your interview, and TALENTnext assigns your level based on the analysis. This decision is final."],
@@ -87,7 +87,7 @@ export const LEGAL: { key: string; title: string; short?: string; sections: [str
     ["5. Managing Your Data", "You can close your account at any time through Privacy Settings. Deletion removes your profile, notes, and interview recordings."],
   ] },
   { key: "cookies", title: "Cookie Notice", sections: [
-    ["1. Strictly Necessary Cookies", "These cookies keep you signed in and maintain your session. They are essential for the platform to function and cannot be disabled."],
+    ["1. Strictly Necessary Cookies", "These cookies keep you logged in and maintain your session. They are essential for the platform to function and cannot be disabled."],
     ["2. What We Don’t Use", "We don’t use advertising cookies or cross-site trackers, and we don’t sell tracking data to third parties."],
   ] },
 ];

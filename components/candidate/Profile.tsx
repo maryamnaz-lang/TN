@@ -42,7 +42,7 @@ export function ProfilePage() {
   const [tab, setTab] = useState("me");
   return (
     <Page>
-      <PageHeader title="Profile" desc="Maintain your profile information and manage your privacy preferences." />
+      <PageHeader title="Profile" desc="Manage your profile information and privacy preferences." />
       <Section kind="tabs"><Tabs value={tab} onChange={setTab} items={TABS} /></Section>
       {tab === "me" && <MyProfile />}
       {tab === "linked" && <Linked />}
@@ -82,7 +82,7 @@ function span(from: string, to: string) {
   const n = (ty - fy) * 12 + (tm - fm) + 1;
   if (n <= 0) return "";
   const y = Math.floor(n / 12), m = n % 12;
-  return [y && `${y} yr${y > 1 ? "s" : ""}`, m && `${m} mo${m > 1 ? "s" : ""}`].filter(Boolean).join(" ");
+  return [y && `${y} year${y > 1 ? "s" : ""}`, m && `${m} month${m > 1 ? "s" : ""}`].filter(Boolean).join(" ");
 }
 const yearsLabel = (n: number) => `${n} ${n === 1 ? "year" : "years"}`;
 
@@ -112,7 +112,7 @@ function MyProfile() {
   const [photoOpen, setPhotoOpen] = useState(false);
   const lc = levelCard(stage);
   const track = "Explorer track";
-  const level = lc.kind === "level" ? lc.level : "Not set yet";
+  const level = lc.kind === "level" ? lc.level : "No level yet";
   /* Phase 1 counts COMPLETED courses only: one once the 90 days are done. */
   const courses = stage === "day90" || stage === "promoted" ? 1 : 0;
 
@@ -241,7 +241,7 @@ function MyProfile() {
       <CvSection title="About me" editing={edit === "about"} acts={editActs}
         pen={g.about.trim() ? icons("about", "Edit About me") : icons("about", "", "Add About me", true)}
         view={g.about.trim() ? <Text role="body" ink="secondary">{g.about}</Text> : empty("introduction")}
-        form={<Form><TextArea aria-label="About me" value={dAbout} placeholder="Two or three sentences on what you do and what you are good at." onChange={(e) => setDAbout(e.target.value)} /></Form>} />
+        form={<Form><TextArea aria-label="About me" value={dAbout} placeholder="Two or three sentences on what you do and what you’re good at." onChange={(e) => setDAbout(e.target.value)} /></Form>} />
 
       <TimeZoneSection tz={tz} onChange={setTz} draft={edit === "tz" ? dTz : null}
         setDraft={(z) => (z === null ? close() : setDTz(z))} onEdit={() => open("tz")} />
@@ -256,8 +256,8 @@ function MyProfile() {
             {entryHead(<LogoField art={e.art} icon="work" what="company" onChange={(art) => patch(setDExp, i, { art })} />, () => drop(setDExp, i))}
             <Form>
               <FormGrid>
-                <Field label="Title" required error={req(e.role, "Enter a title")}><Input value={e.role} placeholder="e.g. Operations Lead" onChange={(x) => patch(setDExp, i, { role: x.target.value })} /></Field>
-                <Field label="Company" required error={req(e.org, "Enter a company")}><Input value={e.org} placeholder="e.g. Tkxel" onChange={(x) => patch(setDExp, i, { org: x.target.value })} /></Field>
+                <Field label="Title" required error={req(e.role, "Enter a title")}><Input value={e.role} placeholder="e.g., Operations Lead" onChange={(x) => patch(setDExp, i, { role: x.target.value })} /></Field>
+                <Field label="Company" required error={req(e.org, "Enter a company")}><Input value={e.org} placeholder="e.g., Tkxel" onChange={(x) => patch(setDExp, i, { org: x.target.value })} /></Field>
                 <Field label="Employment type"><Dropdown variant="form" value={e.kind} onChange={(kind) => patch(setDExp, i, { kind })} options={EMPLOYMENT.map((o) => ({ value: o, label: o }))} /></Field>
                 <Field label="Start" required error={tried && !e.from ? "Choose a start month" : undefined}>
                   <MonthInput label="Start" value={e.from} error={tried && !e.from} onChange={(from) => patch(setDExp, i, { from, to: e.to && e.to < from ? "" : e.to })} />
@@ -280,7 +280,7 @@ function MyProfile() {
             <Form>
               {/* One three-column grid, fields in reading order (Maryam 17 Dec 2026). */}
               <FormGrid>
-                <Field label="School" required error={req(e.school, "Enter a school")}><Input value={e.school} placeholder="e.g. COMSATS University" onChange={(x) => patch(setDEdu, i, { school: x.target.value })} /></Field>
+                <Field label="School" required error={req(e.school, "Enter a school")}><Input value={e.school} placeholder="e.g., COMSATS University" onChange={(x) => patch(setDEdu, i, { school: x.target.value })} /></Field>
                 <Field label="Degree"><Input placeholder="BS" value={e.degree} onChange={(x) => patch(setDEdu, i, { degree: x.target.value })} /></Field>
                 <Field label="Field of study"><Input placeholder="Computer Science" value={e.field} onChange={(x) => patch(setDEdu, i, { field: x.target.value })} /></Field>
                 <Field label="Start year" required error={tried && !e.from ? "Choose a start year" : undefined}>
@@ -302,11 +302,11 @@ function MyProfile() {
             <Form>
               <FormGrid>
                 <Field label="Name" required error={req(c.name, "Enter the certification name")}><Input value={c.name} onChange={(x) => patch(setDCert, i, { name: x.target.value })} /></Field>
-                <Field label="Issuing organisation" required error={req(c.org, "Enter the issuing organisation")}><Input value={c.org} onChange={(x) => patch(setDCert, i, { org: x.target.value })} /></Field>
+                <Field label="Issuing organization" required error={req(c.org, "Enter the issuing organization")}><Input value={c.org} onChange={(x) => patch(setDCert, i, { org: x.target.value })} /></Field>
                 <Field label="Issue date" required error={tried && !c.issued ? "Choose the issue month" : undefined}>
                   <MonthInput label="Issue date" value={c.issued} error={tried && !c.issued} onChange={(issued) => patch(setDCert, i, { issued })} />
                 </Field>
-                <Field label="Credential"><Input placeholder="What the credential is in" value={c.cred} onChange={(x) => patch(setDCert, i, { cred: x.target.value })} /></Field>
+                <Field label="Credential"><Input placeholder="Credential field or subject" value={c.cred} onChange={(x) => patch(setDCert, i, { cred: x.target.value })} /></Field>
               </FormGrid>
             </Form>
           </div>
@@ -320,8 +320,8 @@ function MyProfile() {
       {pending && edit && (
         <Confirm icon="edit" title={dirty() ? "Discard your changes?" : `Close ${SEC_NAME[edit]}?`}
           desc={dirty()
-            ? <>You have unsaved changes in <b>{SEC_NAME[edit]}</b>. Opening {SEC_NAME[pending.k]} discards them.</>
-            : <>You are editing <b>{SEC_NAME[edit]}</b>. Opening {SEC_NAME[pending.k]} closes it.</>}
+            ? <>You have unsaved changes in <b>{SEC_NAME[edit]}</b>. Opening {SEC_NAME[pending.k]} will discard them.</>
+            : <>You are editing <b>{SEC_NAME[edit]}</b>. Opening {SEC_NAME[pending.k]} will close it.</>}
           ok={dirty() ? "Discard Changes" : "Continue"} onCancel={() => setPending(null)}
           onOk={() => { const p = pending; setPending(null); start(p.k, p.add); }} />
       )}
@@ -338,11 +338,11 @@ function GeneralForm({ g, onChange, nameError }: { g: typeof PF.general; onChang
       <FormGrid>
         <Field label="Name" required error={nameError}><Input value={g.name} onChange={set("name")} /></Field>
         <Field label="Email"><Input value={g.email} readOnly /></Field>
-        <Field label="Current role"><Input value={g.role} placeholder="e.g. Operations Lead — or Student" onChange={set("role")} /></Field>
-        <Field label="Industry"><Input value={g.industry} placeholder="e.g. Software" onChange={set("industry")} /></Field>
+        <Field label="Current role"><Input value={g.role} placeholder="e.g., Operations Lead or Student" onChange={set("role")} /></Field>
+        <Field label="Industry"><Input value={g.industry} placeholder="e.g., Software" onChange={set("industry")} /></Field>
         {/* A whole number of years, 0 to 60 (24 Nov 2026, was free text). */}
         <Field label="Years of experience">
-          <Input type="number" inputMode="numeric" min={0} max={60} step={1} value={g.years} placeholder="e.g. 5"
+          <Input type="number" inputMode="numeric" min={0} max={60} step={1} value={g.years} placeholder="e.g., 5"
             onChange={(e) => { const n = Math.min(60, Math.max(0, Math.floor(Number(e.target.value.replace(/\D/g, "")) || 0))); onChange({ ...g, years: n }); }} />
         </Field>
         <Field label="Intent">
@@ -553,7 +553,7 @@ function Courses() {
           <Stats>
             <Stat icon="book" label="Chapters done" value={String(c.done)} of="of 13" desc={`${Math.round((c.done / 13) * 100)}%`} />
             <Stat icon="chart" label="Assessment average" value={c.avg ? `${c.avg}%` : "Not yet"} desc={c.avg ? "Course average 79%" : "Nothing assessed yet"} />
-            <Stat icon="time" label="Time invested" value={`${Math.floor(c.mins / 60)}h ${c.mins % 60}m`} desc={c.done ? `${Math.round(c.mins / c.done)} min per chapter` : "Not started"} />
+            <Stat icon="time" label="Time invested" value={`${Math.floor(c.mins / 60)}h ${c.mins % 60}m`} desc={c.done ? `${Math.round(c.mins / c.done)} minutes per chapter` : "Not started"} />
             <Stat icon="flag" label="Tasks on time" value={c.tasks.split(" of ")[0]} of={`of ${c.tasks.split(" of ")[1]}`} desc={c.tasksSub} />
           </Stats>
         ),
@@ -571,7 +571,7 @@ function Notifications() {
         {EMAIL_TOGGLES.map(([title, desc]) => <ToggleRow key={title} title={title} desc={desc} />)}
       </Section>
       <Section>
-        <SectionHeader title="Always on" desc="Essential updates on payments, levels and bookings. These notifications cannot be turned off." />
+        <SectionHeader title="Always on" desc="Essential updates about payments, levels, and bookings. These notifications cannot be turned off." />
         {ALWAYS_ON.map(([title, desc]) => (
           <SettingRow key={title} title={title} desc={desc} />
         ))}
@@ -587,9 +587,9 @@ function Privacy() {
   return (
     <>
       <Section>
-        <SectionHeader title="Sign-in & security" />
+        <SectionHeader title="Login & security" />
         {/* The email can't change: a lock at the row's end says so on hover (Maryam 17 Dec 2026). */}
-        <SettingRow title="Email address" desc={PF.general.email} action={<LockTip tip="You can't change your email address" />} />
+        <SettingRow title="Email address" desc={PF.general.email} action={<LockTip tip="You can’t change your email address" />} />
         <SettingRow title="Password" desc="Last changed 08/14/2026"
           action={<Button kind="secondary" size="sm" icon="renew" onClick={() => resetPasswordToast(PF.general.email)}>Reset password</Button>} />
         {/* No inline password form: the reset link is emailed and a toast says so (Maryam 17 Dec 2026). */}

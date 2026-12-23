@@ -30,7 +30,7 @@ export function Availability({ shifts: held, setShifts: setHeld }: { shifts?: Sh
   const rows = byDay.filter(([, list]) => list.length);
   return (
     <Section>
-      <SectionHeader title="Availability" desc="Shifts repeat every week. Removing one keeps interviews already booked."
+      <SectionHeader title="Availability" desc="Shifts repeat every week. Removing a shift doesn’t affect interviews that are already booked."
         actions={<Button kind="link" icon="add" onClick={() => setAdding(true)}>Add Shift</Button>} />
       {rows.length ? (
         <div className={s.grid}>
@@ -51,7 +51,7 @@ export function Availability({ shifts: held, setShifts: setHeld }: { shifts?: Sh
             </div>
           ))}
         </div>
-      ) : <Text role="desc" as="p">No shifts yet. Add the hours candidates can book you.</Text>}
+      ) : <Text role="desc" as="p">No shifts yet. Add the hours when candidates can book you.</Text>}
       {adding && (
         <AddShift shifts={shifts} onClose={() => setAdding(false)} onSave={(day, start, end) => {
           setShifts([...shifts, { id: `${day} ${start}`, day, start, end }]);
@@ -112,7 +112,7 @@ const OUTLOOK_MARK = <img src="/images/logos/outlook.png" alt="" className={s.ol
 export function CalendarConnect({ connected, setConnected, email }: { connected: boolean; setConnected: (v: boolean) => void; email: string }) {
   return (
     <Section>
-      <SectionHeader title="Availability" desc="Connect your calendar so candidates can book you in your free hours." />
+      <SectionHeader title="Availability" desc="Connect your calendar so candidates can book you when you’re free." />
       <div className={s.ol}>
         {OUTLOOK_MARK}
         <span className={s.olB}>

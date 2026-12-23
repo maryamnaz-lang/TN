@@ -41,7 +41,7 @@ export const STAGES: { key: string; title: string }[] = [
   { key: "booked", title: "Interview booked" },
   { key: "resched", title: "Interview reschedule" },
   { key: "held", title: "Interview held, report pending" },
-  { key: "assessed", title: "Levelled" },
+  { key: "assessed", title: "Leveled" },
   /* Self-paced course (Maryam 16 Oct 2026): the keys stay as URL values, the names say where the course is. */
   { key: "week1", title: "Course started" },
   { key: "day34", title: "Course in progress" },
@@ -104,13 +104,13 @@ export const PORTALS: Record<PortalKey, Portal> = {
         { key: "all", title: "All users" },
         { key: "roles", title: "Roles & permissions" },
       ] },
-      { key: "catalogue", title: "Course catalogue", icon: "book" },
+      { key: "catalogue", title: "Course catalog", icon: "book" },
       { key: "interviews", title: "Interviews", icon: "video", subs: [
         { key: "all", title: "All interviews" },
         { key: "recordings", title: "Recordings & transcripts" },
       ] },
-      { key: "levelling", title: "Levelling", icon: "growth", subs: [
-        { key: "log", title: "Levelling log" },
+      { key: "levelling", title: "Leveling", icon: "growth", subs: [
+        { key: "log", title: "Leveling log" },
         { key: "approvals", title: "Level approvals" },
       ] },
       { key: "onboarding", title: "Onboarding questions", icon: "document" },

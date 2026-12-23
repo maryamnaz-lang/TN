@@ -73,56 +73,56 @@
    "name": "Candidate",
    "short": "Candidate",
    "kind": "external",
-   "desc": "Takes the quiz, gets levelled, joins cohorts and books interviews."
+   "desc": "Takes the Leadership Quiz, books interviews, and receives a level."
   },
   {
    "k": "agent",
    "name": "Talent agent",
    "short": "Agent",
    "kind": "external",
-   "desc": "Interviews candidates, sets own fee, holds a public marketplace listing."
+   "desc": "Interviews candidates, sets their own fee, and has a public marketplace listing."
   },
   {
    "k": "employer",
    "name": "Employer",
    "short": "Employer",
    "kind": "external",
-   "desc": "Searches the candidate database, unlocks interviews, makes hires."
+   "desc": "Searches the candidate database, unlocks interviews, and hires candidates."
   },
   {
    "k": "reviewer",
    "name": "Reviewer",
    "short": "Reviewer",
    "kind": "internal",
-   "desc": "Owns candidate level decisions. Can see the AI raw score — no one else can."
+   "desc": "Decides candidate levels. The only role that can see the AI raw score."
   },
   {
    "k": "manager",
    "name": "Manager of Agents",
    "short": "Manager",
    "kind": "internal",
-   "desc": "Oversees a book of agents; handles calibration and escalations."
+   "desc": "Oversees a group of agents and handles calibration and escalations."
   },
   {
    "k": "supervisor",
    "name": "Supervisor",
    "short": "Supervisor",
    "kind": "internal",
-   "desc": "Reviews agents above the manager line; adjusts an agent’s own level and ranking."
+   "desc": "Reviews agents beyond the manager’s scope and adjusts their level and ranking."
   },
   {
    "k": "admin2",
    "name": "Admin",
    "short": "Admin",
    "kind": "internal",
-   "desc": "Full platform access across every module, working alongside the Super Admin."
+   "desc": "Has full access to every module and works alongside the Super Admin."
   },
   {
    "k": "admin",
    "name": "Super Admin",
    "short": "Super Admin",
    "kind": "internal",
-   "desc": "Full control across every module, with override on any level or setting."
+   "desc": "Has full control of every module and can override any level or setting."
   }
  ],
  "PERM_MODULES": [
@@ -155,7 +155,7 @@
   ],
   [
    "levelling",
-   "Levelling",
+   "Leveling",
    [
     "view",
     "create",
@@ -298,7 +298,7 @@
   [
    "viewrawscore",
    "AI Raw Score",
-   "Seeing the AI raw score (3.7 and the levelling stories)",
+   "Seeing the AI raw score (3.7 and the leveling stories)",
    [
     "view"
    ]
@@ -515,7 +515,7 @@
  "HOLIDAYS": [
   {
    "date": "2026-01-01",
-   "name": "New Year's Day"
+   "name": "New Year’s Day"
   },
   {
    "date": "2026-05-25",
@@ -2356,7 +2356,7 @@
    "who": "Maryam Naz",
    "party": "Candidate",
    "email": "maryam.naz@gmail.com",
-   "kind": "Course — Foundations of Leadership",
+   "kind": "Course: Foundations of Leadership",
    "desc": "Foundations of Leadership",
    "amt": 100,
    "dir": "in",
@@ -2436,7 +2436,7 @@
    "who": "Ava Thompson",
    "party": "Candidate",
    "email": "ava.thompson@gmail.com",
-   "kind": "Course — Foundations of Leadership",
+   "kind": "Course: Foundations of Leadership",
    "desc": "Foundations of Leadership",
    "amt": 100,
    "dir": "in",
@@ -2460,7 +2460,7 @@
    "who": "TALENTnext",
    "party": "Platform",
    "email": "",
-   "kind": "First interview — Grace Kim with Marcus Ozoro",
+   "kind": "First interview: Grace Kim with Marcus Ozoro",
    "desc": "First interview · Grace Kim · Marcus Ozoro",
    "amt": 95,
    "dir": "in",
@@ -2524,7 +2524,7 @@
    "who": "Marcus Ozoro",
    "party": "Talent agent",
    "email": "marcus.ozoro@gmail.com",
-   "kind": "Payout — interview with Sophia Ali",
+   "kind": "Payout: interview with Sophia Ali",
    "desc": "Payout · Interview with Sophia Ali",
    "amt": 150,
    "dir": "out",
@@ -2612,7 +2612,7 @@
    "who": "Liam Foster",
    "party": "Talent agent",
    "email": "liam.foster@gmail.com",
-   "kind": "Payout — interview with Nathan Brooks",
+   "kind": "Payout: interview with Nathan Brooks",
    "desc": "Payout · Interview with Nathan Brooks",
    "amt": 165,
    "dir": "out",
@@ -2700,7 +2700,7 @@
    "who": "Priya Raman",
    "party": "Talent agent",
    "email": "priya.raman@gmail.com",
-   "kind": "Payout — interview with Emma Novak",
+   "kind": "Payout: interview with Emma Novak",
    "desc": "Payout · Interview with Emma Novak",
    "amt": 225,
    "dir": "out",
@@ -2732,7 +2732,7 @@
    "who": "Liam Chen",
    "party": "Candidate",
    "email": "liam.chen@gmail.com",
-   "kind": "Course — Foundations of Leadership",
+   "kind": "Course: Foundations of Leadership",
    "desc": "Foundations of Leadership",
    "amt": 100,
    "dir": "in",
@@ -2756,7 +2756,7 @@
    "who": "Marcus Ozoro",
    "party": "Talent agent",
    "email": "marcus.ozoro@gmail.com",
-   "kind": "Payout — first interview with Grace Kim",
+   "kind": "Payout: first interview with Grace Kim",
    "desc": "Payout · First interview with Grace Kim",
    "amt": 95,
    "dir": "out",
@@ -2788,8 +2788,8 @@
    "who": "Diego Alvarez",
    "party": "Candidate",
    "email": "diego.alvarez@gmail.com",
-   "kind": "Rebooking credit — interview not held",
-   "desc": "Interview not held — the agent could not attend",
+   "kind": "Rebooking credit: interview not held",
+   "desc": "Interview not held. The agent could not attend.",
    "amt": 95,
    "dir": "in",
    "method": "—",
@@ -2824,7 +2824,7 @@
    "who": "Noor Adib",
    "party": "Candidate",
    "email": "noor.adib@gmail.com",
-   "kind": "Rebooking credit — applied to replacement",
+   "kind": "Rebooking credit: applied to a replacement",
    "desc": "Applied in full to a replacement booking",
    "amt": 150,
    "dir": "in",
@@ -2860,8 +2860,8 @@
    "who": "Yusuf Demir",
    "party": "Candidate",
    "email": "yusuf.demir@gmail.com",
-   "kind": "Rebooking credit — expired, balance returned",
-   "desc": "Window lapsed — balance returned to the card",
+   "kind": "Rebooking credit: expired, balance returned",
+   "desc": "The credit expired and the balance was returned to the card.",
    "amt": 120,
    "dir": "in",
    "method": "—",
@@ -3234,7 +3234,7 @@
    "changedBy": "Reed Castellano",
    "role": "Super Admin",
    "on": "2026-09-20, 10:12 AM",
-   "reason": "Retention — top-ranked agent, three cohorts running, lowered on review."
+   "reason": "Retention: top-ranked agent, three cohorts running. Lowered after review."
   },
   {
    "id": "fl2",
@@ -3313,7 +3313,7 @@
   {
    "id": "dc2",
    "code": "WELCOME20",
-   "name": "Welcome — 20% off",
+   "name": "Welcome: 20% off",
    "kind": "pct",
    "value": 20,
    "scope": "track",
@@ -3386,7 +3386,7 @@
   {
    "id": "dc4",
    "code": "LAUNCH25",
-   "name": "Launch — 25% off interviews",
+   "name": "Launch: 25% off interviews",
    "kind": "pct",
    "value": 25,
    "scope": "interview",
@@ -3431,7 +3431,7 @@
   {
    "id": "dc5",
    "code": "FIRST50",
-   "name": "Early bird — 50% off first course",
+   "name": "Early bird: 50% off first course",
    "kind": "pct",
    "value": 50,
    "scope": "course",
@@ -3642,7 +3642,7 @@
    "reviewed": {
     "by": "Reed Castellano",
     "on": "2026-09-13",
-    "note": "Provider under-reported one item by $6 — Stripe FX rounding, accepted after review."
+    "note": "Provider under-reported one item by $6 due to Stripe currency rounding. Accepted after review."
    },
    "ingestErr": null,
    "list": [
@@ -3942,7 +3942,7 @@
    "owner": "Finance",
    "webhooks": 6,
    "events": "2,481",
-   "keyAge": "Rotated 20 Jul"
+   "keyAge": "Rotated 07/20/2026"
   },
   {
    "id": "stripe_ip",
@@ -3970,7 +3970,7 @@
    "owner": "Product",
    "webhooks": 4,
    "events": "1,120",
-   "keyAge": "Rotated 02 Aug"
+   "keyAge": "Rotated 08/02/2026"
   },
   {
    "id": "video",
@@ -3984,13 +3984,13 @@
    "owner": "Product",
    "webhooks": 5,
    "events": "318",
-   "keyAge": "Rotated 11 Jul"
+   "keyAge": "Rotated 07/11/2026"
   },
   {
    "id": "ai",
    "name": "AI assessment",
    "cat": "Intelligence",
-   "detail": "Quiz scoring and levelling signals",
+   "detail": "Quiz scoring and leveling insights",
    "state": "live",
    "env": "Production",
    "sync": "On submit",
@@ -3998,7 +3998,7 @@
    "owner": "Data",
    "webhooks": 2,
    "events": "204",
-   "keyAge": "Rotated 28 Jul"
+   "keyAge": "Rotated 07/28/2026"
   },
   {
    "id": "crm",
@@ -4012,7 +4012,7 @@
    "owner": "Growth",
    "webhooks": 3,
    "events": "1,905",
-   "keyAge": "Rotated 15 Jul"
+   "keyAge": "Rotated 07/15/2026"
   },
   {
    "id": "db",
@@ -4380,7 +4380,7 @@
     "kind": "Full-time",
     "from": "Jan 2024",
     "to": "Present",
-    "span": "2 yrs 8 mos"
+    "span": "2 years 8 months"
    },
    {
     "role": "Business Operations Analyst",
@@ -4388,7 +4388,7 @@
     "kind": "Full-time",
     "from": "Mar 2021",
     "to": "Dec 2023",
-    "span": "2 yrs 10 mos"
+    "span": "2 years 10 months"
    }
   ],
   "education": [
@@ -4677,7 +4677,7 @@
    "kind": "Re-interview",
    "when": "08/13/2026",
    "rating": 5,
-   "tal": "<p>Tal suggests <b>Explorer – E4</b>. Emma reads as someone who can <b>frame a trade-off across teams</b> and name what each option costs.</p><p>What earns E4: he <b>holds two competing priorities in view</b> at once, and his examples span more than one team rather than one desk.</p><p>What keeps it at E4 rather than higher: he <b>leaves the ending open</b>. He explores a decision well but does not always close it.</p><p>Ask in the room: one decision he closed cleanly under pressure, and how it landed. A clean close is what confirms <b>E4</b> and hints at more.</p>",
+   "tal": "<p>Tal suggests <b>Explorer – E4</b>. Emma reads as someone who can <b>frame a trade-off across teams</b> and name what each option costs.</p><p>What earns E4: she <b>holds two competing priorities in view</b> at once, and her examples span more than one team rather than one desk.</p><p>What keeps it at E4 rather than higher: she <b>leaves the ending open</b>. She explores a decision well but does not always close it.</p><p>Ask in the room: one decision she closed cleanly under pressure, and how it landed. A clean close is what confirms <b>E4</b> and hints at more.</p>",
    "strengths": "You hold two competing priorities in view and can say what each one costs. Examples span more than one team.",
    "growth": "Tighten how you close a decision. You explore well but the ending is sometimes left open.",
    "note": "Reads a room and a roadmap at the same time. Comfortable at E4.",
@@ -4714,7 +4714,7 @@
    "kind": "Re-interview",
    "when": "08/11/2026",
    "rating": 5,
-   "tal": "<p>Tal suggests <b>Explorer – E4</b>. Sofia reads as someone who can <b>frame a trade-off across teams</b> and name what each option costs.</p><p>What earns E4: he <b>holds two competing priorities in view</b> at once, and his examples span more than one team rather than one desk.</p><p>What keeps it at E4 rather than higher: he <b>leaves the ending open</b>. He explores a decision well but does not always close it.</p><p>Ask in the room: one decision he closed cleanly under pressure, and how it landed. A clean close is what confirms <b>E4</b> and hints at more.</p>",
+   "tal": "<p>Tal suggests <b>Explorer – E4</b>. Sofia reads as someone who can <b>frame a trade-off across teams</b> and name what each option costs.</p><p>What earns E4: she <b>holds two competing priorities in view</b> at once, and her examples span more than one team rather than one desk.</p><p>What keeps it at E4 rather than higher: she <b>leaves the ending open</b>. She explores a decision well but does not always close it.</p><p>Ask in the room: one decision she closed cleanly under pressure, and how it landed. A clean close is what confirms <b>E4</b> and hints at more.</p>",
    "strengths": "You hold two competing priorities in view and can say what each one costs. Examples span more than one team.",
    "growth": "Tighten how you close a decision. You explore well but the ending is sometimes left open.",
    "note": "Reads a room and a roadmap at the same time. Comfortable at E4.",
@@ -4844,7 +4844,7 @@
    "filed": "07/28/2026, 2:30 PM",
    "rating": 4,
    "talType": "Team Player",
-   "reason": "Transcript shows one clear coaching example the report understated.",
+   "reason": "Transcript shows one clear coaching example that the evaluation understated.",
    "agentLevel": "E2",
    "agentLetters": [
     "L",
@@ -4884,7 +4884,7 @@
    "rating": 5,
    "talType": "Leader",
    "reason": "Adding Leader after the cohort feedback; level unchanged.",
-   "tal": "<p>Tal keeps the level at <b>Explorer – E3</b> and adds the <b>Leader</b> letter after the cohort feedback.</p><p>The read did not change; the letter recognises how he carried the group.</p>",
+   "tal": "<p>Tal keeps the level at <b>Explorer – E3</b> and adds the <b>Leader</b> letter after the cohort feedback.</p><p>The read did not change; the letter recognizes how he carried the group.</p>",
    "direction": "Held",
    "id": "lc104"
   },
@@ -4897,10 +4897,10 @@
     "N"
    ],
    "proposedBy": "",
-   "decidedOn": "Preliminary quiz result",
+   "decidedOn": "Leadership Quiz result",
    "approvedBy": "System",
    "approvedRole": "System",
-   "source": "Preliminary quiz",
+   "source": "Leadership Quiz",
    "date": "07/02/2026",
    "quiz": {
     "result": "Explorer – E1",
@@ -4931,10 +4931,10 @@
     "N"
    ],
    "proposedBy": "",
-   "decidedOn": "Preliminary quiz result",
+   "decidedOn": "Leadership Quiz result",
    "approvedBy": "System",
    "approvedRole": "System",
-   "source": "Preliminary quiz",
+   "source": "Leadership Quiz",
    "date": "07/10/2026",
    "email": "noah@park.dev",
    "quiz": {
@@ -4967,10 +4967,10 @@
     "L"
    ],
    "proposedBy": "",
-   "decidedOn": "Preliminary quiz result",
+   "decidedOn": "Leadership Quiz result",
    "approvedBy": "System",
    "approvedRole": "System",
-   "source": "Preliminary quiz",
+   "source": "Leadership Quiz",
    "date": "07/05/2026",
    "email": "mia@torres.dev",
    "quiz": {
@@ -5003,7 +5003,7 @@
   "Rolling out a process the team pushed back on. I want to talk about how I read the room and where I lost people."
  ],
  "COURSE_LEARN": [
-  "Decide with incomplete information and explain the call afterwards",
+  "Decide with incomplete information and explain the call afterward",
   "Hand work over without it dropping, and without taking it back",
   "Say the hard thing directly, and give feedback that lands",
   "Coach people through a problem instead of fixing it for them",
@@ -5085,7 +5085,7 @@
    ],
    "skills": [
     "Ownership",
-    "Prioritisation",
+    "Prioritization",
     "Execution",
     "Bias to action"
    ]
@@ -5125,7 +5125,7 @@
    "skills": [
     "Directness",
     "Difficult conversations",
-    "Candour",
+    "Candor",
     "Composure"
    ]
   },
@@ -5144,13 +5144,13 @@
   },
   {
    "learn": [
-    "Decide with incomplete information and explain the call afterwards",
+    "Decide with incomplete information and explain the call afterward",
     "Separate a decision you can reverse from one you cannot",
     "Name what would change your mind before you commit"
    ],
    "skills": [
     "Decisiveness",
-    "Judgement",
+    "Judgment",
     "Weighing risk",
     "Reasoning out loud"
    ]
@@ -5323,7 +5323,7 @@
      "score": 3
     },
     {
-     "label": "In a job I don't plan to stay in",
+     "label": "In a job I don’t plan to stay in",
      "score": 2
     },
     {
@@ -5338,7 +5338,7 @@
   },
   {
    "id": "obq2",
-   "text": "Which of these sounds most like you? Pick one.",
+   "text": "Which of these sounds most like you? Choose one.",
    "type": "single",
    "weight": 1,
    "options": [
@@ -5572,7 +5572,7 @@
   "twofa": true
  },
  "GENERAL": {
-  "org": "TalentNext",
+  "org": "TALENTnext",
   "support": "support@talentnext.io",
   "phone": "+44 20 7946 0123",
   "landing": "Dashboard",
@@ -5587,7 +5587,7 @@
    "dev": "MacBook Pro",
    "browser": "Chrome on macOS",
    "loc": "London, UK",
-   "started": "Today 08:41",
+   "started": "Today, 8:41 AM",
    "when": "Active now",
    "current": true
   },
@@ -5596,7 +5596,7 @@
    "dev": "iPhone 15",
    "browser": "Safari on iOS",
    "loc": "London, UK",
-   "started": "Yesterday 19:02",
+   "started": "Yesterday, 7:02 PM",
    "when": "2h ago",
    "current": false
   },
@@ -5605,7 +5605,7 @@
    "dev": "Windows PC",
    "browser": "Firefox on Windows",
    "loc": "Manchester, UK",
-   "started": "09/12/2026 09:30",
+   "started": "09/12/2026, 9:30 AM",
    "when": "Yesterday",
    "current": false
   }
@@ -5617,11 +5617,11 @@
    "fields": [
     {
      "k": "autoSignout",
-     "l": "Auto log-out period",
+     "l": "Automatic logout period",
      "unit": "minutes",
      "min": 5,
      "max": 240,
-     "hint": "Internal accounts only. Candidates and agents have no inactivity log-out."
+     "hint": "Internal accounts only. Candidates and agents have no inactivity logout."
     }
    ]
   },
@@ -5641,7 +5641,7 @@
   },
   "interviews": {
    "title": "Interviews",
-   "desc": "The evaluation clock and the rebooking window. A change applies to interviews held / credits issued after it; one already running does not move.",
+   "desc": "The evaluation clock and the rebooking window. A change applies to interviews held and credits issued after it; one already running does not move.",
    "fields": [
     {
      "k": "reportDeadline",
@@ -5657,7 +5657,7 @@
      "unit": "days",
      "min": 1,
      "max": 60,
-     "hint": "How long a candidate has to use a rebooking credit or free rebooking after a failed or cancelled interview."
+     "hint": "How long a candidate has to use a rebooking credit or free rebooking after a failed or canceled interview."
     }
    ]
   },
@@ -5685,7 +5685,7 @@
   },
   "tal": {
    "title": "Tal",
-   "desc": "The Ask Tal ceiling — each question is a call the platform pays for. Counted per candidate per calendar day in their own time zone. A change applies to days beginning after it.",
+   "desc": "The Ask Tal limit. The platform pays for each question. Counted per candidate per calendar day in their own time zone. A change applies to days beginning after it.",
    "fields": [
     {
      "k": "talLimit",
@@ -5803,7 +5803,7 @@
    "type": "I",
    "sentWhen": "Your phone number is changed",
    "title": "Your phone number was changed",
-   "body": "The number where your sign-in codes are sent was updated.",
+   "body": "The number where your login codes are sent was updated.",
    "ph": [],
    "on": true,
    "by": null,
@@ -5920,7 +5920,7 @@
    "name": "Candidate level awaiting approval for over 48 hours",
    "type": "C",
    "sentWhen": "A level waits over 48 hours for approval",
-   "title": "A level is awaiting approval (48h)",
+   "title": "A level is awaiting approval (48 hours)",
    "body": "{name}’s level has been awaiting approval for over 48 hours.",
    "ph": [
     "name"
@@ -6064,11 +6064,11 @@
   {
    "id": "nt21",
    "recipient": "leader",
-   "name": "Cohort being led was cancelled",
+   "name": "Cohort being led was canceled",
    "type": "I",
-   "sentWhen": "Your cohort is cancelled",
-   "title": "Your cohort was cancelled",
-   "body": "{cohort} has been cancelled.",
+   "sentWhen": "Your cohort is canceled",
+   "title": "Your cohort was canceled",
+   "body": "{cohort} has been canceled.",
    "ph": [
     "cohort"
    ],
@@ -6126,11 +6126,11 @@
   {
    "id": "nt25",
    "recipient": "agent",
-   "name": "Candidate cancelled an interview",
+   "name": "Candidate canceled an interview",
    "type": "I",
    "sentWhen": "A candidate cancels",
-   "title": "An interview was cancelled",
-   "body": "{name} cancelled their interview.",
+   "title": "An interview was canceled",
+   "body": "{name} canceled their interview.",
    "ph": [
     "name"
    ],
@@ -6324,11 +6324,11 @@
   {
    "id": "nt38",
    "recipient": "candidate",
-   "name": "Agent cancelled the interview",
+   "name": "Agent canceled the interview",
    "type": "I",
    "sentWhen": "The agent cancels your interview",
-   "title": "Your interview was cancelled",
-   "body": "{agent} cancelled your interview. You can book another.",
+   "title": "Your interview was canceled",
+   "body": "{agent} canceled your interview. You can book another.",
    "ph": [
     "agent"
    ],
@@ -6582,11 +6582,11 @@
   {
    "id": "nt55",
    "recipient": "candidate",
-   "name": "Cohort call cancelled",
+   "name": "Cohort call canceled",
    "type": "I",
-   "sentWhen": "A cohort call is cancelled",
-   "title": "A cohort call was cancelled",
-   "body": "Your {cohort} call was cancelled.",
+   "sentWhen": "A cohort call is canceled",
+   "title": "A cohort call was canceled",
+   "body": "Your {cohort} call was canceled.",
    "ph": [
     "cohort"
    ],
@@ -6689,11 +6689,11 @@
   {
    "id": "nt62",
    "recipient": "candidate",
-   "name": "Cohort cancelled with a replacement cohort",
+   "name": "Cohort canceled with a replacement cohort",
    "type": "I",
-   "sentWhen": "Your cohort is cancelled with a replacement",
-   "title": "Your cohort was cancelled",
-   "body": "{cohort} was cancelled and your place moved to a replacement cohort.",
+   "sentWhen": "Your cohort is canceled with a replacement",
+   "title": "Your cohort was canceled",
+   "body": "{cohort} was canceled and your place moved to a replacement cohort.",
    "ph": [
     "cohort"
    ],
@@ -6704,11 +6704,11 @@
   {
    "id": "nt63",
    "recipient": "candidate",
-   "name": "Cohort cancelled and paid enrollment moved to Awaiting cohort",
+   "name": "Cohort canceled and paid enrollment moved to Awaiting cohort",
    "type": "I",
-   "sentWhen": "Your cohort is cancelled and your paid place waits",
-   "title": "Your cohort was cancelled",
-   "body": "{cohort} was cancelled. Your paid place is now Awaiting cohort.",
+   "sentWhen": "Your cohort is canceled and your paid place waits",
+   "title": "Your cohort was canceled",
+   "body": "{cohort} was canceled. Your paid place is now Awaiting cohort.",
    "ph": [
     "cohort"
    ],
@@ -7058,7 +7058,7 @@
   ],
   [
    "levelling",
-   "Levelling",
+   "Leveling",
    [
     "view",
     "create",

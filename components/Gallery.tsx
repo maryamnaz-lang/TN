@@ -41,7 +41,7 @@ export function Gallery() {
 
   return (
     <Page>
-      <PageHeader title="Component gallery" desc="Every shared Phase 0 component, live, on the page primitives."
+      <PageHeader title="Component gallery" desc="A live view of every shared Phase 0 component."
         actions={<Button kind="primary" icon="add" onClick={() => setSlider(true)}>Open Slider</Button>} />
 
       <Section kind="block" bare>
@@ -105,7 +105,7 @@ export function Gallery() {
       </Section>
 
       <Section>
-        <SectionHeader title="Buttons" desc="Primary, accent, secondary, ghost and link. Title Case by CSS." />
+        <SectionHeader title="Buttons" desc="Primary, accent, secondary, ghost, and link. Title Case by CSS." />
         <Stack row gap={4}>
           <Button>Primary</Button>
           <Button kind="accent" go>Accent</Button>
@@ -132,7 +132,7 @@ export function Gallery() {
         </Form>
       </Slider>
 
-      {conf && <Confirm icon="delete" title="Delete this interview?" desc="This cannot be undone." ok="Delete" danger
+      {conf && <Confirm icon="delete" title="Delete this interview?" desc="This can’t be undone." ok="Delete" danger
         onCancel={() => setConf(false)} onOk={() => setConf(false)} />}
     </Page>
   );

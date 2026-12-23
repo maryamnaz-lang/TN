@@ -48,7 +48,7 @@ export type ReceiptData = { item: string; date: string; card?: string; brand?: s
 export function ReceiptModal({ r, review, onClose, onConfirm }: { r: ReceiptData; review?: boolean; onClose: () => void; onConfirm?: () => void }) {
   return (
     <Receipt
-      title={review ? "Review your payment" : "TalentNext Receipt"}
+      title={review ? "Review your payment" : "TALENTnext Receipt"}
       rows={[[review ? "Paying for" : "Paid for", r.item], ["Date", r.date], ["Card", r.card ? `${r.brand} •••• ${r.card}` : "—"],
         /* A discount code shows the price before it and its own line (Maryam 26 Oct 2026). */
         ...(r.discount && r.original ? [["Price", r.original], [`Discount (${r.discount.code})`, `−${r.discount.off}`]] as [string, string][] : [])]}

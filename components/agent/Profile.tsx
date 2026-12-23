@@ -39,7 +39,7 @@ export function AgentProfile() {
   const [week, setWeek] = useState<WorkWeek>(AGENT_WORK);
   return (
     <Page>
-      <PageHeader title="Profile" desc="Your details, the public profile candidates see, and privacy." />
+      <PageHeader title="Profile" desc="Manage your details, your public profile, and your privacy settings." />
       <Section kind="tabs"><Tabs value={tab} onChange={setTab} items={TABS} /></Section>
       {tab === "me" && <Mine photo={photo} setPhoto={setPhoto} ind={ind} setInd={setInd} int={int} setInt={setInt} specs={specs} setSpecs={setSpecs} week={week} setWeek={setWeek} />}
       {tab === "public" && <Public photo={photo} ind={ind} int={int} specs={specs} />}
@@ -97,7 +97,7 @@ function Mine({ photo, setPhoto, ind, setInd, int, setInt, specs, setSpecs, week
   const listChanged = (k: "ind" | "int" | "specs") => !!snap && JSON.stringify(snap[k]) !== JSON.stringify({ ind, int, specs }[k]);
   const pen = (k: typeof edit, label?: string) => label
     ? <Button kind="link" icon="add" onClick={() => setEdit(k)}>{label}</Button>
-    : <Button kind="ghost" size="sm" icon="edit" label="Edit Specialities" onClick={() => setEdit(k)} />;
+    : <Button kind="ghost" size="sm" icon="edit" label="Edit Expertise" onClick={() => setEdit(k)} />;
   /* The saved name and the form's draft, so Visibility reads what was saved (Maryam 10 Nov 2026). */
   const split = () => ({ first: A.name.split(" ")[0], last: A.name.split(" ").slice(1).join(" ") });
   const [name, setName] = useState(split), [draft, setDraft] = useState(split);
@@ -146,21 +146,21 @@ function Mine({ photo, setPhoto, ind, setInd, int, setInt, specs, setSpecs, week
       )}
       {/* About: its own edit; empty, a plus at the heading's right over one plain line (the candidate's pattern). */}
       <Section>
-        <SectionHeader title="About" actions={edit === "about" ? acts(saveAbout, dAbout.trim() !== about)
-          : about ? <Button kind="ghost" size="sm" icon="edit" label="Edit About" onClick={() => { setDAbout(about); setEdit("about"); }} />
-          : <Button kind="ghost" size="sm" icon="add" label="Add About" onClick={() => { setDAbout(""); setEdit("about"); }} />} />
+        <SectionHeader title="About me" actions={edit === "about" ? acts(saveAbout, dAbout.trim() !== about)
+          : about ? <Button kind="ghost" size="sm" icon="edit" label="Edit About me" onClick={() => { setDAbout(about); setEdit("about"); }} />
+          : <Button kind="ghost" size="sm" icon="add" label="Add About me" onClick={() => { setDAbout(""); setEdit("about"); }} />} />
         {edit === "about"
-          ? <Form><TextArea aria-label="About" value={dAbout} placeholder="Two or three sentences on how you interview and what you look for." onChange={(e) => setDAbout(e.target.value)} /></Form>
+          ? <Form><TextArea aria-label="About me" value={dAbout} placeholder="Write two or three sentences about how you interview and what you look for." onChange={(e) => setDAbout(e.target.value)} /></Form>
           : about ? <Text role="body" ink="secondary">{about}</Text> : <Text role="desc" as="p">No introduction added.</Text>}
       </Section>
       {/* The zone and the working week come before the calendar they shape (Maryam 20 Nov 2026). */}
       <WorkWeekSection week={week} onChange={setWeek} />
       <CalendarConnect connected={calOn} setConnected={setCalOn} email={A.email} />
       <Section>
-        <SectionHeader title="Specialities" actions={edit === "specs" ? acts(() => setEdit(null), listChanged("specs")) : pen("specs")} />
+        <SectionHeader title="Expertise" actions={edit === "specs" ? acts(() => setEdit(null), listChanged("specs")) : pen("specs")} />
         {/* The picks sit BELOW the field, not inside it (Maryam 23 Dec 2026); the dropdown,
             its chevron and its check boxes are the platform's own, unchanged. */}
-        {edit === "specs" ? <Form><MultiDropdown chipsBelow value={specs} onChange={setSpecs} placeholder="Choose specialities" options={SPECIALITY_OPTS.map((x) => ({ value: x, label: x }))} /></Form> : <Chips items={specs} />}
+        {edit === "specs" ? <Form><MultiDropdown chipsBelow value={specs} onChange={setSpecs} placeholder="Choose areas of expertise" options={SPECIALITY_OPTS.map((x) => ({ value: x, label: x }))} /></Form> : <Chips items={specs} />}
       </Section>
       <Section>
         <SectionHeader title="Industries you work with" actions={edit === "ind" ? acts(() => setEdit(null), listChanged("ind")) : pen("ind", "Add Industry")} />
@@ -205,7 +205,7 @@ function Public({ photo, ind, int, specs }: { photo: string; ind: string[]; int:
         <Stats>
           <Stat icon="wallet" label="Interview fee" value={FEE_SPAN} />
           <Stat icon="calendar" label="Availability" value={PUB.hoursFig} />
-          <Stat icon="time" label="Evaluation time" value="24 hrs" />
+          <Stat icon="time" label="Evaluation time" value="24 hours" />
           <Stat icon="work" label="Experience" value={PUB.yrs} />
         </Stats>
       </Section>
@@ -213,7 +213,7 @@ function Public({ photo, ind, int, specs }: { photo: string; ind: string[]; int:
         <SectionHeader title="About me" />
         <Text role="body" ink="secondary">{PUB.about || "No introduction added."}</Text>
       </Section>
-      <Section noline><SectionHeader title="Specialities" /><Chips items={specs} /></Section>
+      <Section noline><SectionHeader title="Expertise" /><Chips items={specs} /></Section>
       <Section noline><SectionHeader title="Industries" /><Chips items={ind} /></Section>
       <Section><SectionHeader title="Intents I work with" /><Chips items={int} /></Section>
     </>
@@ -224,10 +224,10 @@ function Privacy() {
   return (
     <>
       <Section>
-        <SectionHeader title="Sign-in & security" />
+        <SectionHeader title="Login & security" />
         {/* The shared <SettingRow>, as on the candidate's Privacy settings (Maryam 17 Dec 2026). */}
-        <SettingRow title="Email address" desc={A.email} action={<LockTip tip="You can't change your email address" />} />
-        <SettingRow title="Password" desc="Last changed 12 June"
+        <SettingRow title="Email address" desc={A.email} action={<LockTip tip="You can’t change your email address" />} />
+        <SettingRow title="Password" desc="Last changed 06/12/2026"
           action={<Button kind="secondary" size="sm" icon="renew" onClick={() => resetPasswordToast(A.email)}>Reset password</Button>} />
         {/* No inline password form: the reset link is emailed and a toast says so (Maryam 17 Dec 2026). */}
       </Section>

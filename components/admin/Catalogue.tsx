@@ -72,13 +72,13 @@ export function AdminCatalogue() {
     : [{ icon: "locked" as const, label: "Archive All", onClick: () => setSheet({ k: "bulkarch", ids: sel }) }, { icon: "delete" as const, label: "Delete All", onClick: () => setSheet({ k: "del", ids: sel }) }];
   return (
     <Page>
-      <PageHeader title="Course catalogue" desc="The courses candidates can enroll in, and the track, levels and intents Tal recommends them for."
+      <PageHeader title="Course catalog" desc="The courses candidates can enroll in, with the track, levels, and intent Tal uses to recommend them."
         actions={
           /* Sync Now pulls the course catalogue from LightspeedVT; the line under the buttons says
              when it last ran, US date and 12-hour time (Maryam 22 Dec 2026). Prototype: no real sync. */
           <span className={s.syncHead}>
             <span className={s.syncBtns}>
-              <Button kind="secondary" size="sm" icon="renew" onClick={() => commit(() => { LSVT.at = new Date(); }, "Course catalogue synced with LightspeedVT")}>Sync Now</Button>
+              <Button kind="secondary" size="sm" icon="renew" onClick={() => commit(() => { LSVT.at = new Date(); }, "Course catalog synced with LightspeedVT")}>Sync Now</Button>
               <Button kind="primary" size="sm" icon="add" onClick={() => setSheet({ k: "new" })}>Add Course</Button>
             </span>
             <Text role="caption" as="span">LightspeedVT synced {syncStamp(LSVT.at)}</Text>
@@ -102,7 +102,7 @@ export function AdminCatalogue() {
             { key: "s", label: "Status", cell: (x) => <Status tone={STATUS[x.status][0]}>{STATUS[x.status][1]}</Status> },
             { key: "p", label: "Price", cell: (x) => money(x.price) },
           ]} />
-        ) : <div className={`${s.empty} empty-fill`}><Icon name="book" /><Text role="h4" as="span">No courses match</Text><Text role="desc" as="span">Nothing in this filter yet.</Text></div>}
+        ) : <div className={`${s.empty} empty-fill`}><Icon name="book" /><Text role="h4" as="span">No courses match</Text><Text role="desc" as="span">Nothing matches the current filters.</Text></div>}
         <BulkBar count={sel.length} actions={bulk} onClear={() => setSel([])} />
       </Section>
       <CourseSheets sheet={sheet} close={() => setSheet(null)} after={() => setSel([])} />
@@ -132,7 +132,7 @@ export function AdminCourse({ id }: { id: string }) {
   if (!x) return null;
   return (
     <Page>
-      <PageHeader back="/admin/catalogue/" title="Course details" desc="The course record, its price and status, and its chapter outline." />
+      <PageHeader back="/admin/catalogue/" title="Course details" desc="Course details, price, status, and chapter outline." />
       <Section kind="block">
         <div className={c.head}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -147,7 +147,7 @@ export function AdminCourse({ id }: { id: string }) {
           <Fact icon="stairs" label="Track" value={x.track} />
           <Fact icon="growth" label="Levels" value={(x.levels || []).join(", ")} />
           <Fact icon="idea" label="Intent" value={intentName(x.intent)} />
-          <Fact icon="book" label="Chapters" value={x.chapters ? `${x.chapters} · From LightSpeedVT` : "From LightSpeedVT"} />
+          <Fact icon="book" label="Chapters" value={x.chapters ? `${x.chapters} · From LightspeedVT` : "From LightspeedVT"} />
           <Fact icon="launch" label="Learning platform" value={x.lsvt || "—"} />
           <Fact icon="wallet" label="Price" value={money(x.price)} />
           <Fact icon="checkOutline" label="Status" value={<Status tone={STATUS[x.status][0]}>{STATUS[x.status][1]}</Status>} />
@@ -183,18 +183,18 @@ function CourseSheets({ sheet, close, after }: { sheet: CSheet; close: () => voi
     const x = COURSES.find((v) => v.id === sheet.id)!;
     const verb = sheet.to === "archived" ? "Archive" : sheet.to === "draft" ? "Make Draft" : x.status === "draft" ? "Make Live" : "Restore";
     return <Confirm icon={sheet.to === "archived" ? "locked" : sheet.to === "draft" ? "edit" : "launch"} title={`${verb} ${x.name}?`} ok={verb}
-      desc={sheet.to === "archived" ? "It closes to new enrollments. Candidates already on it keep their place."
-        : sheet.to === "draft" ? "It leaves the catalogue candidates see until it is made live again. Candidates already on it keep their place."
-        : "Candidates can enroll in it, and Tal can recommend it."}
+      desc={sheet.to === "archived" ? "The course will close to new enrollments. Candidates already enrolled keep their access."
+        : sheet.to === "draft" ? "Candidates won’t see the course in the catalog until it’s live again. Candidates already enrolled keep their access."
+        : "Candidates will be able to enroll, and Tal can recommend the course."}
       onCancel={close} onOk={() => { commit(() => { x.status = sheet.to; }, `${x.name} ${sheet.to === "archived" ? "archived" : sheet.to === "draft" ? "is a draft" : "is live"}`); close(); }} />;
   }
   if (sheet.k === "bulkarch") {
-    return <Confirm icon="locked" title={`Archive ${sheet.ids.length} courses?`} ok="Archive All" desc="They close to new enrollments. Candidates already on them keep their place."
+    return <Confirm icon="locked" title={`Archive ${sheet.ids.length} courses?`} ok="Archive All" desc="These courses will close to new enrollments. Candidates already enrolled keep their access."
       onCancel={close} onOk={() => { commit(() => sheet.ids.forEach((i) => { const x = COURSES.find((v) => v.id === i); if (x) x.status = "archived"; }), `${sheet.ids.length} courses archived`); close(); after?.(); }} />;
   }
   const n = sheet.ids.length, one = n === 1 ? COURSES.find((v) => v.id === sheet.ids[0]) : null;
   return <Confirm icon="delete" danger title={one ? `Delete ${one.name}?` : `Delete ${n} courses?`} ok={n === 1 ? "Delete" : "Delete All"}
-    desc="It leaves the catalogue for good. This can’t be undone."
+    desc="This permanently removes the course from the catalog. This can’t be undone."
     onCancel={close} onOk={() => { commit(() => sheet.ids.forEach((i) => { const k = COURSES.findIndex((v) => v.id === i); if (k >= 0) COURSES.splice(k, 1); }), n === 1 ? `${one?.name} deleted` : `${n} courses deleted`); close(); after?.(true); }} />;
 }
 
@@ -225,23 +225,23 @@ function CourseForm({ id, close }: { id?: string; close: () => void }) {
       footer={<><Button kind="secondary" onClick={close}>Cancel</Button><Button kind="primary" disabled={!ok} onClick={save}>{x ? "Save Changes" : "Add Course"}</Button></>}>
       <Stack gap={6}>
         {/* First, and the only source of the course's name, description and chapter count (Maryam 29 Oct 2026). */}
-        <Field label="LightSpeedVT courses" required>
-          <Dropdown variant="form" placeholder="Choose a LightSpeedVT course" value={f.lsvt || undefined} onChange={(v) => set("lsvt", v)} options={(RAW.LS_COURSES as string[]).map((n) => ({ value: `${n} (LSVT)`, label: n }))} />
+        <Field label="LightspeedVT courses" required>
+          <Dropdown variant="form" placeholder="Choose a LightspeedVT course" value={f.lsvt || undefined} onChange={(v) => set("lsvt", v)} options={(RAW.LS_COURSES as string[]).map((n) => ({ value: `${n} (LSVT)`, label: n }))} />
         </Field>
         <Field label="Track" required>
           <Dropdown variant="form" placeholder="Choose a track" value={f.track || undefined} onChange={(v) => setF((o) => ({ ...o, track: v, levels: [] }))} options={TRACKS.map((v) => ({ value: v, label: v }))} />
         </Field>
         {/* A dropdown like every other field (Maryam 29 Oct 2026): before a track is picked it
             showed only a caption and looked empty. Now it is always there, disabled until then. */}
-        <Field group label="Levels" required help={f.track ? "Pick the levels this course suits. They need not be next to each other." : undefined}>
+        <Field group label="Levels" required help={f.track ? "Choose the levels this course is suited to. They don’t have to be consecutive." : undefined}>
           <MultiDropdown value={f.levels} onChange={(v) => set("levels", v)} disabled={!f.track}
             placeholder={f.track ? "Choose levels" : "Choose a track first"} options={(TRACK_LEVELS[f.track] || []).map((k) => ({ value: k, label: k }))} />
         </Field>
         <Field label="Intent" required>
           <Dropdown variant="form" placeholder="Choose an intent" value={f.intent || undefined} onChange={(v) => set("intent", v)} options={INTENTS.map(([value, label]) => ({ value, label }))} />
         </Field>
-        <Field label="Price ($)" required={!x} help={x ? "Change the price from the course’s menu. It needs a security code." : undefined}>
-          <Input inputMode="numeric" value={x ? money(x.price) : f.price} readOnly={!!x} onChange={(e) => set("price", e.target.value.replace(/\D/g, ""))} placeholder="e.g. 690" />
+        <Field label="Price ($)" required={!x} help={x ? "To change the price, use the course’s menu. A security code is required." : undefined}>
+          <Input inputMode="numeric" value={x ? money(x.price) : f.price} readOnly={!!x} onChange={(e) => set("price", e.target.value.replace(/\D/g, ""))} placeholder="e.g., 690" />
         </Field>
         <Field group label="Status" required>
           <div className={l.pick}>
@@ -260,17 +260,17 @@ function PriceSheet({ id, close }: { id: string; close: () => void }) {
   const x = COURSES.find((v) => v.id === id)!;
   const [price, setPrice] = useState(String(x.price)), [why, setWhy] = useState(""), [ask, setAsk] = useState(false);
   if (ask) {
-    return <Confirm icon="warning" stepup title={`Change ${x.name} price?`} ok="Change Price"
+    return <Confirm icon="warning" stepup title={`Change the price of ${x.name}?`} ok="Change Price"
       desc={`New enrollments will be charged ${money(Number(price))}. ${money(x.price)} → ${money(Number(price))}.`}
       onCancel={close} onOk={() => { commit(() => { x.price = Number(price); }, `${x.name} price changed`); close(); }} />;
   }
   return (
-    <Sheet title={`Change price — ${x.name}`} onClose={close}
+    <Sheet title={`Change price: ${x.name}`} onClose={close}
       footer={<><Button kind="secondary" onClick={close}>Cancel</Button><Button kind="primary" disabled={!price || Number(price) === x.price || !why.trim()} onClick={() => setAsk(true)}>Continue</Button></>}>
       <Stack gap={6}>
         <Field label="New price ($)" required><Input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} /></Field>
-        <Field label="Reason" required><TextArea rows={3} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Why the price is changing" /></Field>
-        <Text role="desc" as="p">Changing a price needs a fresh security code (step-up) and applies to new enrollments only.</Text>
+        <Field label="Reason" required><TextArea rows={3} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Explain why the price is changing" /></Field>
+        <Text role="desc" as="p">Changing the price requires a security code and applies to new enrollments only.</Text>
       </Stack>
     </Sheet>
   );

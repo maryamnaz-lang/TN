@@ -128,7 +128,7 @@ export function AdminDashboard() {
   return (
     <Page roomy>
       <PageHeader greeting={ME.name.split(" ")[0]}
-        desc="See what needs your attention and follow users, candidates, interviews and level changes." />
+        desc="See what needs your attention and track users, candidates, interviews, and level changes." />
 
       {nothing && <Section><DashboardEmpty /></Section>}
 
@@ -230,7 +230,7 @@ export function AdminDashboard() {
         <Panel title="Interviews" actions={link("View Interviews", "/admin/interviews/all/")} mode={mode} rows={3}>
           <Stats cols={3}>
             <Stat icon="calendar" label="Upcoming interviews" value={String(ivBooked)} desc="Booked and scheduled" />
-            <Stat icon="video" label="Awaiting evaluation" value={String(ivHeld)} desc="Held, agent yet to submit" />
+            <Stat icon="video" label="Awaiting evaluation" value={String(ivHeld)} desc="Completed, waiting for the agent" />
             {/* D-12: the three tiles are the PIPELINE right now (a booking's current stage); the chart
                 below is the period's VOLUME. D-11: "Evaluation" is the one word; the deadline follows Settings → Interviews. */}
             <Stat icon="document" label="Submitted on time" value={String(ivOnTime)} desc={`Evaluations within ${deadline} hours`} />
@@ -242,10 +242,10 @@ export function AdminDashboard() {
       )}
 
       {has("levelling.view") && (
-        <Panel title="Level changes" block actions={link("View Levelling Log", "/admin/levelling/log/")} mode={mode} rows={1}>
+        <Panel title="Level changes" block actions={link("View Leveling Log", "/admin/levelling/log/")} mode={mode} rows={1}>
           <Stats cols={3}>
-            <Stat icon="user" label="Talent agent approved" value={String(agentOk)} desc="Agent's level, approved by an admin" />
-            <Stat icon="bot" label="Tal approved" value={String(talOk)} desc="Tal's level, approved by an admin" />
+            <Stat icon="user" label="Talent agent approved" value={String(agentOk)} desc="Agent’s level, approved by an admin" />
+            <Stat icon="bot" label="Tal approved" value={String(talOk)} desc="Tal’s level, approved by an admin" />
             <Stat icon="shield" label="Admin overrides" value={String(admOver)} desc="Changed directly by an admin" />
           </Stats>
         </Panel>

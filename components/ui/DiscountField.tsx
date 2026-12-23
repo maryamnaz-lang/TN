@@ -42,7 +42,7 @@ export function DiscountField({ ctx, cand, value, onChange, auto }: { ctx: DiscC
   const apply = () => {
     const r = applyCode(code, ctx, cand);
     if (!r.ok) setErr(r.reason);
-    else if (auto && r.off <= auto.off) setErr(`The ${auto.name} already takes as much or more off. Discounts don’t combine.`);
+    else if (auto && r.off <= auto.off) setErr(`The ${auto.name} already gives you the same or a larger discount. Discounts can’t be combined.`);
     else { setErr(""); onChange({ code: String(r.d.code).toUpperCase(), off: r.off, d: r.d }); }
   };
   return (

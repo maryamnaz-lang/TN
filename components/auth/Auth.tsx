@@ -146,11 +146,11 @@ function Forgot() {
   };
   return (
     <>
-      <Head title="Reset password" desc="Enter your email address to receive instructions to reset your password." back="/auth/login/" />
+      <Head title="Reset password" desc="Enter your email address and we’ll send you a link to reset your password." back="/auth/login/" />
       <Field label="Email address" error={err}><Input type="email" value={email} onChange={(e) => { setEmail(e.target.value); if (err) setErr(""); }} /></Field>
       <div className={s.cta}>
         <Button kind="primary" go disabled={sending} onClick={go}>
-          {sending ? "Sending..." : "Continue"}
+          {sending ? "Sending…" : "Continue"}
         </Button>
       </div>
     </>

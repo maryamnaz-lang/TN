@@ -57,7 +57,7 @@ export function WorkWeekSection({ week, onChange }: { week: WorkWeek; onChange: 
           <FormGrid>
             {/* Type to find a zone by name, city or offset, or scroll (Maryam 20 Nov 2026). */}
             <Field label="Time zone"><SearchDropdown label="Time zone" value={draft} onChange={setDraft} options={zones}
-              placeholder="Type a city, region or UTC offset" empty="No time zone matches. Try a city name." /></Field>
+              placeholder="Type a city, region, or UTC offset" empty="No time zone matches. Try a city name." /></Field>
           </FormGrid>
         </Form>
       ) : (

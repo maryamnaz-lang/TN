@@ -471,7 +471,8 @@ Format: `screen · what differs · why · date`.
   - "Tal's read" on the agent's evaluation
   - Tal's proposal on the admin Level Approval page
 - **No em dashes in anything Tal says.**
-- **Copy is copied from Phase 1 verbatim.** Remove only words about a cut feature (cohorts, cohort
+- **`GLOSSARY.md` is the source of truth for every term and for US English style** (content audit, 23 Dec 2026). Where a rule below quotes older wording (Levelling, catalogue, Specialities, Interview register, Preliminary quiz, Recommendation sent, Sign-in & security, "This cannot be undone"), the glossary's term is what the product now says.
+- **Copy came from Phase 1 and was then edited by that audit; do not re-copy Phase 1 wording over it.** When porting, remove only words about a cut feature (cohorts, cohort
   leaders, points, ranks, achievements, certifications, Tal chat, Tal summaries).
 - **Supplied copy is kept exactly** as Maryam gives it.
 - **Admin dashboard: "Needs your attention" is HIDDEN** (Maryam 16 Oct 2026), behind `ATTN_ON = false` in `components/admin/Dashboard.tsx`; the dashboard opens on Platform at a glance.
