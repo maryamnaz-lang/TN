@@ -565,7 +565,6 @@ function Security() {
         <SectionHeader title="Sign-in & security" />
         <SettingRow title="Password" desc="We'll email you a link to set a new password. Every other session is logged out once it's changed."
           action={<Button kind="secondary" size="sm" icon="renew" onClick={() => resetPasswordToast(ME.email)}>Reset password</Button>} />
-        <PhoneRow />
       </Section>
       {/* Signed-in sessions and Two-factor are hidden (Maryam 15 Dec 2026); kept for a later return. */}
       {SESSIONS_ON && (<>
@@ -674,7 +673,7 @@ export function AdminProfile({ tab }: { tab?: string }) {
   const PERMS = (RAW.PERM_ROWS as [string, string, string[]][]).map(([, l]) => l);
   return (
     <Page>
-      <PageHeader title="My profile" desc="Your account details, permissions and sign-in." />
+      <PageHeader title="My profile" desc="Your account details and sign-in." />
       {/* Two tabs (Maryam 15 Dec 2026): the profile, and Login & Security moved here from Settings. */}
       <Section kind="tabs"><Tabs value={cur} onChange={(k) => router.push(`/admin/my-profile/${k}/`)} items={PROFILE_TABS.map(([key, label]) => ({ key, label }))} /></Section>
       {cur === "security" ? <Security /> : <>
@@ -712,16 +711,9 @@ export function AdminProfile({ tab }: { tab?: string }) {
             <Fact icon="calendar" label="Member since" value={ME.joined || "—"} />
             <Fact icon="add" label="Invited by" value={ME.orig ? "The platform" : "—"} />
             <Fact icon="time" label="Last signed in" value={ME.last || "—"} />
-            <Fact icon="phone" label="Phone" value={ME.phone || "—"} />
           </Facts>
         )}
       </Section>
-      {!edit && (
-        <Section>
-          <SectionHeader title="Permissions" />
-          <Chips>{PERMS.map((l) => <Chip key={l}>{l}</Chip>)}</Chips>
-        </Section>
-      )}
       </>}
     </Page>
   );

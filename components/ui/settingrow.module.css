@@ -10,3 +10,6 @@
 .a { flex: none; display: flex; align-items: center; gap: var(--s03); margin-left: auto; }
 .lock { flex: none; display: grid; place-items: center; width: var(--s07); height: var(--s07); color: var(--text-secondary); cursor: help; }
 .lock svg { width: var(--icon-row); height: var(--icon-row); }
+/* A setting row's action (Reset Password, Edit…) is the SHORT secondary button on every portal
+   (Maryam, 23 Dec 2026): the admin's 40px `sm` override is pulled back to the candidate/agent 32px here. */
+:global([data-portal="admin"]) .a :global(button) { height: var(--s07); }

@@ -138,13 +138,15 @@ export const userTypeName = (u: U) => {
 };
 /* Role filter (CUT G8: Cohort Leader). Internal roles by their own names. */
 export const ROLE_FILTER: [string, string][] = [["all", "All"], ["candidate", "Candidate"], ["agent", "Talent agent"],
-  ...STAFF_ROLE_KEYS.filter((k) => k !== "admin").map((k) => [k, ROLE_BY_K[k]?.name] as [string, string])];
+  ...STAFF_ROLE_KEYS.filter((k) => k !== "admin").map((k) => [k, ROLE_BY_K[k]?.name] as [string, string]), ["admin", "Super Admin"]];
 export const roleGroup = (rf: string) => (rf === "all" ? "all" : STAFF_ROLE_KEYS.includes(rf) ? "internal" : rf);
 export const roleMatch = (u: U, rf: string) => rf === "all" ? true
+  : rf === "admin" ? u.roles.includes("admin")
   : STAFF_ROLE_KEYS.includes(rf) ? staffRoles(u).includes(rf)
   : u.roles.includes(rf);
 /* All Users lists every account bar Super Admins and employers (Phase 1 usersBase). */
-export const usersBase = () => USERS.filter((u) => !u.roles.includes("employer") && !u.roles.includes("admin"));
+/* Super Admins are listed too, under their own Role filter option (Maryam, 23 Dec 2026). */
+export const usersBase = () => USERS.filter((u) => !u.roles.includes("employer"));
 
 /* ---- Account status: Invited (pending / expired) · Active · Deactivated ---- */
 export function inviteDaysLeft(u: U) {

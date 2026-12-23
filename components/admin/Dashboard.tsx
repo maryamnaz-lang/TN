@@ -73,7 +73,7 @@ export function AdminDashboard() {
   const agents = AGENTS();
   const agListed = z(agents.filter((a) => agState(a) === "listed").length);
   const agNotListed = z(agents.filter((a) => agState(a) === "notlisted").length);
-  const staff = z(USERS.filter((u) => u.internal).length);
+  const staff = z(USERS.filter((u) => u.internal || u.roles.includes("admin")).length);
   const live = z(COURSES.filter((c) => c.status === "live").length), draft = z(COURSES.filter((c) => c.status === "draft").length);
 
   /* ---- interviews ---- */
@@ -111,7 +111,7 @@ export function AdminDashboard() {
     has("users.view") && <Stat key="u" icon="group" label="Total users" value={String(z(ppl.length))} desc={`${uActive} active`} />,
     has("users.view") && <Stat key="c" icon="user" label="Candidates" value={String(candAll)} desc={`${candActive} active`} />,
     has("users.view") && <Stat key="a" icon="verified" label="Talent agents" value={String(z(agents.length))} desc={`${agListed} bookable`} />,
-    has("users.view") && <Stat key="i" icon="shield" label="Internal users" value={String(staff)} desc="All admins in the platform" />,
+    has("users.view") && <Stat key="i" icon="shield" label="Internal users" value={String(staff)} desc="Admins, reviewers, supervisors and managers" />,
     has("courses.view") && <Stat key="l" icon="book" label="Live courses" value={String(live)} desc="Open for enrolment" />,
     has("courses.view") && <Stat key="d" icon="document" label="Draft courses" value={String(draft)} desc="Not yet published" />,
   ].filter(Boolean) as ReactNode[];
