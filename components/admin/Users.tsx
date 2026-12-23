@@ -84,7 +84,7 @@ export function AdminUsers() {
     ...(g === "candidate" ? [dd("ctrack", "Track", [["all", "All"], ["Explorer", "Explorer"], ["Builder", "Builder"], ["Trailblazer", "Trailblazer"]])] : []),
     ...(g === "agent" ? [
       dd("agstate", "Listing", [["all", "All"], ["listed", "Listed"], ["notlisted", "Not listed"], ["invited", "Invited"], ["deactivated", "Deactivated"]]),
-      dd("agtype", "Candidate types", [["all", "All"], ...AG_TYPES.map((t) => [t, t] as [string, string])]),
+      dd("agtype", "Candidate types they interview", [["all", "All"], ...AG_TYPES.map((t) => [t, t] as [string, string])]),
     ] : []),
     ...(g === "internal" ? [dd("dept", "Department", [["all", "All"], ...depts().map((d) => [d, d] as [string, string])])] : []),
   ].filter(Boolean);
