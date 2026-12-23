@@ -101,7 +101,7 @@ export function AdminDashboard() {
 
   /* Needs your attention (D-15): only rows with something in them, each opening the filtered list. */
   const attn = [
-    has("interviews.view") && ivOverdue > 0 && { icon: "video" as const, t: "Overdue evaluations", d: `${plural(ivOverdue, "interview")} past the ${deadline}-hour deadline`, href: "/admin/interviews/all/" },
+    has("interviews.view") && ivOverdue > 0 && { icon: "video" as const, t: "Overdue evaluations", d: `${plural(ivOverdue, "interview")} past the 48-hour deadline`, href: "/admin/interviews/all/" },
     has("users.view") && uInvited > 0 && { icon: "email" as const, t: "Pending invitations", d: `${uInvited} ${uInvited === 1 ? "person hasn’t" : "people haven’t"} accepted yet`, href: "/admin/users/all/?status=invpending" },
     has("users.view") && agNotListed > 0 && { icon: "verified" as const, t: "Agents not yet bookable", d: `${plural(agNotListed, "talent agent")} with an incomplete listing`, href: "/admin/users/all/?role=agent&agstate=notlisted" },
   ].filter(Boolean) as { icon: "video" | "email" | "verified"; t: string; d: string; href: string }[];
