@@ -42,3 +42,16 @@
 .emptyBlock { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s04); padding: var(--s06); border: var(--hairline) solid var(--rule); }
 /* TN-77 S-22: a long holiday name wraps inside its cell instead of pushing Year and Actions out. */
 .wrapCell { white-space: normal; overflow-wrap: anywhere; }
+
+/* Edit question (Maryam, 23 Dec 2026). */
+.obFacts { display: grid; grid-template-columns: max-content 1fr; column-gap: var(--s06); row-gap: var(--s03); margin: 0; }
+.obFacts dd { margin: 0; color: var(--text-secondary); }
+.obCount { display: block; margin-top: var(--s02); color: var(--text-helper); }
+.obOpts { display: flex; flex-direction: column; }
+.obOpt { display: flex; align-items: center; gap: var(--s04); }
+.obDrag { opacity: .5; }
+.obHandle { display: grid; place-items: center; width: var(--s06); height: var(--s06); flex: none; color: var(--text-secondary); cursor: grab; }
+.obHandle svg { width: var(--icon-page); height: var(--icon-page); }
+.obIn { flex: 1; min-width: 0; padding: var(--s04) 0; border: 0; border-bottom: var(--hairline) solid var(--rule); background: transparent; color: var(--text-primary); outline: none; }
+.obIn:focus { border-bottom-color: var(--text-primary); }
+.obFixed { color: var(--text-secondary); }

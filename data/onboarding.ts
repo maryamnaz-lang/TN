@@ -30,6 +30,12 @@ export const OB_REQUIRED: ObFeed[] = ["intent"];
 export const feedFits = (f: ObFeed, t: ObType) => !(f === "intent" && t === "text");
 export const OB_INTENTS: [string, string][] = RAW.INTENTS;
 export const feedName = (f: ObFeed) => OB_FEEDS.find(([k]) => k === f)?.[1] ?? "—";
+/* What each answer feeds, as the field key the platform stores it under (Maryam, 23 Dec 2026).
+   Fixed per question: the Super Admin rewords a question, never what it feeds. */
+export const OB_FEED_KEY: Record<string, string> = { obq1: "cohort_intent", obq2: "door_selected", obq3: "current_role", obq4: "industry", obq5: "years_working" };
+export const obFeedKey = (q: { id: string }) => OB_FEED_KEY[q.id] ?? "—";
+/* A pick from a list reads "Single select", whether it is drawn as pills or a dropdown. */
+export const obTypeLabel = (t: ObType) => (t === "text" ? "Free text" : "Single select");
 
 const SEED: Record<string, { feeds: ObFeed; placeholder?: string; intents?: string[] }> = {
   obq1: { feeds: "intent", intents: ["role", "another", "ownership", "another"] },

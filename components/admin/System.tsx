@@ -25,7 +25,7 @@ import s from "./admin.module.css";
 import p from "../candidate/profile.module.css";
 import y from "./system.module.css";
 import { SettingRow } from "../ui/SettingRow";
-import { OB_QUESTIONS, OB_TYPES, OB_FEEDS, OB_INTENTS, feedFits, feedName, feederOf, lockedFeeder, type ObQuestion, type ObOpt, type ObType, type ObFeed } from "@/data/onboarding";
+import { OB_QUESTIONS, OB_TYPES, OB_FEEDS, OB_INTENTS, feedFits, feedName, feederOf, lockedFeeder, obFeedKey, obTypeLabel, type ObQuestion, type ObOpt, type ObType, type ObFeed } from "@/data/onboarding";
 import tg from "../ui/toggle.module.css";
 
 /* ============================================================
@@ -53,8 +53,7 @@ export function AdminOnboarding() {
   const target = ask && OB_QUESTIONS.find((x) => x.id === ask.id);
   return (
     <Page>
-      <PageHeader title="Onboarding questions" desc="The questions a candidate answers when they create an account, in the order they are asked, and what each answer feeds."
- />
+      <PageHeader title="Onboarding questions" desc="The questions a candidate answers when they create an account. Reword them here; what each answer feeds stays fixed." />
       {/* No Add Question in Phase 0 (Maryam 22 Dec 2026): the question set is fixed; existing questions can still be edited. */}
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search questions" />} />
@@ -65,10 +64,9 @@ export function AdminOnboarding() {
           }} cols={[
             { key: "n", label: "#", cell: (x) => String(OB_QUESTIONS.indexOf(x) + 1), sort: false },
             { key: "q", label: "Question", cell: (x) => <button type="button" className={y.rowBtn} onClick={() => setEdit(x.id)}>{x.text}</button> },
-            { key: "t", label: "Answer type", cell: (x) => OB_TYPE[x.type] },
+            { key: "t", label: "Answer type", cell: (x) => obTypeLabel(x.type) },
             { key: "o", label: "Options", cell: (x) => (x.type === "text" ? "—" : String(x.options.length + (x.other ? 1 : 0))) },
-            { key: "f", label: "Feeds", cell: (x) => feedName(x.feeds) },
-            { key: "s", label: "Status", cell: (x) => <Status tone={x.active ? "green" : "plain"}>{x.active ? "Active" : "Off"}</Status> },
+            { key: "f", label: "Feeds", cell: (x) => obFeedKey(x) },
           ]} />
         ) : <div className={`${s.empty} empty-fill`}><Icon name="document" /><Text role="h4" as="span">No questions yet</Text><Text role="desc" as="span">Nothing matches your search.</Text></div>}
       </Section>
@@ -110,35 +108,45 @@ function QuestionEditor({ id, close }: { id: string; close: () => void }) {
     }, src ? "Question saved" : "Question added");
     close();
   };
+  /* EDIT QUESTION (Maryam, 23 Dec 2026, off her reference): Answer type and Feeds are read-only
+     facts; the Question (max 300) and the option labels are the only edits; the handle drags an
+     option to a new position. A dropdown's "Other" stays last and is not reworded here. */
+  const [drag, setDrag] = useState<number | null>(null);
+  const move = (from: number, to: number) => setQ((o) => {
+    if (from === to) return o;
+    const a = [...o.options]; const [m] = a.splice(from, 1); a.splice(to, 0, m); return { ...o, options: a };
+  });
   return (
     <Slider open title={src ? "Edit question" : "Add a question"} onClose={close}
       footer={<><Button kind="secondary" onClick={close}>Cancel</Button><Button kind="primary" disabled={!ok} onClick={save}>{src ? "Save Question" : "Add Question"}</Button></>}>
       <Stack gap={6}>
-        <Field label="Question" required><Input value={q.text} onChange={(e) => setQ({ ...q, text: e.target.value })} placeholder="Type the question" /></Field>
-        <Field label="Answer type" required help={locked ? OB_LOCK : undefined}>
-          <Dropdown variant="form" value={q.type} onChange={setType} disabled={locked} options={OB_TYPES.map(([value, label]) => ({ value, label }))} />
+        <dl className={y.obFacts}>
+          <dt className="t-body w-strong">Answer type</dt><dd className="t-body">{obTypeLabel(q.type)}</dd>
+          <dt className="t-body w-strong">Feeds</dt><dd className="t-body">{obFeedKey(q)}</dd>
+        </dl>
+        <Field label="Question" required>
+          <Input value={q.text} maxLength={300} onChange={(e) => setQ({ ...q, text: e.target.value.slice(0, 300) })} placeholder="Type the question" />
+          <Text role="caption" as="span" className={y.obCount}>{q.text.length}/300</Text>
         </Field>
-        <Field label="Feeds" required help={locked ? undefined : intent ? "Map every option to the intent it stands for." : undefined}>
-          <Dropdown variant="form" value={q.feeds} disabled={locked} onChange={(f) => setQ({ ...q, feeds: f as ObFeed })} options={feeds.map(([value, label]) => ({ value, label }))} />
-        </Field>
-        {q.type !== "single" && (
-          <Field label="Placeholder"><Input value={q.placeholder || ""} onChange={(e) => setQ({ ...q, placeholder: e.target.value })} placeholder={text ? "Example answer shown in the field" : "Text shown before a pick"} /></Field>
-        )}
         {!text && (
-          <Field group required label={intent ? "Options and their intent" : "Options"}>
-            <Stack gap={3}>
+          <Field group label="Options">
+            <div className={y.obOpts}>
               {q.options.map((o, i) => (
-                <div key={i} className={y.opt}>
-                  <Input value={o.label} onChange={(e) => setOpt(i, "label", e.target.value)} placeholder="Option label" aria-label={`Option ${i + 1}`} />
-                  {intent && <span className={y.intent}><Dropdown variant="form" placeholder="Intent" value={o.intent} onChange={(v) => setOpt(i, "intent", v)} options={OB_INTENTS.map(([value, label]) => ({ value, label }))} /></span>}
-                  <button type="button" className={y.x} aria-label="Remove option" onClick={() => setQ({ ...q, options: q.options.filter((_, j) => j !== i) })}><Icon name="close" /></button>
+                <div key={i} className={`${y.obOpt} ${drag === i ? y.obDrag : ""}`}
+                  onDragOver={(e) => { e.preventDefault(); if (drag !== null && drag !== i) { move(drag, i); setDrag(i); } }}
+                  onDrop={(e) => { e.preventDefault(); setDrag(null); }}>
+                  <span className={y.obHandle} draggable aria-label={`Drag to move option ${i + 1}`} role="button" tabIndex={0}
+                    onDragStart={(e) => { setDrag(i); e.dataTransfer.effectAllowed = "move"; }} onDragEnd={() => setDrag(null)}
+                    onKeyDown={(e) => { if (e.key === "ArrowUp" && i > 0) { e.preventDefault(); move(i, i - 1); } if (e.key === "ArrowDown" && i < q.options.length - 1) { e.preventDefault(); move(i, i + 1); } }}>
+                    <Icon name="dragDots" />
+                  </span>
+                  <input className={`${y.obIn} t-body`} value={o.label} onChange={(e) => setOpt(i, "label", e.target.value)} aria-label={`Option ${i + 1}`} />
                 </div>
               ))}
-              <span><Button kind="link" size="sm" icon="add" onClick={() => setQ({ ...q, options: [...q.options, { label: "" }] })}>Add option</Button></span>
-              {q.type === "dropdown" && !intent && (
-                <label className={y.check}><input type="checkbox" checked={!!q.other} onChange={() => setQ({ ...q, other: !q.other })} />Allow “Other” with a text field</label>
+              {q.other && (
+                <div className={y.obOpt}><span className={y.obHandle} aria-hidden /><span className={`${y.obIn} ${y.obFixed} t-body`}>Other</span></div>
               )}
-            </Stack>
+            </div>
           </Field>
         )}
       </Stack>
