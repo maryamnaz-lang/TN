@@ -25,7 +25,7 @@ import lv from "../candidate/level.module.css";
 /* ============================================================
    COURSE CATALOGUE — Phase 1 cohortsCatalogue / cohortsCourseDetail /
    KINDS.course (Epic 7.1). Track, levels and intent are what Tal reads
-   when it recommends a course; they never gate enrolment.
+   when it recommends a course; they never gate enrollment.
    CUT (G8): every cohort line — a course never makes a cohort.
    ============================================================ */
 const INTENTS: [string, string][] = RAW.INTENTS;
@@ -69,7 +69,7 @@ export function AdminCatalogue() {
     : [{ icon: "locked" as const, label: "Archive All", onClick: () => setSheet({ k: "bulkarch", ids: sel }) }, { icon: "delete" as const, label: "Delete All", onClick: () => setSheet({ k: "del", ids: sel }) }];
   return (
     <Page>
-      <PageHeader title="Course catalogue" desc="The courses candidates can enrol on, and the track, levels and intents Tal recommends them for."
+      <PageHeader title="Course catalogue" desc="The courses candidates can enroll in, and the track, levels and intents Tal recommends them for."
         actions={
           /* Sync Now pulls the course catalogue from LightspeedVT; the line under the buttons says
              when it last ran, US date and 12-hour time (Maryam 22 Dec 2026). Prototype: no real sync. */
@@ -180,13 +180,13 @@ function CourseSheets({ sheet, close, after }: { sheet: CSheet; close: () => voi
     const x = COURSES.find((v) => v.id === sheet.id)!;
     const verb = sheet.to === "archived" ? "Archive" : sheet.to === "draft" ? "Make Draft" : x.status === "draft" ? "Make Live" : "Restore";
     return <Confirm icon={sheet.to === "archived" ? "locked" : sheet.to === "draft" ? "edit" : "launch"} title={`${verb} ${x.name}?`} ok={verb}
-      desc={sheet.to === "archived" ? "It closes to new enrolments. Candidates already on it keep their place."
+      desc={sheet.to === "archived" ? "It closes to new enrollments. Candidates already on it keep their place."
         : sheet.to === "draft" ? "It leaves the catalogue candidates see until it is made live again. Candidates already on it keep their place."
-        : "Candidates can enrol on it, and Tal can recommend it."}
+        : "Candidates can enroll in it, and Tal can recommend it."}
       onCancel={close} onOk={() => { commit(() => { x.status = sheet.to; }, `${x.name} ${sheet.to === "archived" ? "archived" : sheet.to === "draft" ? "is a draft" : "is live"}`); close(); }} />;
   }
   if (sheet.k === "bulkarch") {
-    return <Confirm icon="locked" title={`Archive ${sheet.ids.length} courses?`} ok="Archive All" desc="They close to new enrolments. Candidates already on them keep their place."
+    return <Confirm icon="locked" title={`Archive ${sheet.ids.length} courses?`} ok="Archive All" desc="They close to new enrollments. Candidates already on them keep their place."
       onCancel={close} onOk={() => { commit(() => sheet.ids.forEach((i) => { const x = COURSES.find((v) => v.id === i); if (x) x.status = "archived"; }), `${sheet.ids.length} courses archived`); close(); after?.(); }} />;
   }
   const n = sheet.ids.length, one = n === 1 ? COURSES.find((v) => v.id === sheet.ids[0]) : null;
@@ -258,7 +258,7 @@ function PriceSheet({ id, close }: { id: string; close: () => void }) {
   const [price, setPrice] = useState(String(x.price)), [why, setWhy] = useState(""), [ask, setAsk] = useState(false);
   if (ask) {
     return <Confirm icon="warning" stepup title={`Change ${x.name} price?`} ok="Change Price"
-      desc={`New enrolments will be charged ${money(Number(price))}. ${money(x.price)} → ${money(Number(price))}.`}
+      desc={`New enrollments will be charged ${money(Number(price))}. ${money(x.price)} → ${money(Number(price))}.`}
       onCancel={close} onOk={() => { commit(() => { x.price = Number(price); }, `${x.name} price changed`); close(); }} />;
   }
   return (
@@ -267,7 +267,7 @@ function PriceSheet({ id, close }: { id: string; close: () => void }) {
       <Stack gap={6}>
         <Field label="New price ($)" required><Input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} /></Field>
         <Field label="Reason" required><TextArea rows={3} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Why the price is changing" /></Field>
-        <Text role="desc" as="p">Changing a price needs a fresh security code (step-up) and applies to new enrolments only.</Text>
+        <Text role="desc" as="p">Changing a price needs a fresh security code (step-up) and applies to new enrollments only.</Text>
       </Stack>
     </Sheet>
   );

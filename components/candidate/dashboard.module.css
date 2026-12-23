@@ -1,7 +1,7 @@
 /* ============================================================
    CANDIDATE DASHBOARD PIECES — the journey list, the course progress,
    and the bodies of the four black cards (recommendation, call,
-   enrolment offer, learning pulse). Measured off Phase 1, 15 Oct 2026.
+   enrollment offer, learning pulse). Measured off Phase 1, 15 Oct 2026.
    ============================================================ */
 
 /* ---- Journey ---- */
@@ -98,7 +98,7 @@
 .meta > span { display: flex; align-items: center; gap: var(--rec-meta-ic-gap); }
 .meta svg { width: var(--s05); height: var(--s05); }
 
-/* ---- Enrolment offer (Phase 1 .eo, measured) ---- */
+/* ---- Enrollment offer (Phase 1 .eo, measured) ---- */
 .eoHd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s04) var(--s05); }
 .eoHdB { display: flex; flex-direction: column; gap: var(--s03); flex: 1 1 auto; min-width: 0; }
 .eoHdA { margin-left: auto; display: flex; align-items: center; gap: var(--s03); }

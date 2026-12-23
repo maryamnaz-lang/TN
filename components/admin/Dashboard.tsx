@@ -92,7 +92,7 @@ export function AdminDashboard() {
 
   /* ---- level changes (D-14) ---- */
   const lv = LEVEL_LOG.filter((r) => r.direction || r.decidedOn);
-  const up = z(lv.filter((r) => r.direction === "Up").length), down = z(lv.filter((r) => r.direction === "Down").length);
+  const agentOk = z(lv.filter((r) => r.decidedOn === "Agent proposal").length), talOk = z(lv.filter((r) => r.decidedOn === "Tal proposal").length);
   const admOver = z(lv.filter((r) => /admin override/i.test(r.decidedOn) || (r.direction && !r.source)).length);
 
   const byTrack = ["Explorer", "Builder", "Trailblazer"].map((b) => [b, z(CANDS.filter((c) => c.bucket === b).length)] as const);
@@ -111,8 +111,8 @@ export function AdminDashboard() {
     has("users.view") && <Stat key="u" icon="group" label="Total users" value={String(z(ppl.length))} desc={`${uActive} active`} />,
     has("users.view") && <Stat key="c" icon="user" label="Candidates" value={String(candAll)} desc={`${candActive} active`} />,
     has("users.view") && <Stat key="a" icon="verified" label="Talent agents" value={String(z(agents.length))} desc={`${agListed} bookable`} />,
-    has("users.view") && <Stat key="i" icon="shield" label="Internal users" value={String(staff)} desc="Admins, reviewers, supervisors and managers" />,
-    has("courses.view") && <Stat key="l" icon="book" label="Live courses" value={String(live)} desc="Open for enrolment" />,
+    has("users.view") && <Stat key="i" icon="shield" label="Internal users" value={String(staff)} desc="Admins and staff roles" />,
+    has("courses.view") && <Stat key="l" icon="book" label="Live courses" value={String(live)} desc="Open for enrollment" />,
     has("courses.view") && <Stat key="d" icon="document" label="Draft courses" value={String(draft)} desc="Not yet published" />,
   ].filter(Boolean) as ReactNode[];
 
@@ -243,8 +243,8 @@ export function AdminDashboard() {
       {has("levelling.view") && (
         <Panel title="Level changes" block actions={link("View Levelling Log", "/admin/levelling/log/")} mode={mode} rows={1}>
           <Stats cols={3}>
-            <Stat icon="growth" label="Promoted" value={String(up)} desc="Moved to a higher level" />
-            <Stat icon="decline" label="Moved down" value={String(down)} desc="Moved to a lower level" />
+            <Stat icon="user" label="Talent agent approved" value={String(agentOk)} desc="Agent's level approved" />
+            <Stat icon="ai" label="Tal approved" value={String(talOk)} desc="Tal's level approved" />
             <Stat icon="shield" label="Admin overrides" value={String(admOver)} desc="Changed directly by an admin" />
           </Stats>
         </Panel>

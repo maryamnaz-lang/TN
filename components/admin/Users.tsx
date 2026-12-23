@@ -476,7 +476,7 @@ function EditAgent({ u, close }: { u: U; close: () => void }) {
   );
 }
 
-/* CUT (G8): the Cohort field. The course is read-only (it follows enrolment). */
+/* CUT (G8): the Cohort field. The course is read-only (it follows enrollment). */
 function EditCand({ u, close }: { u: U; close: () => void }) {
   const c = userCand(u);
   /* First and last name only: level, course and status are not editable here (Maryam 18 Dec 2026). */

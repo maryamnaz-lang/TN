@@ -2364,7 +2364,7 @@
    "fee": 3.2,
    "status": "succeeded",
    "cause": {
-    "l": "Course enrolment",
+    "l": "Course enrollment",
     "go": "users/users?role=candidate"
    }
   },
@@ -2444,7 +2444,7 @@
    "fee": 3.2,
    "status": "pending",
    "cause": {
-    "l": "Course enrolment",
+    "l": "Course enrollment",
     "go": "users/users?role=candidate"
    }
   },
@@ -2740,7 +2740,7 @@
    "fee": 3.2,
    "status": "succeeded",
    "cause": {
-    "l": "Course enrolment",
+    "l": "Course enrollment",
     "go": "users/users?role=candidate"
    }
   },
@@ -6704,7 +6704,7 @@
   {
    "id": "nt63",
    "recipient": "candidate",
-   "name": "Cohort cancelled and paid enrolment moved to Awaiting cohort",
+   "name": "Cohort cancelled and paid enrollment moved to Awaiting cohort",
    "type": "I",
    "sentWhen": "Your cohort is cancelled and your paid place waits",
    "title": "Your cohort was cancelled",
