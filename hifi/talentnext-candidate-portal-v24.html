@@ -15398,6 +15398,24 @@ button.btn-p:active,
   .app .modal .tm-row:has(.dd.on){align-items:start}
   .app .modal .tm-row:has(.dd.on) > :not(.dd){align-self:start;padding-top:var(--s04)}
 }
+@container app (max-width:599.98px){
+  .app .page .facts.pf-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app .page .facts.pf-facts > div:last-child:nth-child(odd){grid-column:1 / -1}
+}
+@container app (min-width:600px){
+  .app .page .facts.pf-facts:not(.crs-facts){grid-template-columns:repeat(4,minmax(0,1fr))}
+  .app .page .facts.pf-facts:not(.crs-facts) > div:last-child:nth-child(4n + 1){grid-column:span 4}
+  .app .page .facts.pf-facts:not(.crs-facts) > div:last-child:nth-child(4n + 2){grid-column:span 3}
+  .app .page .facts.pf-facts:not(.crs-facts) > div:last-child:nth-child(4n + 3){grid-column:span 2}
+}
+@container app (min-width:600px) and (max-width:899.98px){
+  .app .page .sec > .sec-h.aih > .aih-a:not(:has(.btn-p)):has(> .btn){width:auto;margin-left:auto}
+}
+@container app (min-width:900px) and (max-width:1099.98px){
+  .app .page .facts.eo-facts:not(:has(> .eo-cta)){
+    grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s06) var(--s05)}
+  .app .page .facts.eo-facts:not(:has(> .eo-cta)) > div + div::before{content:none}
+}
 
 </style>
 </head>

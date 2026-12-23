@@ -14,7 +14,7 @@
      The <style> block is PROTOTYPE CHROME AND NOTHING ELSE (the device frame,
      the viewport picker, the wordmark size, a toast host) — no product rule.
      ========================================================================== -->
-<link rel="stylesheet" href="design-system/talentnext-ds.css?b=fc49ce94">
+<link rel="stylesheet" href="design-system/talentnext-ds.css?b=be1668ef">
 <style id="admin-auth-slider">
 /* THE FRONT DOOR IS A SLIDER — ported verbatim from the candidate portal's
    §132 (hifi/build/132-authslide.css). That layer is hifi-only
@@ -1772,7 +1772,8 @@ input:-webkit-autofill:focus{
 }
 @container app (max-width:599.98px){
   .app :is(.lst-filters,.dash-dates) .fdate-pop{right:0; width:auto}
-  .app .lst-filters .fdd-t{overflow:hidden; text-overflow:ellipsis}
+  .app :is(.lst-filters,.dash-dates) .fdd-tx{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .app :is(.lst-filters,.dash-dates) .fdd-cx{flex:none}
   /* a field's calendar in a dialog follows §140.12: in the flow */
   .app .modal .fdate.on .fdate-pop{width:auto}
 }
@@ -1810,6 +1811,23 @@ input:-webkit-autofill:focus{
 .app .lst-filters .fdd-menu{max-height:320px; overflow-y:auto}
 /* the date pill draws its box on the wrapper, so the wrapper shows the focus */
 .app .fdate-filter:focus-within{border-color:var(--text-primary)}
+@container app (min-width:600px) and (max-width:899.98px){
+  .app[data-portal="admin"] .page .sec > .sec-h.aih > .aih-a,
+  .app[data-portal="admin"] .page .sec > .hd-srch > .hd-srch-t > .sec-h.aih > .aih-a{width:auto; margin-left:auto}
+}
+.app .fdate-filter .fdate-x{flex:none}
+/* a chip in a cell wraps inside its own column rather than running over the next */
+.app .tbl td .tag{white-space:normal; max-width:100%; height:auto; padding-top:var(--s01); padding-bottom:var(--s01)}
+/* a row whose one action is a labelled button gives the text the width first */
+@container app (max-width:419.98px){
+  .app .cardrow:has(> .cardrow-a > .btn:not(.btn-i)){flex-wrap:wrap}
+  .app .cardrow:has(> .cardrow-a > .btn:not(.btn-i)) > .cardrow-b{flex:1 1 0}
+  .app .cardrow:has(> .cardrow-a > .btn:not(.btn-i)) > .cardrow-a{flex:1 0 100%; margin-left:0; padding-left:calc(40px + var(--s05))}
+}
+/* the sign-in error keeps the card's gutter on a phone and a gap from the line
+   above it; the desktop card already pads its own sides */
+.app .auth-card .auth-err{margin-top:var(--s05)}
+@container app (max-width:899.98px){ .app .auth-card .auth-err{margin-left:var(--pad-x); margin-right:var(--pad-x)} }
 </style>
 </head>
 <body>
@@ -1826,7 +1844,7 @@ input:-webkit-autofill:focus{
   </div>
 </div>
 
-<script src="design-system/talentnext-ds.js?b=fc49ce94"></script>
+<script src="design-system/talentnext-ds.js?b=be1668ef"></script>
 <script>
 /* ==========================================================================
    THE SUPER ADMIN PORTAL
@@ -3300,7 +3318,7 @@ function filterDd(key, def, opts, label){
   const curOpt = opts.find(o => o[0] === cur) || opts[0];
   const open = S.fdOpen === pageKey() + ':' + key;
   return `<div class="fdd${open ? ' on' : ''}">
-    <button class="fdd-t" data-fdtoggle="${key}" aria-haspopup="listbox" aria-expanded="${open ? 'true' : 'false'}">${label ? esc(label) + ': ' : ''}${esc(curOpt[1])}<svg class="fdd-cx" viewBox="0 0 24 24" aria-hidden="true">${inner('chevDown')}</svg></button>
+    <button class="fdd-t" data-fdtoggle="${key}" aria-haspopup="listbox" aria-expanded="${open ? 'true' : 'false'}"><span class="fdd-tx">${label ? esc(label) + ': ' : ''}${esc(curOpt[1])}</span><svg class="fdd-cx" viewBox="0 0 24 24" aria-hidden="true">${inner('chevDown')}</svg></button>
     <div class="fdd-menu" role="listbox">${opts.map(([v, l]) =>
       `<button class="fdd-opt${v === cur ? ' on' : ''}" role="option" aria-selected="${v === cur ? 'true' : 'false'}" data-filter="${key}:${v}">${esc(l)}</button>`).join('')}</div>
   </div>`;
