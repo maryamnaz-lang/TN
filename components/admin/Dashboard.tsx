@@ -111,7 +111,7 @@ export function AdminDashboard() {
     has("users.view") && <Stat key="u" icon="group" label="Total users" value={String(z(ppl.length))} desc={`${uActive} active`} />,
     has("users.view") && <Stat key="c" icon="user" label="Candidates" value={String(candAll)} desc={`${candActive} active`} />,
     has("users.view") && <Stat key="a" icon="verified" label="Talent agents" value={String(z(agents.length))} desc={`${agListed} bookable`} />,
-    has("users.view") && <Stat key="i" icon="shield" label="Internal users" value={String(staff)} desc="Admins and staff roles" />,
+    has("users.view") && <Stat key="i" icon="shield" label="Internal users" value={String(staff)} desc="Custom roles" />,
     has("courses.view") && <Stat key="l" icon="book" label="Live courses" value={String(live)} desc="Open for enrollment" />,
     has("courses.view") && <Stat key="d" icon="document" label="Draft courses" value={String(draft)} desc="Not yet published" />,
   ].filter(Boolean) as ReactNode[];

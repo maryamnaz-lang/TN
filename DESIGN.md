@@ -541,8 +541,8 @@ Format: `screen · what differs · why · date`.
 - All users Role filter ends with "Super Admin" (Maryam, 23 Dec 2026); All users now lists Super Admins too (`usersBase` drops only employers), and `roleMatch("admin")` reads the `admin` role directly.
 - Super Admin My profile (Maryam, 23 Dec 2026): no Permissions section and no Phone fact on General settings; Login & security has the Password row only (no Phone number row). Subtitle "Your account details and sign-in."
 - A setting-row action button (`SettingRow` `.a`, e.g. Reset Password) is the SHORT 32px secondary on every portal, the admin included; the admin's 40px `sm` override does not reach it (Maryam, 23 Dec 2026).
-- Dashboard "Internal users" means every role other than candidate and talent agent; its line reads "Admins, reviewers, supervisors and managers" (Maryam, 23 Dec 2026).
-- Dashboard "Level changes" blocks are Talent agent approved · Tal approved · Admin overrides, counted off the levelling log's decided-on (agent proposal / Tal proposal), replacing Promoted / Moved down (Maryam, 23 Dec 2026). Internal users line shortened to "Admins and staff roles".
+- Dashboard "Internal users" means every role other than candidate and talent agent; its line reads "Custom roles" (Maryam, 23 Dec 2026).
+- Dashboard "Level changes" blocks are Talent agent approved · Tal approved · Admin overrides, counted off the levelling log's decided-on (agent proposal / Tal proposal), replacing Promoted / Moved down (Maryam, 23 Dec 2026). Internal users line reads "Custom roles".
 - US spelling: "enrollment", "enroll in" everywhere in the product copy (Maryam, 23 Dec 2026).
 - The dashboard "Tal approved" block uses the robot `bot` icon: Tal is a robot (Maryam, 23 Dec 2026).
 - Roles & permissions accordion (Maryam, 23 Dec 2026): ONE row open at a time, opening a row closes the previous. While a role is in edit mode, opening any other row (or pressing another row's Edit) asks the "Discard your changes?" confirmation first, whether or not anything changed. Every other row keeps its Edit button during an edit.
