@@ -547,3 +547,4 @@ Format: `screen · what differs · why · date`.
 - The dashboard "Tal approved" block uses the robot `bot` icon: Tal is a robot (Maryam, 23 Dec 2026).
 - Roles & permissions accordion (Maryam, 23 Dec 2026): ONE row open at a time, opening a row closes the previous. While a role is in edit mode, opening any other row (or pressing another row's Edit) asks the "Discard your changes?" confirmation first, whether or not anything changed. Every other row keeps its Edit button during an edit.
 - An Actions column never sorts, on every portal: the shared `Table` drops the sort control on any column labelled "Actions" (Maryam, 23 Dec 2026).
+- No Export button anywhere on any portal: removed from Interview register, Recordings & transcripts, Levelling log, the Finance registers and the module page header (Maryam, 23 Dec 2026).

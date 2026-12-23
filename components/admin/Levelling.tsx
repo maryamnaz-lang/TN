@@ -75,8 +75,7 @@ export function AdminLevellingLog() {
   };
   return (
     <Page>
-      <PageHeader title="Levelling log" desc="Every level change that has gone live, across every candidate. Who moved, who proposed it, who approved it and when it happened."
-        actions={<Button kind="ghost" size="sm" icon="download" onClick={() => exportToast(rows.length)}>Export</Button>} />
+      <PageHeader title="Levelling log" desc="Every level change that has gone live, across every candidate. Who moved, who proposed it, who approved it and when it happened." />
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by candidate name or email" />}
           filters={<>

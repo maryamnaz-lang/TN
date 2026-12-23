@@ -17,7 +17,6 @@ export function ModulePage({ portal, slug, title, first }: { portal: PortalKey; 
         greeting={isDash ? first : undefined}
         title={title}
         desc={isDash ? (portal === "candidate" ? `Journey stage: ${stageTitle}` : "Here is where things stand today.") : "Being ported from Phase 1."}
-        actions={isDash ? undefined : <Button kind="ghost" icon="download">Export</Button>}
       />
       <Section kind="block" bare>
         <Grid cols={4}>

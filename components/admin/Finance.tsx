@@ -39,7 +39,8 @@ const TXS: any[] = TXNS.filter((t) => t.type !== "rbcredit");
 const inRange = (iso: string, from: string, to: string) => !/^\d{4}-\d{2}-\d{2}$/.test(iso || "") || ((!from || iso >= from) && (!to || iso <= to));
 const twoLine = (a: ReactNode, b?: ReactNode) => <span className={s.two}><span>{a}</span>{b ? <Text role="caption" as="span">{b}</Text> : null}</span>;
 const exportToast = (what: string) => toast(`A download link for the ${what} export will reach your notifications, valid 7 days.`);
-const ExportBtn = ({ what }: { what: string }) => <Button kind="ghost" size="sm" icon="download" onClick={() => exportToast(what)}>Export</Button>;
+/* No Export anywhere (Maryam, 23 Dec 2026). */
+const ExportBtn = (_: { what: string }) => null;
 const todayISO = () => isoOf(new Date());
 
 /* The method cell: the brand logo alone, never the card number. */

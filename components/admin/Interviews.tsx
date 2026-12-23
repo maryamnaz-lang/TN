@@ -58,8 +58,7 @@ export function AdminInterviews() {
   const rows = base.filter((b) => stage === "all" || bkStage(b) === stage);
   return (
     <Page>
-      <PageHeader title="Interview register" desc="Every interview and the stage it reached. A record of who met whom, and where each one stands."
-        actions={<Button kind="ghost" size="sm" icon="download" onClick={() => exportToast(rows.length)}>Export</Button>} />
+      <PageHeader title="Interview register" desc="Every interview and the stage it reached. A record of who met whom, and where each one stands." />
       <Section kind="tabs">
         <Tabs value={stage} onChange={setStage} items={[{ key: "all", label: "All", count: base.length },
           ...BK_STAGE_ORDER.map((k) => ({ key: k, label: BK_STAGE[k], count: base.filter((b) => bkStage(b) === k).length }))]} />
@@ -233,8 +232,7 @@ export function AdminRecordings() {
   };
   return (
     <Page>
-      <PageHeader title="Recordings & transcripts" desc="Every interview recording with its transcript. The register shows that a recording exists, not any of its content."
-        actions={<Button kind="ghost" size="sm" icon="download" onClick={() => exportToast(rows.length)}>Export</Button>} />
+      <PageHeader title="Recordings & transcripts" desc="Every interview recording with its transcript. The register shows that a recording exists, not any of its content." />
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by candidate or agent" />}
           filters={<>
