@@ -544,3 +544,4 @@ Format: `screen · what differs · why · date`.
 - Dashboard "Internal users" means every role other than candidate and talent agent; its line reads "Admins, reviewers, supervisors and managers" (Maryam, 23 Dec 2026).
 - Dashboard "Level changes" blocks are Talent agent approved · Tal approved · Admin overrides, counted off the levelling log's decided-on (agent proposal / Tal proposal), replacing Promoted / Moved down (Maryam, 23 Dec 2026). Internal users line shortened to "Admins and staff roles".
 - US spelling: "enrollment", "enroll in" everywhere in the product copy (Maryam, 23 Dec 2026).
+- The dashboard "Tal approved" block uses the robot `bot` icon: Tal is a robot (Maryam, 23 Dec 2026).

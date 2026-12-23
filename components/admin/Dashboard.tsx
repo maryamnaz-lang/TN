@@ -244,7 +244,7 @@ export function AdminDashboard() {
         <Panel title="Level changes" block actions={link("View Levelling Log", "/admin/levelling/log/")} mode={mode} rows={1}>
           <Stats cols={3}>
             <Stat icon="user" label="Talent agent approved" value={String(agentOk)} desc="Agent's level approved" />
-            <Stat icon="ai" label="Tal approved" value={String(talOk)} desc="Tal's level approved" />
+            <Stat icon="bot" label="Tal approved" value={String(talOk)} desc="Tal's level approved" />
             <Stat icon="shield" label="Admin overrides" value={String(admOver)} desc="Changed directly by an admin" />
           </Stats>
         </Panel>
