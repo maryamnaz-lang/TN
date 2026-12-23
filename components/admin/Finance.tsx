@@ -321,16 +321,16 @@ export function AdminDiscount({ id }: { id: string }) {
       {/* No "Summary" heading; the facts are the block grid, three to a row (Maryam 22 Dec 2026). */}
       <Section kind="block">
         <Facts cols={3}>
-          <Fact icon="ticket" label="Code" value={isPlatform(d) ? "None, applies automatically" : d.code.toUpperCase()} />
-          <Fact icon="flag" label="Status" value={<DiscSt d={d} />} />
-          <Fact icon="filter" label="Discount type" value={d.kind === "amount" ? "Fixed amount" : "Percentage"} />
-          <Fact icon="discount" label="Discount" value={valueLabel(d)} />
-          <Fact icon="target" label="Applies to" value={SCOPE_OPTS.find(([k]) => k === d.scope)?.[1] ?? d.scope} />
-          {d.scope === "track" && <Fact icon="stairs" label="Tracks" value={tracksLabel(d)} />}
+          <Fact icon="coupon" label="Code" value={isPlatform(d) ? "None, applies automatically" : d.code.toUpperCase()} />
+          <Fact icon="status" label="Status" value={<DiscSt d={d} />} />
+          <Fact icon="percent" label="Discount type" value={d.kind === "amount" ? "Fixed amount" : "Percentage"} />
+          <Fact icon="discountTilted" label="Discount" value={valueLabel(d)} />
+          <Fact icon="checkList" label="Applies to" value={SCOPE_OPTS.find(([k]) => k === d.scope)?.[1] ?? d.scope} />
+          {d.scope === "track" && <Fact icon="route" label="Tracks" value={tracksLabel(d)} />}
           {d.scope === "course" && <Fact icon="book" label="Courses" value={coursesLabel(d)} />}
           <Fact icon="calendar03" label="Valid" value={valid(d)} />
-          <Fact icon="receipt" label="Redemptions" value={String(used)} />
-          <Fact icon="wallet" label="Value given away" value={money(discValue(d))} />
+          <Fact icon="ticketCheck" label="Redemptions" value={String(used)} />
+          <Fact icon="moneySend" label="Value given away" value={money(discValue(d))} />
         </Facts>
       </Section>
       <Section kind="block">

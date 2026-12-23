@@ -114,7 +114,7 @@ export const PORTALS: Record<PortalKey, Portal> = {
       { key: "onboarding", title: "Onboarding questions", icon: "document" },
       /* Finance & settlement reduced to one module, Discount codes (Maryam 18 Dec 2026). Transactions, Payouts,
          Fee settings and Reconciliation are off the rail and unrouted; their views stay defined in Finance.tsx. */
-      { key: "discounts", title: "Discount codes", icon: "discount" },
+      { key: "discounts", title: "Discount codes", icon: "discountTilted" },
       /* Integrations removed from the Super Admin (Maryam 18 Dec 2026); AdminIntegrations stays defined, unrouted. */
       { key: "settings", title: "Settings", icon: "settings", foot: true },
     ],
