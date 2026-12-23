@@ -31,7 +31,10 @@ import lv from "../candidate/level.module.css";
 const INTENTS: [string, string][] = RAW.INTENTS;
 const intentName = (k: string) => INTENTS.find(([v]) => v === k)?.[1] ?? "—";
 const STATUS: Record<string, [ "green" | "warn" | "plain", string]> = { live: ["green", "Live"], draft: ["warn", "Draft"], archived: ["plain", "Archived"] };
-const TRACK_LEVELS: Record<string, string[]> = { Explorer: ["E1", "E2", "E3", "E4", "E5"], Builder: ["B1", "B2", "B3", "B4", "B5"] };
+const TRACK_LEVELS: Record<string, string[]> = { Explorer: ["E1", "E2", "E3", "E4", "E5"], Builder: ["B1", "B2", "B3", "B4", "B5"], Trailblazer: ["T1", "T2", "T3", "T4", "T5"] };
+/* The three tracks, from the one map above, so the filter and the form can never drift
+   apart again (Maryam 23 Dec 2026: Trailblazer shows wherever a track is offered). */
+const TRACKS = Object.keys(TRACK_LEVELS);
 const cover = (x: any) => { const k = String(x.levels?.[0] || "").toLowerCase(); return `/images/covers/cohort-art-${["e1", "e2", "e3"].includes(k) ? k : "e3"}.webp`; };
 const CH: [string, number][] = RAW.COURSE_CH;
 const SYL: { learn: string[]; skills: string[] }[] = RAW.COURSE_SYL;
@@ -87,7 +90,7 @@ export function AdminCatalogue() {
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search courses" />}
           filters={<>
-            <Dropdown label="Track" value={track} onChange={setTrack} options={[{ value: "all", label: "All tracks" }, { value: "Explorer", label: "Explorer" }, { value: "Builder", label: "Builder" }]} />
+            <Dropdown label="Track" value={track} onChange={setTrack} options={[{ value: "all", label: "All tracks" }, ...TRACKS.map((v) => ({ value: v, label: v }))]} />
             <Dropdown label="Intent" value={intent} onChange={setIntent} options={[{ value: "all", label: "All intents" }, ...INTENTS.map(([value, label]) => ({ value, label }))]} />
           </>} />
         {rows.length ? (
@@ -226,7 +229,7 @@ function CourseForm({ id, close }: { id?: string; close: () => void }) {
           <Dropdown variant="form" placeholder="Choose a LightSpeedVT course" value={f.lsvt || undefined} onChange={(v) => set("lsvt", v)} options={(RAW.LS_COURSES as string[]).map((n) => ({ value: `${n} (LSVT)`, label: n }))} />
         </Field>
         <Field label="Track" required>
-          <Dropdown variant="form" placeholder="Choose a track" value={f.track || undefined} onChange={(v) => setF((o) => ({ ...o, track: v, levels: [] }))} options={["Explorer", "Builder"].map((v) => ({ value: v, label: v }))} />
+          <Dropdown variant="form" placeholder="Choose a track" value={f.track || undefined} onChange={(v) => setF((o) => ({ ...o, track: v, levels: [] }))} options={TRACKS.map((v) => ({ value: v, label: v }))} />
         </Field>
         {/* A dropdown like every other field (Maryam 29 Oct 2026): before a track is picked it
             showed only a caption and looked empty. Now it is always there, disabled until then. */}

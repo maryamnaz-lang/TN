@@ -41,7 +41,10 @@ export function AgentInterviews() {
   }, []);
   const next = useAgentUpcoming();
   const report = IVS.filter((x) => x.st === "report");
-  const past = IVS.filter((x) => x.st === "report" || x.st === "done");
+  /* Past interviews are the EVALUATED ones only (Maryam 23 Dec 2026): a past interview
+     always has an evaluation to show, so one still waiting on the agent stays in Pending
+     evaluations rather than appearing in both lists. */
+  const past = IVS.filter((x) => x.st === "done");
   return (
     <Page>
       <PageHeader title="Interviews" desc="Your upcoming interviews, the evaluations still to send, and past interviews." />
@@ -97,12 +100,11 @@ function PastTable({ rows }: { rows: Iv[] }) {
     <Section kind="block">
       <SectionHeader title="Past interviews" />
       {/* Each row's menu opens the read-only past interview (Maryam 22 Dec 2026); the candidate cell is
-          the photo + name + email, like every admin listing. No Follow-up or Depth columns. */}
+          the photo + name + email, like every admin listing. No Level, Follow-up or Depth columns. */}
       <Table rows={rows} rowKey={(x) => x.id} href={(x) => `${BASE}/${x.id}/view/`}
         actions={(x) => [{ icon: "view", label: "View", onClick: () => router.push(`${BASE}/${x.id}/view/`) }]} cols={[
         { key: "n", label: "Candidate", cell: (x) => <PersonCell name={x.n} img={PHOTO[x.id]} sub={ivEmail(x)} /> },
         { key: "d", label: "Interviewed", cell: (x) => dayDate(x.day) },
-        { key: "l", label: "Level", cell: (x) => (x.st === "report" ? "Evaluation pending" : x.level) },
       ]} />
     </Section>
   );

@@ -2010,11 +2010,11 @@
   {
    "id": "co3",
    "name": "Executive Strategy & Vision",
-   "track": "Builder",
+   "track": "Trailblazer",
    "levels": [
-    "B3",
-    "B4",
-    "B5"
+    "T3",
+    "T4",
+    "T5"
    ],
    "intent": "ownership",
    "chapters": 12,
@@ -2092,10 +2092,10 @@
   {
    "id": "co8",
    "name": "Leading Through Change",
-   "track": "Builder",
+   "track": "Trailblazer",
    "levels": [
-    "B4",
-    "B5"
+    "T4",
+    "T5"
    ],
    "intent": "ownership",
    "chapters": 12,

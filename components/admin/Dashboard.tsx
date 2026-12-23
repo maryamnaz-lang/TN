@@ -34,7 +34,9 @@ const STANDING_ON = false;
 /* Platform earnings is hidden (Maryam 15 Dec 2026); flip to bring it back. */
 const EARNINGS_ON = false;
 
-const TRACK_IC: Record<string, "location" | "work" | "flag"> = { Explorer: "location", Builder: "work", Trailblazer: "flag" };
+/* A track reads the stairs mark wherever it appears (Maryam 23 Dec 2026), so the three
+   track cards share it rather than carrying a mark each of their own. */
+const TRACK_IC: Record<string, "stairs"> = { Explorer: "stairs", Builder: "stairs", Trailblazer: "stairs" };
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
 /* One dashboard panel: heading always live, body swapped for its loading or unavailable

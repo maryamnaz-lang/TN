@@ -4,11 +4,15 @@
    mark turns accent on hover and nothing else moves. */
 .qa { display: grid; gap: var(--s04); grid-template-columns: minmax(0, 1fr); max-width: var(--qa-max); }
 @container page (min-width: 600px) { .qa { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-/* ONE CARD WIDTH, whatever the count (Maryam 17 Dec 2026): every card keeps the two-up width
-   it has on the first stage; a third or fourth card sits beside them and the row wraps where it
-   runs out of room, rather than squeezing every card narrower to fit 784. */
+/* THE ROW FILLS THE WIDTH IT IS GIVEN (Maryam 23 Dec 2026): the cards stretch to the content
+   column rather than holding a fixed width, so three sit on ONE line at 1440 instead of wrapping
+   to two with 220px of the row left empty. This REVERSES the 17 Dec "one card width, whatever the
+   count" rule, whose fixed 384px track (`auto-fill` of (784 - gap) / 2) could never take a third
+   card below a ~1200px column however much room was going spare. The 280px floor is the point a
+   card's title and its one-line descriptor stop reading comfortably; below it the row drops a
+   column rather than squeezing. */
 @container app (min-width: 900px) {
-  .qa { max-width: none; grid-template-columns: repeat(auto-fill, calc((var(--qa-max) - var(--s04)) / 2)); }
+  .qa { max-width: none; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
 }
 .c {
   display: flex; align-items: center; gap: var(--s04);
