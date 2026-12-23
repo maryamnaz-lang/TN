@@ -126,7 +126,7 @@ export function AdminDashboard() {
   return (
     <Page roomy>
       <PageHeader greeting={ME.name.split(" ")[0]}
-        desc="Monitor platform activity, users, interviews and earnings from one place." />
+        desc="See what needs your attention and follow users, candidates, interviews and level changes." />
 
       {nothing && <Section><DashboardEmpty /></Section>}
 
