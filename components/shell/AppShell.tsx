@@ -50,8 +50,13 @@ export function AppShell({ portal, children }: { portal: PortalKey; children: Re
   const main = P.nav.filter((n) => !n.foot && visible(n));
   const foot = P.nav.filter((n) => n.foot);
 
-  // A phone-width frame starts with the drawer shut; navigating shuts it.
-  useEffect(() => { setAcct(false); if (frame !== "desktop") setOpen(false); }, [path, frame]);
+  /* Below 900px the drawer lies OVER the page, so picking a module shuts it (Maryam 24 Dec
+     2026). It reads the app's own width, not the prototype frame: a narrow browser window
+     is still the "desktop" frame, and the drawer used to stay open over the new page. The
+     rail's own click covers the module you are already on, where the path never changes. */
+  const appRef = useRef<HTMLDivElement>(null);
+  const shutOverlay = () => { if ((appRef.current?.clientWidth ?? 0) < 900) setOpen(false); };
+  useEffect(() => { setAcct(false); shutOverlay(); }, [path, frame]);
 
   /* The account menu closes on a click anywhere outside it and its trigger, and on
      Escape, like the prototype panel (Maryam 2 Nov 2026). */
@@ -110,7 +115,7 @@ export function AppShell({ portal, children }: { portal: PortalKey; children: Re
   return (
     <div className={`${c.stage} ${c[effFrame]}`}>
       <div className={c.device} data-ready={ready || undefined}>
-        <div className={`${s.app} app-root ${portal === "admin" ? s.admin : ""}`} data-portal={portal}>
+        <div ref={appRef} className={`${s.app} app-root ${portal === "admin" ? s.admin : ""}`} data-portal={portal}>
           <header className={s.bar}>
             {/* Phase 1 nav-t: the shut rail shows the TN mark, which turns into the
                 menu glyph on hover (≥900; below it is the menu glyph). The open
@@ -188,7 +193,7 @@ export function AppShell({ portal, children }: { portal: PortalKey; children: Re
 
           <div className={s.body} data-open={open}>
             {open && <div className={s.scrim} onClick={() => setOpen(false)} />}
-            <nav className={s.rail} aria-label="Main">
+            <nav className={s.rail} aria-label="Main" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) shutOverlay(); }}>
               <ul className={s.railMain}>{main.map(railItem)}</ul>
               <ul className={s.railFoot}>
                 {foot.map(railItem)}

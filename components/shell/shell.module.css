@@ -52,6 +52,13 @@
   .brand span { display: block; height: var(--nav-logo-h); }
   .brand svg { height: 100%; width: auto; display: block; }
 }
+/* BELOW 900 THE TOGGLE IS A 40px SQUARE, not the rail's 72px cell (Maryam 24 Dec 2026): there
+   is no rail under it to line up with, and the wide cell pushed the page name away from the
+   icon. The glyph itself stands on the page margin. */
+@container app (max-width: 899.98px) {
+  .navCell { margin-left: calc(var(--pad-x) - (var(--s08) - var(--icon-rail)) / 2); margin-right: calc(-1 * var(--s02)); }
+  .navToggle { width: var(--s08); height: var(--s08); }
+}
 .barTitle { min-width: 0; flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* The breadcrumb on a sub-page (Phase 1 .crumb-bar): the parent a grey
    16 Medium link, a 12px chevron with 12 either side, the page in black. */
