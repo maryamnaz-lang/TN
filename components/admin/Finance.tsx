@@ -269,11 +269,11 @@ function discActs(d: any, open: (x: DSheet) => void, go?: (h: string) => void): 
 export function AdminDiscounts() {
   useStore();
   const router = useRouter();
-  const [q, setQ] = useState(""), [st, setSt] = usePageTab("all"), [ap, setAp] = useState("all");
+  const [q, setQ] = useState(""), [st, setSt] = usePageTab("all"), [ap, setAp] = useState("any");
   const [sheet, setSheet] = useState<DSheet>(null);
   const ql = q.toLowerCase();
   const rows = DISCOUNTS.filter((d) => st === "all" || discStatus(d) === st)
-    .filter((d) => ap === "all" || d.scope === ap)
+    .filter((d) => ap === "any" || d.scope === ap)
     .filter((d) => !q || [d.code, d.name].some((x) => String(x).toLowerCase().includes(ql)))
     .sort((a, b) => ORDER[discStatus(a)] - ORDER[discStatus(b)] || String(a.end || "").localeCompare(String(b.end || "")));
   return (
@@ -287,7 +287,7 @@ export function AdminDiscounts() {
       <Section kind="block">
         <Toolbar search={<Search value={q} onChange={setQ} placeholder="Search by code or name" />}
           filters={<>
-            <Dropdown label="Applies to" value={ap} onChange={setAp} options={[{ value: "all", label: "All" }, ...SCOPE_OPTS.map(([value, label]) => ({ value, label }))]} />
+            <Dropdown label="Applies to" value={ap} onChange={setAp} options={[{ value: "any", label: "All" }, ...SCOPE_OPTS.map(([value, label]) => ({ value, label }))]} />
           </>} />
         {rows.length ? (
           <Table rows={rows} rowKey={(d) => d.id} href={(d) => `/admin/discounts/${d.id}/`} actions={(d) => discActs(d, setSheet, router.push)} cols={[

@@ -105,7 +105,7 @@ export function CallScreen({ spec, onLeave }: { spec: CallSpec; onLeave: () => v
             ))}
           </aside>
         )}
-        <div className={s.foot}>
+        <div className={s.foot} data-foot-bar>
           {ctl("mic", st.mic ? "microphone" : "micOff", st.mic ? "Mute" : "Unmute", st.mic ? "" : "off", () => flip("mic"))}
           {ctl("cam", st.cam ? "video" : "videoOff", st.cam ? "Turn the camera off" : "Turn the camera on", st.cam ? "" : "off", () => flip("cam"))}
           {ctl("share", "screenShare", st.share ? "Stop sharing your screen" : "Share your screen", st.share ? "on" : "", () => flip("share"))}

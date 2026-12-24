@@ -7,7 +7,7 @@
 .warn b { font-weight: var(--t-w-strong); }
 
 /* ---- The Interview figures' transcript link (Phase 1 .stat-link) ---- */
-.statLink { display: inline-flex; align-items: center; gap: var(--s01); color: var(--link); }
+.statLink { padding-block: var(--s02); margin-block: calc(var(--s02) * -1); display: inline-flex; align-items: center; gap: var(--s01); color: var(--link); }
 .statLink svg { width: var(--s04); height: var(--s04); }
 
 /* ---- The recording card (Phase 1 .iv-rec, 480 wide) ---- */

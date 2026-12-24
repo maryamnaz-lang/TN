@@ -12,7 +12,7 @@
 .face img { width: var(--s05); height: var(--s05); border-radius: var(--radius-pill); object-fit: cover; }
 
 /* The Transcript fact: "Ready" with the arrow at the cell's right end. */
-.tx { display: flex; align-items: center; width: 100%; color: var(--link); }
+.tx { min-height: var(--s06); display: flex; align-items: center; width: 100%; color: var(--link); }
 .tx svg { width: var(--icon-page); height: var(--icon-page); margin-left: auto; }
 
 /* The Tal blob on the "Approve Tal proposal" button. */
@@ -33,3 +33,10 @@
 
 /* The level-change detail: the name row stands a section gap (32) above its blocks (Maryam 22 Dec 2026). */
 .headGap { margin-top: var(--s07); }
+/* On a phone a letter's hint spans the picker, not its own chip: from a chip at the right it ran
+   past the sheet and made the whole form slide sideways (24 Dec 2026). */
+@container app (max-width: 599.98px) {
+  .pick { position: relative; }
+  .pick > * { position: static; }
+  .pick > * > :last-child:not(:first-child) { left: 0; right: 0; width: auto; max-width: none; }
+}

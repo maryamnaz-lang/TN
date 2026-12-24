@@ -38,7 +38,7 @@
 .tbl th:last-child, .tbl td:last-child { padding-right: 0; }
 /* A sortable header: the label is a button followed by the two-chevron sort mark. No
    focus ring on a mouse click; the keyboard still gets one. */
-.sortB { display: inline-flex; align-items: center; gap: var(--s02); font: inherit; color: inherit; cursor: pointer; }
+.sortB { padding-block: var(--s02); margin-block: calc(var(--s02) * -1); display: inline-flex; align-items: center; gap: var(--s02); font: inherit; color: inherit; cursor: pointer; }
 .sortB:focus:not(:focus-visible) { outline: none; }
 .sortMk { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--border-subtle-02); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .sortB:hover .sortMk { stroke: var(--text-secondary); }
@@ -128,7 +128,9 @@
 
 /* Row selection (Phase 1 .tbl-cb): 16px box, radius 5, light edge; accent + white tick when on. */
 .tbl th.sel, .tbl td.sel { width: var(--s07); padding-right: var(--s03); }
-.cb { width: var(--s05); height: var(--s05); display: grid; place-items: center; border: var(--cb-edge) solid var(--gray-30); border-radius: var(--radius-cb); background: var(--layer-01); color: var(--on-accent); vertical-align: middle; }
+.cb { position: relative; width: var(--s05); height: var(--s05); display: grid; place-items: center; border: var(--cb-edge) solid var(--gray-30); border-radius: var(--radius-cb); background: var(--layer-01); color: var(--on-accent); vertical-align: middle; }
+/* The 16px box answers a 24px tap (24 Dec 2026). */
+.cb::after { content: ""; position: absolute; inset: calc(var(--s02) * -1 - var(--hairline)); }
 .cb svg { width: var(--s04); height: var(--s04); }
 .cbOn { background: var(--accent); border-color: var(--accent); }
 /* The bulk bar: a content-width pill at the foot of the page. */
@@ -176,8 +178,28 @@
     color: var(--text-secondary);
     font-weight: var(--t-w-book);
   }
-  .tbl td.act { width: auto; justify-content: flex-end; }
-  /* The pager stays one line: the "1–5 of 7" count goes, the page numbers say where you are. */
-  .pgn { flex-wrap: nowrap; }
+  /* Weighted over the first-row rule above, which sent the FIRST row's kebab (and its menu) to the
+     left wall (24 Dec 2026). */
+  .tbl tbody tr td.act { width: auto; justify-content: flex-end; }
+  /* A cell with nothing in it (Actions on a default role) prints no label either. */
+  .tbl tbody tr td[data-l]:empty { display: none; }
+  /* The select box shares the title's line; the title carries no column name (24 Dec 2026). */
+  .tbl tbody tr { position: relative; }
+  .tbl tbody tr td.sel { position: absolute; left: 0; top: var(--s05); height: var(--t-compact-lh); }
+  .tbl tbody tr td.sel + td { padding-left: var(--s07); justify-content: flex-start; text-align: left; margin-bottom: var(--s02); }
+  .tbl tbody tr td.sel + td[data-l]:not([data-l=""]):not(:first-of-type)::before { content: none; }
+  /* The pager stays one line: the "1–5 of 7" count goes, the page numbers say where you are. Five
+     pages or more do not fit beside "Rows per page", so the numbers drop to a second line
+     instead of running off the screen (24 Dec 2026). */
+  .pgn { column-gap: var(--s03); }
+  .pgnSize, .pgnSize > * { flex: none; }
+  .pgnNav { gap: 0; }
   .pgnInfo { display: none; }
+}
+/* The bulk bar fits a phone (24 Dec 2026): each action's mark sits over its word, so four actions,
+   the count and the clear button share one line inside the margins. */
+@container app (max-width: 599.98px) {
+  .bulk { gap: var(--s01); padding: var(--s02) var(--s04); }
+  .bulkB { flex-direction: column; gap: 0; padding: var(--s02); white-space: nowrap; font-size: var(--t-label-size); line-height: var(--t-label-lh); }
+  .bulkSep { display: none; }
 }

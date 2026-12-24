@@ -202,7 +202,7 @@ export function BulkBar({ count, actions, onClear }: { count: number; actions: {
   useLayoutEffect(() => { setHost(document.getElementById("p0-dock")); }, []);
   if (!count) return null;
   const bar = (
-    <div className={s.bulk} role="toolbar" aria-label="Selected rows">
+    <div className={s.bulk} data-foot-bar role="toolbar" aria-label="Selected rows">
       <Text role="body" as="span" ink="secondary"><b>{count}</b> selected</Text>
       <span className={s.bulkSep} />
       {actions.map((a) => (

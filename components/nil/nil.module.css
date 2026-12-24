@@ -35,7 +35,7 @@
 .h1 { margin-top: var(--s05); font-family: var(--nil-display); font-weight: var(--nil-w-heavy); font-size: var(--nil-t-h1); line-height: 1.02; color: var(--nil-navy); }
 .sub { margin-top: var(--s05); max-width: var(--nil-sub-w); font-size: var(--nil-t-sub); line-height: 1.6; color: var(--nil-sub); }
 .sub b, .resend b { color: var(--nil-navy); font-weight: var(--nil-w-semi); }
-.lnk { color: var(--nil-link); text-decoration: underline; font: inherit; }
+.lnk { padding-block: var(--s01); margin-block: calc(var(--s01) * -1); color: var(--nil-link); text-decoration: underline; font: inherit; }
 
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s05) var(--s06); margin-top: var(--s07); }
 .span2 { grid-column: 1 / -1; }
@@ -46,8 +46,9 @@
 .f input::placeholder { color: var(--nil-ph); }
 .f input:focus-visible, .otp input:focus-visible { outline: none; border-color: var(--nil-navy); box-shadow: var(--nil-focus); }
 
-.otp { display: flex; gap: var(--s04); margin-top: var(--s06); flex-wrap: wrap; }
-.otp input { width: var(--nil-otp-w); height: var(--nil-otp-h); text-align: center; background: var(--nil-field); border: var(--hairline) solid transparent; border-radius: var(--nil-radius); font-family: var(--nil-display); font-weight: var(--nil-w-heavy); font-size: var(--nil-t-otp); color: var(--nil-navy); }
+.otp { display: flex; gap: var(--s04); margin-top: var(--s06); }
+/* The six boxes always share one line, shrinking on a narrow phone (24 Dec 2026). */
+.otp input { flex: 0 1 auto; min-width: 0; padding: 0; width: var(--nil-otp-w); height: var(--nil-otp-h); text-align: center; background: var(--nil-field); border: var(--hairline) solid transparent; border-radius: var(--nil-radius); font-family: var(--nil-display); font-weight: var(--nil-w-heavy); font-size: var(--nil-t-otp); color: var(--nil-navy); }
 .resend { margin-top: var(--s05); font-size: var(--t-body-size); line-height: 1.5; color: var(--nil-sub); }
 
 .acts { display: flex; gap: var(--s04); margin-top: var(--s07); flex-wrap: wrap; }
@@ -86,7 +87,7 @@
 .steps { display: flex; flex-direction: column; gap: var(--s04); padding: 0 var(--s07) var(--s07); }
 .step { display: flex; align-items: center; justify-content: space-between; gap: var(--s05); width: 100%; padding: var(--s04) var(--s05); text-align: left; border: var(--hairline) solid var(--nil-navy); background: var(--background); font-family: var(--nil-sans); font-size: var(--nil-t-field); line-height: 1.25; color: var(--nil-ink); cursor: default; }
 .stepL { display: inline-flex; align-items: center; gap: var(--s03); min-width: 0; }
-.stepL > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stepL > span { text-align: left; }
 .step svg { width: var(--nil-ico-step); height: var(--nil-ico-step); flex: none; color: var(--nil-navy); }
 .step.live { background: var(--nil-lime); color: var(--nil-navy); font-weight: var(--nil-w-semi); cursor: pointer; }
 .step.live:hover { background: var(--nil-lime-2); }

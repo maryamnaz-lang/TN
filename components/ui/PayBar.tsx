@@ -15,7 +15,7 @@ export function PayBar({ amount, was, label, onPay }: { amount: number; was?: nu
     <>
     {/* The least space between the content and the bar; the bar's own auto margin takes the rest. */}
     <div className={s.gap} aria-hidden />
-    <div className={s.bar}>
+    <div className={s.bar} data-foot-bar>
       <div className={s.in}>
         {/* The amount sits UNDER "Total", the full price struck before it when a code or sale
             applies; nothing between the total and the button (Maryam 11 Nov 2026). */}

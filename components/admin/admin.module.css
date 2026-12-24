@@ -70,7 +70,7 @@
 .ivFound { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s05); padding: var(--s04) 0; border-bottom: var(--hairline) solid var(--rule); }
 .ivFound > div { flex: 1 1 auto; min-width: 0; }
 /* The interview table's two actions: black, underlined so they read as clickable (Maryam 18 Dec 2026). */
-.txLink { flex: none; display: inline-flex; align-items: center; gap: var(--s02); color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
+.txLink { flex: none; display: inline-flex; align-items: center; gap: var(--s02); color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: var(--s02) 0; margin-block: calc(var(--s02) * -1); cursor: pointer; font: inherit; }
 .txLink svg { width: var(--s05); height: var(--s05); flex: none; }
 .scenes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s05); margin-top: var(--s05); }
 .scenes > div { display: flex; flex-direction: column; gap: var(--s03); }
@@ -143,3 +143,4 @@
 
 /* The detail head's stage with the not-held reason under it, right-aligned (Maryam 22 Dec 2026). */
 .stageR { align-items: flex-end; text-align: right; }
+@container page (max-width: 599.98px) { .syncHead { align-items: flex-start; } }

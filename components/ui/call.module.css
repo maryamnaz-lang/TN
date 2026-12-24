@@ -1,5 +1,7 @@
 /* The live call — Phase 1 §60 (hifi/build/60-call.css), every value a token.
-   Mobile: the feed holds 16:9 and the bar is pinned under it. From 900 the feed
+   Below 900 the feed fills the screen above the bar, which sits at the foot; with the details
+   open the feed holds 16:9 and the details fill the rest (24 Dec 2026: 16:9 alone left the lower
+   half of a phone white with the controls floating mid-screen). From 900 the feed
    fills its cell, the details column sits beside it and the bar sits under the
    feed only. */
 .call {
@@ -153,5 +155,9 @@
   .ctl { width: var(--call-ctl-sm); height: var(--call-ctl-sm); }
   .leave { height: var(--call-ctl-sm); padding: 0 var(--s04); margin-left: var(--s03); }
   .leave span { display: none; }
+}
+@container app (max-width: 899.98px) {
+  .main:not(:has(+ .col)) { flex: 1 1 auto; min-height: 0; aspect-ratio: auto; }
+  .col { flex: 1 1 auto; }
 }
 @media (prefers-reduced-motion: reduce) { .call { animation: none; } .rec i { animation: none; } }

@@ -192,3 +192,13 @@
   .block > .row:only-child:has(> :nth-child(3)) > :is(a, button, span) { flex: none; }
   .block > .row:only-child > :is(a, button) { flex: 1 1 0; justify-content: center; }
 }
+/* ON A PHONE A PAGE HEADING WITH A DESCRIPTION, A SEARCH FIELD OR TWO LINES OF ACTIONS PUTS THEM ON
+   THEIR OWN ROW (24 Dec 2026), as the section heading above already does: beside the words they
+   squeezed Course catalog's description to 52px, fifteen lines. A kebab or status stays beside the title. */
+@container page (max-width: 599.98px) {
+  .ph:has(> .phText > :global(.ph-desc)):has(> .phActs), .ph:has(> .phActs input) { flex-wrap: wrap; }
+  .ph:has(> .phText > :global(.ph-desc)) > .phText { flex-basis: 100%; }
+  .ph:has(> .phText > :global(.ph-desc)) > .phActs { margin-left: 0; flex-wrap: wrap; }
+  .ph > .phActs:has(input) { flex: 1 0 100%; }
+  .ph > .phActs:has(input) > * { flex: 1 1 auto; max-width: none; }
+}

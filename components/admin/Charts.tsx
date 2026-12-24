@@ -68,7 +68,7 @@ function Head({ series, per, setPer, counts }: { series: { name: string; color: 
   );
 }
 
-const ROW = 32, W = 1000;
+const W = 1000;
 
 /* Axis text is set in viewBox units, so a 6-unit label on a 1000-wide canvas shrank to ~4px on
    screen (Maryam 15 Dec 2026: "too small"). This measures the rendered width and returns the
@@ -89,6 +89,11 @@ function fit(series: { pts: Pts }[], vmax: number, step: number) {
   const top = Math.max(0, ...series.flatMap((x) => x.pts.map((v) => v ?? 0))), f = top > vmax ? Math.ceil(top / vmax) : 1;
   return { vmax: vmax * f, step: step * f };
 }
+/* The canvas shrinks with the screen but the axis text does not, so on a phone the rows grow to keep
+   the numbers apart and a month reads as its first letter when its band is narrower than the word
+   (24 Dec 2026: JANFEBMAR ran together). Desktop is unchanged. */
+const rowH = (fs: number) => Math.max(32, fs * 1.5);
+const tick = (l: string, per: Per, band: number, fs: number) => (per === "monthly" && band < fs * 2.9 ? l[0] : l).toUpperCase();
 function axis(vmax: number, step: number) { const t: number[] = []; for (let v = 0; v <= vmax + 1e-6; v += step) t.push(v); return t; }
 
 /* Grouped bars, one group per period label (Platform Users). */
@@ -98,7 +103,7 @@ export function BarChart({ base, vmax, step, aria }: { base: Series[]; vmax: num
   const { labels, series } = perData(base, per);
   ({ vmax, step } = fit(series, vmax, step));
   const n = labels.length, padL = Math.ceil(fs * 2.6) + 10, padR = 14, padT = 16, padB = Math.ceil(fs) + 16, x0 = padL, x1 = W - padR, plotW = x1 - x0;
-  const ticks = axis(vmax, step), plotH = (ticks.length - 1) * ROW, y1 = padT + plotH, H = y1 + padB;
+  const ticks = axis(vmax, step), plotH = (ticks.length - 1) * rowH(fs), y1 = padT + plotH, H = y1 + padB;
   const Y = (v: number) => y1 - (Math.min(v, vmax) / vmax) * plotH;
   const bandW = plotW / n, gw = Math.min(bandW * 0.8, 140), gap = n > 14 ? 2 : 6;
   const bw = (gw - gap * (series.length - 1)) / series.length / 2;
@@ -113,7 +118,7 @@ export function BarChart({ base, vmax, step, aria }: { base: Series[]; vmax: num
           return (
             <g key={l}>
               {series.map((x, j) => { const v = x.pts[i] ?? 0, h = (Math.min(v, vmax) / vmax) * plotH; return h > 0 && <rect key={j} x={gl + j * (bw + gap)} y={Y(v)} width={bw} height={h} rx={rx} ry={rx} fill={x.color} className={s.bar} />; })}
-              <text x={x0 + i * bandW + bandW / 2} y={H - 6} textAnchor="middle" className={s.ax}>{l.toUpperCase()}</text>
+              <text x={x0 + i * bandW + bandW / 2} y={H - 6} textAnchor="middle" className={s.ax}>{tick(l, per, bandW, fs)}</text>
             </g>
           );
         })}
@@ -139,17 +144,17 @@ export function LineChart({ base, vmax, step, aria }: { base: Series[]; vmax: nu
   const { labels, series } = perData(base, per);
   ({ vmax, step } = fit(series, vmax, step));
   const n = labels.length, padL = Math.ceil(fs * 2.6) + 10, padR = 14, padT = 14, padB = Math.ceil(fs) + 16, x0 = padL, x1 = W - padR, plotW = x1 - x0;
-  const ticks = axis(vmax, step), plotH = (ticks.length - 1) * ROW, y1 = padT + plotH, H = y1 + padB;
+  const ticks = axis(vmax, step), plotH = (ticks.length - 1) * rowH(fs), y1 = padT + plotH, H = y1 + padB;
   const X = (i: number) => x0 + (n === 1 ? 0 : (i / (n - 1)) * plotW);
   const Y = (v: number) => y1 - (Math.min(v, vmax) / vmax) * plotH;
   /* The marker sits on a point that has data, 70% of the way along the filled points. */
   const has = series[0].pts.map((v, i) => (v == null ? -1 : i)).filter((i) => i >= 0);
-  const mi = has[Math.round((has.length - 1) * 0.7)] ?? 0, mv = series[0].pts[mi] ?? 0, mx = X(mi), my = Y(mv), pw = String(mv).length * 4 + 14;
+  const mi = has[Math.round((has.length - 1) * 0.7)] ?? 0, mv = series[0].pts[mi] ?? 0, mx = X(mi), my = Y(mv), k = Math.max(1, fs / 13), pw = (String(mv).length * 4 + 14) * k;
   return (
     <>
       <div className={`${s.chart} ${s.chartBelow}`}>
         <Head series={series} per={per} setPer={setPer} counts />
-        <svg ref={axRef} key={per} className={`${s.svg} ${s.grow}`} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria} style={{ "--ax-fs": `${fs.toFixed(2)}px` } as React.CSSProperties}>
+        <svg ref={axRef} key={per} className={`${s.svg} ${s.grow}`} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria} style={{ "--ax-fs": `${fs.toFixed(2)}px`, "--pill-fs": `calc(var(--svg-axis-size) * ${k.toFixed(2)})` } as React.CSSProperties}>
           {ticks.map((t) => <g key={t}><line x1={x0} x2={x1} y1={Y(t)} y2={Y(t)} className={s.grid} /><text x={x0 - 8} y={Y(t) + fs * 0.35} textAnchor="end" className={s.ax}>{t}</text></g>)}
           {series.map((x) => {
             /* Blank points (no data that year or month) are skipped, not drawn at zero. */
@@ -159,15 +164,15 @@ export function LineChart({ base, vmax, step, aria }: { base: Series[]; vmax: nu
             return (
               <g key={x.name}>
                 <path d={`${smooth(pt)} L${pt[pt.length - 1].x.toFixed(1)},${y1} L${pt[0].x.toFixed(1)},${y1} Z`} fill={x.color} opacity={x.fillOpacity ?? 0.08} />
-                <path d={smooth(pt)} fill="none" stroke={x.color} strokeWidth={1} strokeLinecap="round" />
+                <path d={smooth(pt)} fill="none" stroke={x.color} strokeWidth={k} strokeLinecap="round" />
               </g>
             );
           })}
           <line x1={mx} y1={my} x2={mx} y2={y1} stroke={series[0].color} strokeWidth={0.5} strokeDasharray="2 2" />
-          <circle cx={mx} cy={my} r={3} fill={series[0].color} className={s.knob} />
-          <rect x={mx - pw / 2} y={my - 22} width={pw} height={14} rx={3} className={s.pill} />
-          <text x={mx} y={my - 12.6} textAnchor="middle" className={s.pillT}>{mv}</text>
-          {labels.map((l, i) => <text key={l} x={X(i)} y={H - 6} textAnchor={i === 0 ? "start" : i === labels.length - 1 ? "end" : "middle"} className={s.ax}>{l.toUpperCase()}</text>)}
+          <circle cx={mx} cy={my} r={3 * k} fill={series[0].color} className={s.knob} />
+          <rect x={mx - pw / 2} y={my - 22 * k} width={pw} height={14 * k} rx={3 * k} className={s.pill} />
+          <text x={mx} y={my - 12.6 * k} textAnchor="middle" className={s.pillT}>{mv}</text>
+          {labels.map((l, i) => <text key={l} x={X(i)} y={H - 6} textAnchor={i === 0 ? "start" : i === labels.length - 1 ? "end" : "middle"} className={s.ax}>{tick(l, per, plotW / n, fs)}</text>)}
         </svg>
       </div>
     </>

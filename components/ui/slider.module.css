@@ -22,7 +22,7 @@
 .peek[data-state="closed"] { width: 0; opacity: 0; border-left-color: transparent; }
 .in { width: var(--slider-w); flex: none; height: 100%; display: flex; flex-direction: column; min-height: 0; }
 @container app (max-width: 899.98px) {
-  .peek { position: absolute; inset: var(--bar-h) 0 0 0; width: auto; border-left: 0; z-index: 60; transition: transform var(--mo-base) var(--mo-standard), opacity var(--mo-base) var(--mo-standard); }
+  .peek { position: absolute; inset: var(--bar-h) 0 0 0; width: auto; height: auto; border-left: 0; z-index: 60; transition: transform var(--mo-base) var(--mo-standard), opacity var(--mo-base) var(--mo-standard); }
   .peek[data-state="closed"] { width: auto; transform: translateX(100%); }
   .in { width: 100%; }
 }

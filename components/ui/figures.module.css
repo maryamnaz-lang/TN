@@ -92,3 +92,5 @@
 .factL { display: flex; align-items: center; gap: var(--s03); font-size: var(--t-label-size); line-height: var(--t-label-lh); letter-spacing: var(--t-label-ls); font-weight: var(--t-w-strong); color: var(--text-secondary); }
 .factL svg { width: var(--icon-page); height: var(--icon-page); flex: none; color: var(--icon-primary); }
 .factV { margin-top: var(--s03); font-size: var(--t-h4-size); line-height: var(--t-h4-lh); letter-spacing: var(--t-h4-ls); font-weight: var(--t-w-strong); color: var(--text-primary); overflow-wrap: anywhere; }
+/* An odd three-up band at two across: the last fact closes its row (24 Dec 2026). */
+@container page (max-width: 599.98px) { .grid.three.pairs > :last-child:nth-child(odd) { grid-column: 1 / -1; } }

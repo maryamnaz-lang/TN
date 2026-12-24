@@ -420,6 +420,19 @@ Phone alignment pass (Maryam 17 Dec 2026, every candidate and agent screen revie
 - **Quick actions:** when one card carries the profile ring, every card's mark takes the ring's 40px slot so the titles line up; otherwise the mark is the bare 18px glyph.
 - **No filler images:** profile scene cards are 180px on a phone (two show), the course card's Rating takes its own row, the chart drops its average callout on a phone (the grid above states it), and saved-card brand marks fill their box.
 
+### Responsive audit (24 Dec 2026)
+Stated once in the shared component named, all portals:
+- **A page heading with a description or a search field puts its actions on their own row on a phone** (`PageHeader`), left edge, under the words. A kebab or a status stays beside the title.
+- **The toolbar is two full rows on a phone** (`Toolbar`): the search spans the column, the filters share the next row equally, the date range takes a row of its own and its calendar opens from the left.
+- **A stacked table row:** the kebab is at the right on EVERY row, the select box shares the title's line, an empty cell prints no label, and page numbers that do not fit drop to a second line.
+- **The bulk bar on a phone** sets each action's icon over its label.
+- **The slider below 900** ends at the bottom of the frame; its footer is always in view.
+- **The live call below 900** fills the screen with the feed and keeps the controls at the foot; with Session details open the feed is 16:9 and the details fill the rest. (Replaces Phase 1's 16:9-only feed.)
+- **An odd fact at two across fills its row.** Three-fact bands included.
+- **A chart keeps its axis text at the caption size**: on a phone its rows grow taller and a month reads as its first letter.
+- **Every control answers at least a 24px tap** (padding cancelled by a negative margin, or an `::after`), with no change to the drawing.
+- **The prototype button lifts over any bar marked `data-foot-bar`** (Pay, bulk actions, slider footer, call controls) below 900.
+
 ## 7. The guard: why drift cannot ship
 
 `npm run build` runs three checks before Next.js builds. Any finding stops the build.

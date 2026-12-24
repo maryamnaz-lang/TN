@@ -4,7 +4,7 @@
 .role { display: inline-flex; align-items: center; gap: var(--s03); }
 .default { color: var(--accent-text); padding: var(--chip-py) var(--chip-px); border: var(--hairline) solid var(--rule); border-radius: var(--radius-pill); }
 .desc { display: block; white-space: normal; max-width: var(--rec-card-w); }
-.acct { color: var(--link); text-decoration: underline; }
+.acct { display: inline-block; min-width: var(--s06); padding-block: var(--s02); margin-block: calc(var(--s02) * -1); text-align: inherit; color: var(--link); text-decoration: underline; }
 
 /* The divider between the two sections is its own element with air above
    and below on top of the sections' padding (Maryam 12 Oct 2026). */
@@ -32,7 +32,7 @@
 .grid svg { width: var(--icon-page); height: var(--icon-page); display: inline-block; vertical-align: middle; }
 .yes { color: var(--accent); }
 .no { color: var(--text-helper); }
-.tog { display: inline-grid; place-items: center; color: var(--gray-20); }
+.tog { width: var(--s06); height: var(--s06); display: inline-grid; place-items: center; color: var(--gray-20); }
 .tog.on { color: var(--accent); }
 
 /* ---- Bulk import ---- */
@@ -68,3 +68,12 @@
 
 /* The "Select all" row under the header while editing (Maryam 22 Dec 2026): a quiet ground so it reads as a control row, not a permission. */
 .allRow td { background: var(--surface-2); }
+/* On a phone the editing pair (Cancel, Update Permissions) takes its own row under the role's name,
+   and the three import steps share one line (24 Dec 2026). */
+@container page (max-width: 599.98px) {
+  .head:has(> .a > :nth-child(2)) { flex-wrap: wrap; }
+  .head > .a:has(> :nth-child(2)) { order: 1; flex: 1 0 100%; }
+  .steps { gap: var(--s02); }
+  .step { gap: var(--s02); }
+  .stepLine { width: var(--s04); margin-right: 0; }
+}

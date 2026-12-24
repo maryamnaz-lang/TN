@@ -59,3 +59,6 @@
 /* A full-frame scene (no shell): fills the device and scrolls inside it. */
 .scene { position: absolute; inset: 0; overflow-y: auto; background: var(--background); scrollbar-width: none; }
 .scene::-webkit-scrollbar { display: none; }
+/* The prototype button lifts over a bar at the foot of the page (Pay, the bulk actions) so it never
+   covers an action below 900 (24 Dec 2026). Prototype chrome only. */
+@media (max-width: 899.98px) { :global(body):has([data-foot-bar]) .fab { bottom: calc(var(--s12) + var(--s08)); } }

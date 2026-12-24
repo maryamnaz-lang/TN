@@ -114,7 +114,7 @@
 .fee { display: flex; flex-direction: column; align-items: center; gap: var(--s01); }
 
 /* ---- A plain sheet modal (no disc): body + footer (Phase 1 .sheet) ---- */
-.sheet { width: 100%; max-width: var(--modal-w); max-height: 100%; overflow: auto; background: var(--layer-01); box-shadow: var(--shadow-modal); display: flex; flex-direction: column; }
+.sheet { width: 100%; max-width: var(--modal-w); max-height: 100%; overflow: hidden auto; background: var(--layer-01); box-shadow: var(--shadow-modal); display: flex; flex-direction: column; }
 /* An open dropdown OVERLAYS the modal, it is never clipped by it (Phase 1 §123.4, Maryam
    19 Oct 2026: "dropdown should come above the modal"). The sheet scrolls only to fit a
    short screen; while a dropdown inside it is open the sheet stops clipping, so the menu

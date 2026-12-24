@@ -18,6 +18,7 @@ a.row:hover .go { color: var(--accent); }
   .row:has(> .act) { flex-wrap: wrap; }
   .row:has(> .day) > .face { display: none; }
   .act { flex-basis: 100%; }
+  .b > * { overflow-wrap: anywhere; }
 }
 
 .nameRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s02) var(--s03); }

@@ -75,3 +75,10 @@ textarea.inp { height: auto; min-height: calc(var(--s12) + var(--s06)); padding-
 /* <FormGrid>: three fixed columns once the page column is 700 wide, one below. */
 .grid3 { display: grid; gap: var(--field-gap); grid-template-columns: minmax(0, 1fr); }
 @container page (min-width: 700px) { .grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* ON A PHONE THE TOOLBAR IS TWO FULL ROWS (24 Dec 2026): the search spans the column, the filters
+   share the next row equally. They used to sit left on some lists and right on others. */
+@container page (max-width: 599.98px) {
+  .tools > .srch, .tools > :first-child { flex: 1 0 100%; max-width: none; }
+  .filters { flex: 1 0 100%; margin-left: 0; }
+  .filters > * { flex: 1 1 0; }
+}

@@ -62,3 +62,9 @@
 /* The range field holds the width it has once a range is picked (two dates, the dash and the ×),
    so it does not grow on selection (Maryam, 23 Dec 2026). */
 .rng { min-width: 241px; justify-content: space-between; }
+/* On a phone the range filter takes its own full row and its calendar opens from the left edge:
+   opening from the right put it past the screen's left wall (24 Dec 2026). */
+@container page (max-width: 599.98px) {
+  .f { flex: 1 0 100%; }
+  .f > .pop { right: auto; left: 0; }
+}

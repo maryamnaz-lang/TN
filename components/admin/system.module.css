@@ -3,7 +3,7 @@
    integrations .cardrow list, the template editor and the profile grid.
    ============================================================ */
 /* A row title that opens its editor (a table row whose target is a sheet). */
-.rowBtn { text-align: left; color: inherit; font: inherit; }
+.rowBtn { padding-block: var(--s02); margin-block: calc(var(--s02) * -1); text-align: left; color: inherit; font: inherit; }
 .rowBtn:hover { color: var(--accent-text); }
 
 /* Question editor: an option is label | score | remove. */

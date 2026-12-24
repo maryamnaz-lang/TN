@@ -5,7 +5,7 @@
 .thumb { width: var(--rec-thumb-h); height: var(--rec-thumb-h); flex: none; display: grid; place-items: center; background: var(--surface-dark); color: var(--on-dark); }
 .thumb svg { width: var(--icon-rail); height: var(--icon-rail); }
 .b { display: flex; flex-direction: column; gap: var(--s01); min-width: 0; flex: 1 1 auto; }
-.b > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.b > * { overflow-wrap: anywhere; }
 .name { color: inherit; }
 .name:hover { color: var(--accent-text); }
 .dl { width: var(--s08); height: var(--s08); display: grid; place-items: center; flex: none; color: var(--text-primary); }

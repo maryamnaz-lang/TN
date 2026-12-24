@@ -190,7 +190,7 @@
 .rev:last-child { border-bottom: 0; padding-bottom: 0; }
 /* The agent's photo and name open their profile (Maryam 10 Nov 2026): plain links, the name
    underlined on hover so it reads as one. */
-.profLink { color: inherit; text-decoration: none; }
+.profLink { display: inline-block; padding-block: var(--s01); margin-block: calc(var(--s01) * -1); color: inherit; text-decoration: none; }
 .profLink:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Phone: the date stacks under the agent, so it drops its divider and inset (audit 16 Dec 2026). */

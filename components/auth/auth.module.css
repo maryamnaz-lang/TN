@@ -51,7 +51,7 @@
 /* The email banner: a neutral grey chip with black text (Phase 1 §57.4). */
 .id { display: flex; flex-direction: column; gap: var(--s02); padding: var(--s05); background: var(--auth-chip); color: var(--text-primary); }
 .idRow { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s03); }
-.notYou { text-decoration: underline; color: var(--text-primary); }
+.notYou { display: inline-block; padding-block: var(--s02); margin-block: calc(var(--s02) * -1); text-decoration: underline; color: var(--text-primary); }
 
 /* Password field with its show/hide eye. */
 .pw { position: relative; }
@@ -68,7 +68,7 @@
 
 /* "Forgot Password?" stands 12 below the password field's line (Maryam 26 Oct 2026: it sat
    right against it). inline-block so the margin applies to the link. */
-.link { display: inline-block; margin-top: var(--s04); color: var(--accent-text); align-self: flex-start; }
+.link { display: inline-block; padding-block: var(--s02); margin-top: var(--s03); color: var(--accent-text); align-self: flex-start; }
 .alt { color: var(--text-secondary); }
 .alt a { color: var(--accent-text); font-weight: var(--t-w-strong); text-decoration: underline; }
 

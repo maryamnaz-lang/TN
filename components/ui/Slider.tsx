@@ -53,7 +53,7 @@ export function Slider({ title, open, onClose, footer, children }: {
           <button className={s.x} onClick={onClose} aria-label="Close"><Icon name="close" /></button>
         </div>
         <div className={s.b}>{children}</div>
-        {footer && <div className={s.f}>{footer}</div>}
+        {footer && <div className={s.f} data-foot-bar>{footer}</div>}
       </div>
     </aside>,
     host,
