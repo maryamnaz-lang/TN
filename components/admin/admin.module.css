@@ -3,7 +3,8 @@
    ============================================================ */
 
 /* Needs your attention (Phase 1 .attn-grid): two up, hairline grid */
-.attn { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: var(--hairline) solid var(--rule); border-left: var(--hairline) solid var(--rule); }
+.attn { display: grid; grid-template-columns: minmax(0, 1fr); border-top: var(--hairline) solid var(--rule); border-left: var(--hairline) solid var(--rule); }
+@container page (min-width: 760px) { .attn { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .attnC { display: flex; align-items: center; gap: var(--s04); padding: var(--s05); background: transparent; border-right: var(--hairline) solid var(--rule); border-bottom: var(--hairline) solid var(--rule); }
 .attnC:hover .go { color: var(--accent); }
 .attnIc { width: var(--attn-ic); height: var(--attn-ic); flex: none; display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--accent-tint); color: var(--accent); }
@@ -82,7 +83,9 @@
 .acc { color: var(--accent-text); }
 .quote { color: var(--text-primary); }
 .quote span { color: var(--accent-text); font-weight: var(--t-w-strong); }
-.sig { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s05); margin: var(--s06) 0 var(--s05); }
+.sig { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s05); margin: var(--s06) 0 var(--s05); }
+/* Side by side only where each card holds its title and tag on one line, as the candidate's .pair. */
+@container page (min-width: 600px) { .sig { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .stars5 { display: inline-flex; gap: var(--s01); color: var(--star); margin-bottom: var(--s03); }
 .stars5 svg { width: var(--s05); height: var(--s05); }
 .act { display: flex; align-items: center; gap: var(--s04); padding: var(--s04) 0; }

@@ -5,6 +5,9 @@
 .who { display: flex; align-items: flex-start; gap: var(--s05); min-width: 0; flex: 1 1 calc(var(--s12) * 3); }
 .face { width: var(--avatar-card); height: var(--avatar-card); border-radius: var(--radius-pill); object-fit: cover; flex: none; }
 .b { display: flex; flex-direction: column; gap: var(--s03); min-width: 0; }
+/* A long line stays inside the card's padding (Maryam 24 Dec 2026): an address breaks after its
+   "@" (a zero-width space in the markup), and a longer word breaks where it must. */
+.b > * { max-width: 100%; overflow-wrap: anywhere; }
 .b b { color: var(--on-dark); font-weight: var(--t-w-strong); }
 .nameRow { display: flex; align-items: center; gap: var(--s03); }
 .verified { color: var(--state-done); width: var(--icon-rail); height: var(--icon-rail); flex: none; }

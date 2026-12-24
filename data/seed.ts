@@ -14,9 +14,9 @@ export type Person = { id: string; name: string; email: string; img: string };
 
 export const PEOPLE = {
   maryam: { id: "u4", name: "Maryam Naz", email: "maryam.naz@example.com", img: "/images/people/candidate.jpg" },
-  priya: { id: "a1", name: "Priya Nair", email: "priya.nair@example.com", img: "/images/people/av-priya.jpg" },
-  owen: { id: "a2", name: "Owen Clarke", email: "owen.clarke@example.com", img: "/images/people/av-owen.jpg" },
-  lena: { id: "a3", name: "Lena Fischer", email: "lena.fischer@example.com", img: "/images/people/av-lena.jpg" },
-  samuel: { id: "a4", name: "Samuel Adeyemi", email: "samuel.adeyemi@example.com", img: "/images/people/av-samuel.jpg" },
+  priya: { id: "a1", name: "Priya Nair", email: "priya.nair@northbridge.co", img: "/images/people/av-priya.jpg" },
+  owen: { id: "a2", name: "Owen Clarke", email: "owen.clarke@fieldstone.co", img: "/images/people/av-owen.jpg" },
+  lena: { id: "a3", name: "Lena Fischer", email: "lena.fischer@brightpath.co", img: "/images/people/av-lena.jpg" },
+  samuel: { id: "a4", name: "Samuel Adeyemi", email: "samuel.adeyemi@clearview.co", img: "/images/people/av-samuel.jpg" },
   derek: { id: "u9", name: "Derek Sole", email: "derek.sole@example.com", img: "/images/people/admin.jpg" },
 } satisfies Record<string, Person>;

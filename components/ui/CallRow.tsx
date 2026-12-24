@@ -25,7 +25,7 @@ export function CallRow({ img, name, verified, lines, action, href }: {
         <img className={s.face} src={img} alt="" />
         <div className={s.b}>
           <span className={s.nameRow}>{href ? <Link href={href} className={s.nameLink}>{nm}</Link> : nm}{verified && <Icon name="verified" className={s.verified} />}</span>
-          {lines.map((l, i) => <Text key={i} role="compact" as="span" ink="secondary">{l}</Text>)}
+          {lines.map((l, i) => <Text key={i} role="compact" as="span" ink="secondary">{typeof l === "string" ? l.replace("@", "@\u200b") : l}</Text>)}
         </div>
       </div>
       {action && <div className={s.act}>{action}</div>}

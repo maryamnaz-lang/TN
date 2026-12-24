@@ -34,6 +34,7 @@ is enrolled. Rails, routes and stage gating all live in `lib/portals.ts`.
     drawer's width: the TALENTnext wordmark (26px tall, 24px in) and the close X (56px) at its end.
     Below 900px it is the menu glyph / X only, in a 40px square with the glyph on the page margin
     and the page name 8px after it (Maryam 24 Dec 2026).
+- **Nothing crosses its card's padding** (Maryam 24 Dec 2026): an email breaks after its "@" when it does not fit, side-by-side cards stack below 600px (the admin's three attention cards below 760px), and three or more buttons in a row stack full width on a phone.
 - **Rail:** 72px collapsed or a 260px drawer (310px on Super Admin). Below 900px it becomes an
   overlay drawer, and picking any module or sub-module closes it (Maryam 24 Dec 2026). From
   900px an open drawer stays open.

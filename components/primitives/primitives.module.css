@@ -185,5 +185,10 @@
   .block > :is(a, button):only-child { width: 100%; justify-content: space-between; }
   /* A page-end pair (Save Draft + Send Recommendation) shares the column, the primary last. */
   .block > .row:only-child { width: 100%; flex-wrap: nowrap; }
+  /* Three or more cannot share a phone's width: they stack, each the full width (Maryam 24 Dec
+     2026; Reviewer override ran off the screen on Level approval). */
+  .block > .row:only-child:has(> :nth-child(3)) { flex-direction: column; align-items: stretch; gap: var(--s04); }
+  .block > .row:only-child:has(> :nth-child(3)) > :is(a, button), .block > .row:only-child > span > :is(a, button) { width: 100%; justify-content: center; }
+  .block > .row:only-child:has(> :nth-child(3)) > :is(a, button, span) { flex: none; }
   .block > .row:only-child > :is(a, button) { flex: 1 1 0; justify-content: center; }
 }
